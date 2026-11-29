@@ -19,6 +19,7 @@ import com.cressu.screendock.R
 import com.cressu.screendock.bridge.NativeBridge
 import com.cressu.screendock.bridge.RaopCallbackHandler
 import com.cressu.screendock.discovery.NsdServiceManager
+import com.cressu.screendock.discovery.DiscoveryStatus
 import com.cressu.screendock.discovery.UsbMdnsAdvertiser
 import com.cressu.screendock.discovery.isLegacyWifiFallbackNeeded
 import com.cressu.screendock.model.HwAddressProvider
@@ -290,6 +291,7 @@ class AirPlayService : Service(), RaopCallbackHandler {
         activeHandle = h
         Log.i(TAG, "native server bound on port $port")
 
+        DiscoveryStatus.reset()
         nsdManager = NsdServiceManager(applicationContext, ::onNsdStatus).also {
             it.start(
                 settings.displayName, port,
@@ -315,7 +317,10 @@ class AirPlayService : Service(), RaopCallbackHandler {
                     NativeBridge.getAirplayTxtRecords(h), NativeBridge.getRaopTxtRecords(h),
                     NativeBridge.getRaopServiceName(h),
                 ),
-            ) { iface, addr -> Log.i(TAG, "Wi-Fi fallback mDNS " + (iface?.let { "on $it (${addr?.hostAddress})" } ?: "down")) }.also { it.start() }
+            ) { iface, addr ->
+                Log.i(TAG, "Wi-Fi fallback mDNS " + (iface?.let { "on $it (${addr?.hostAddress})" } ?: "down"))
+                DiscoveryStatus.update { it.copy(wifiFallbackResponder = iface != null) }
+            }.also { it.start() }
         }
 
         _errorMessage.value = null
@@ -622,6 +627,7 @@ class AirPlayService : Service(), RaopCallbackHandler {
     override fun onConnectionInit() {
         val n = connCount.incrementAndGet()
         activity.incrementAndGet()
+        DiscoveryStatus.update { it.copy(senderConnections = it.senderConnections + 1) }
         Log.i(TAG, "sender connected (conns=$n)")
         if (n == 1) {
             sessionStartElapsed = SystemClock.elapsedRealtime()

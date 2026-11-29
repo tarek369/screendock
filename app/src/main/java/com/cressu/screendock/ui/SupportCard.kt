@@ -44,6 +44,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import com.cressu.screendock.R
+import com.cressu.screendock.discovery.DiscoveryStatus
 import com.cressu.screendock.logs.LogCapture
 import com.cressu.screendock.logs.LogFiles
 import com.cressu.screendock.logs.LogRedactor
@@ -250,5 +251,7 @@ fun supportDiagnostics(
         resolution = if (settings.maxWidth == 0) "native" else "${settings.maxWidth}x${settings.maxHeight}",
         fps = settings.maxFps,
         successfulSessions = settings.successfulSessions,
+        discovery = if (receiverRunning) DiscoveryStatus.current().describe() else emptyList(),
+        logStatus = LogCapture.statusLine(),
     )
 }

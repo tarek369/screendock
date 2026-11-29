@@ -81,6 +81,13 @@ class SupportLogicTest {
         assertTrue(out.contains("line 41\n"))
     }
 
+    @Test fun diagnosticLinesAppendDiscoveryAndLogStatus() {
+        val d = diag.copy(discovery = listOf("Discovery: x", "Sender connections since start: 0"), logStatus = "Logs: y")
+        val lines = SupportEmail.diagnosticLines(SupportProblem.NOT_FOUND, SenderKind.IPHONE, d)
+        assertEquals(listOf("Discovery: x", "Sender connections since start: 0", "Logs: y"), lines.takeLast(3))
+        assertEquals("Successful sessions: 0", SupportEmail.diagnosticLines(SupportProblem.NOT_FOUND, SenderKind.IPHONE, diag).last())
+    }
+
     @Test fun tailLinesKeepOwnTagsAndErrorsDropNoise() {
         val own = LogLine(LogLevel.INFO, "AirplayNsd", "own1")
         val svc = LogLine(LogLevel.DEBUG, "AirPlayService", "own2")

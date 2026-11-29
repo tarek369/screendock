@@ -87,6 +87,9 @@ class NsdServiceManager(
                 tearDownListenersLocked()
                 releaseMulticastLock()
                 running = false
+                DiscoveryStatus.update {
+                    it.copy(airplay = NsdState.IDLE, raop = NsdState.IDLE, multicastLockHeld = false)
+                }
                 throw t
             }
         }
@@ -106,6 +109,9 @@ class NsdServiceManager(
             releaseMulticastLock()
             running = false
             registration = null
+            DiscoveryStatus.update {
+                it.copy(airplay = NsdState.IDLE, raop = NsdState.IDLE, multicastLockHeld = false)
+            }
         }
     }
 
@@ -119,6 +125,7 @@ class NsdServiceManager(
             val reg = registration ?: return
             if (!running) return
             Log.i(TAG, "Re-advertising after network change.")
+            DiscoveryStatus.update { it.copy(airplay = NsdState.REGISTERING, raop = NsdState.REGISTERING) }
             val gen = ++generation
             retryHandler.removeCallbacksAndMessages(null)
             tearDownListenersLocked()
@@ -203,7 +210,7 @@ class NsdServiceManager(
             setPort(port)
             applyTxt(txt)
         }
-        registerServiceLocked(info, "airplay")
+        registerServiceLocked(info, DiscoverySnapshot.LABEL_AIRPLAY)
     }
 
     private fun registerRaopLocked(raopInstanceName: String, port: Int, txt: Map<String, String>) {
@@ -214,13 +221,14 @@ class NsdServiceManager(
             setPort(port)
             applyTxt(txt)
         }
-        registerServiceLocked(info, "raop")
+        registerServiceLocked(info, DiscoverySnapshot.LABEL_RAOP)
     }
 
     /** Caller must hold [lock]. Adds the listener before registering so a
      *  synchronous failure path can still find it for cleanup. */
     private fun registerServiceLocked(info: NsdServiceInfo, label: String) {
-        val listener = makeListener(label, generation)
+        val listener = makeListener(label, generation, info.serviceName)
+        DiscoveryStatus.update { it.withService(label, NsdState.REGISTERING) }
         listeners.add(listener)
         Log.i(TAG, "[$label] registering '${info.serviceName}' (txt=${runCatching { txtWireSize(info.attributes) }.getOrDefault(-1)}B)")
         try {
@@ -254,13 +262,19 @@ class NsdServiceManager(
         }
     }
 
-    private fun makeListener(label: String, gen: Int): NsdManager.RegistrationListener =
+    private fun makeListener(label: String, gen: Int, requestedName: String): NsdManager.RegistrationListener =
         object : NsdManager.RegistrationListener {
             override fun onServiceRegistered(info: NsdServiceInfo) {
                 Log.i(TAG, "[$label] registered as '${info.serviceName}'.")
+                val renamed = info.serviceName != null && info.serviceName != requestedName
                 var healthy = false
                 synchronized(lock) {
-                    if (gen == generation && running && ++registeredCount >= 2) {
+                    if (gen != generation || !running) return // stale callback: leave the snapshot alone
+                    DiscoveryStatus.update {
+                        it.withService(label, NsdState.REGISTERED)
+                            .copy(renamedBySystem = it.renamedBySystem || renamed)
+                    }
+                    if (++registeredCount >= 2) {
                         attempt = 0
                         healthy = true
                     }
@@ -277,6 +291,10 @@ class NsdServiceManager(
                 synchronized(lock) {
                     val reg = registration ?: return
                     if (gen != generation) return // stale callback from a superseded registration
+                    DiscoveryStatus.update {
+                        it.withService(label, NsdState.FAILED)
+                            .copy(lastErrorCode = errorCode, failures = it.failures + 1)
+                    }
                     scheduleRetryLocked(gen, reg, errorCode)
                 }
             }
@@ -302,6 +320,7 @@ class NsdServiceManager(
             acquire()
         }
         multicastLock = l
+        DiscoveryStatus.update { it.copy(multicastLockHeld = l.isHeld) }
         Log.i(TAG, "MulticastLock acquired (refCounted=false).")
     }
 
