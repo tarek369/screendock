@@ -1,6 +1,6 @@
 cask "screendock-touch" do
-  version "0.1.0"
-  sha256 "d53a0bb2a1e1c593566091d57770f89cc0fe88aaee9cc23d1fc9914b480cce28"
+  version "0.1.1"
+  sha256 "4bca4be3abe93b1eb6c2faebecee07628a8a9639c45e8779b0045b596dd3e68b"
 
   url "https://screendock.cressu.com/mac/ScreenDock-Touch-#{version}.zip"
   name "ScreenDock Touch"
