@@ -69,4 +69,17 @@ class AudioDecoderSelectorTest {
         assertFalse(AudioDecoderSelector.looksSoftware("OMX.qcom.audio.decoder.aac"))
         assertFalse(AudioDecoderSelector.looksSoftware("c2.mtk.aac.decoder"))
     }
+
+    @Test fun `software first puts the Google decoders ahead of hardware`() {
+        val c = listOf(
+            DecoderCandidate("c2.qti.aac.hw.decoder", true),
+            DecoderCandidate("c2.android.aac.decoder", false),
+            DecoderCandidate("OMX.google.aac.decoder", false),
+        )
+        assertEquals(
+            listOf("c2.android.aac.decoder", "OMX.google.aac.decoder", "c2.qti.aac.hw.decoder"),
+            AudioDecoderSelector.order(c, softwareFirst = true),
+        )
+        assertEquals("c2.qti.aac.hw.decoder", AudioDecoderSelector.order(c).first())
+    }
 }

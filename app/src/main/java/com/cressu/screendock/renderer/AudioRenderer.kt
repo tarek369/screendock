@@ -529,7 +529,9 @@ class AudioRenderer(
      * every candidate failed. With an empty decoder list we fall back to createDecoderByType once.
      */
     private fun createHwCodecLocked(ct: Int, mime: String): MediaCodec? {
-        val names = AudioDecoderSelector.order(AudioDecoderSelector.platformCandidates(mime), failedDecoders)
+        val names = AudioDecoderSelector.order(
+            AudioDecoderSelector.platformCandidates(mime), failedDecoders, softwareFirst = ct == CT_AAC_ELD,
+        )
         if (names.isEmpty()) {
             if (DEFAULT_DECODER in failedDecoders) return null
             return startDecoderLocked(DEFAULT_DECODER, ct, mime)

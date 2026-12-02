@@ -34,9 +34,15 @@ object AudioDecoderSelector {
 
     /**
      * Decoder names to try, best first, skipping [exclude] (decoders that already failed this
-     * session) and duplicate names. Empty when nothing is left to try.
+     * session) and duplicate names. Empty when nothing is left to try. With [softwareFirst] the
+     * Google software decoders lead: used for AAC-ELD (mirroring audio), which a Qualcomm
+     * hardware AAC decoder accepted but never decoded (~1 s of silence per session, Pad 3).
      */
-    fun order(candidates: List<DecoderCandidate>, exclude: Set<String> = emptySet()): List<String> {
+    fun order(
+        candidates: List<DecoderCandidate>,
+        exclude: Set<String> = emptySet(),
+        softwareFirst: Boolean = false,
+    ): List<String> {
         val usable = candidates.distinctBy { it.name.lowercase() }.filter { it.name !in exclude }
         val fallbackRank = { c: DecoderCandidate ->
             SOFTWARE_FALLBACKS.indexOfFirst { it.equals(c.name, ignoreCase = true) }
@@ -44,7 +50,8 @@ object AudioDecoderSelector {
         val hardware = usable.filter { it.hardware && fallbackRank(it) < 0 }
         val otherSoftware = usable.filter { !it.hardware && fallbackRank(it) < 0 }
         val fallbacks = usable.filter { fallbackRank(it) >= 0 }.sortedBy(fallbackRank)
-        return (hardware + otherSoftware + fallbacks).map { it.name }
+        val ordered = if (softwareFirst) fallbacks + hardware + otherSoftware else hardware + otherSoftware + fallbacks
+        return ordered.map { it.name }
     }
 
     /** Every decoder on this device that supports [mime] (encoders and aliases excluded). */
