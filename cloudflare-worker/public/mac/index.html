@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ScreenDock Touch for Mac — control your Mac from your Android tablet</title>
+<meta name="description" content="Free Mac helper app for ScreenDock: tap, drag, scroll, right-click and type on a mirrored Mac from your Android tablet. macOS 13 or later, Apple silicon or Intel.">
+<link rel="canonical" href="https://screendock.cressu.com/mac/">
+<meta name="theme-color" content="#F3F4F6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E0F12" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ScreenDock Touch for Mac — control your Mac from your Android tablet">
+<meta property="og:description" content="Mirror your Mac to ScreenDock on an Android tablet, then tap, drag, scroll and type on it from the touchscreen.">
+<meta property="og:url" content="https://screendock.cressu.com/mac/">
+<meta property="og:image" content="https://screendock.cressu.com/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/icon.webp" type="image/webp">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="preload" href="/assets/fonts/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+ {"@type":"WebPage","@id":"https://screendock.cressu.com/mac/#webpage","url":"https://screendock.cressu.com/mac/","name":"ScreenDock Touch for Mac — control your Mac from your Android tablet","inLanguage":"en","datePublished":"2026-12-02","dateModified":"2026-12-02","isPartOf":{"@id":"https://screendock.cressu.com/#site"},"about":{"@id":"https://screendock.cressu.com/mac/#touch-app"},"publisher":{"@id":"https://screendock.cressu.com/#org"},
+  "breadcrumb":{"@type":"BreadcrumbList","itemListElement":[
+   {"@type":"ListItem","position":1,"name":"ScreenDock","item":"https://screendock.cressu.com/"},
+   {"@type":"ListItem","position":2,"name":"ScreenDock Touch for Mac","item":"https://screendock.cressu.com/mac/"}]}},
+ {"@type":"SoftwareApplication","@id":"https://screendock.cressu.com/mac/#touch-app","name":"ScreenDock Touch","description":"Free Mac helper app for ScreenDock. Lets an Android tablet running ScreenDock control a mirrored Mac by touch: tap to click, tap twice to double-click, drag, two-finger swipe to scroll, two-finger tap to right-click, and type with the tablet keyboard.","applicationCategory":"UtilitiesApplication","operatingSystem":"macOS 13 or later","processorRequirements":"Apple silicon or Intel","isAccessibleForFree":true,"license":"https://www.gnu.org/licenses/gpl-3.0.html","url":"https://screendock.cressu.com/mac/","downloadUrl":"https://screendock.cressu.com/mac/ScreenDock-Touch.zip","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["Tap to click","Tap twice to double-click","Drag","Two-finger swipe to scroll","Two-finger tap to right-click","Typing with the tablet keyboard, including ⌘ shortcuts","Works in mirroring and extended-display mode","Pairs once with a 6-digit code"],"isRelatedTo":{"@id":"https://screendock.cressu.com/#app"},"publisher":{"@id":"https://screendock.cressu.com/#org"},"sameAs":["https://github.com/tarek369/screendock"]},
+ {"@type":"FAQPage","@id":"https://screendock.cressu.com/mac/#faq","mainEntity":[
+  {"@type":"Question","name":"Is ScreenDock Touch free?","acceptedAnswer":{"@type":"Answer","text":"Yes, the Mac helper is free. Touch control itself is a ScreenDock Pro feature in the ScreenDock app on Android, version 0.3.12 or later."}},
+  {"@type":"Question","name":"Does it work with an iPhone or iPad?","acceptedAnswer":{"@type":"Answer","text":"No. ScreenDock Touch is for the Mac only."}},
+  {"@type":"Question","name":"Why does it need Accessibility permission?","acceptedAnswer":{"@type":"Answer","text":"macOS requires Accessibility permission for any app that clicks or types for you. Without it, the Mac ignores the clicks and keystrokes ScreenDock Touch sends."}}]}
+]}
+</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="g-tap" viewBox="0 0 36 36"><circle cx="18" cy="18" r="5" fill="currentColor"/><circle cx="18" cy="18" r="10" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+  <symbol id="g-double" viewBox="0 0 36 36"><circle cx="18" cy="18" r="4.5" fill="currentColor"/><circle cx="18" cy="18" r="9" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="18" cy="18" r="14" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+  <symbol id="g-drag" viewBox="0 0 36 36"><circle cx="9" cy="25" r="4.5" fill="currentColor"/><path d="M13 21l14-12M27 9h-7M27 9v7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="g-scroll" viewBox="0 0 36 36"><circle cx="13" cy="18" r="4" fill="currentColor"/><circle cx="23" cy="18" r="4" fill="currentColor"/><path d="M18 3v6M15 6l3-3 3 3M18 27v6M15 30l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="g-twotap" viewBox="0 0 36 36"><circle cx="13" cy="18" r="4" fill="currentColor"/><circle cx="23" cy="18" r="4" fill="currentColor"/><rect x="4" y="9" width="28" height="18" rx="9" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+  <symbol id="g-keys" viewBox="0 0 36 36"><rect x="3" y="9" width="30" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 14h2M13 14h2M18 14h2M23 14h2M28 14h0M8 18.5h2M13 18.5h2M18 18.5h2M23 18.5h5M12 23h12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+</svg>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="wrap nav">
+  <a class="brand" href="/" aria-label="ScreenDock home"><img src="/assets/icon.webp" alt="" width="34" height="34">ScreenDock</a>
+  <nav class="nav-links" aria-label="Main">
+    <a class="hide-sm" href="/#how">How it works</a>
+    <a class="hide-sm" href="/mac/" aria-current="page">Touch for Mac</a>
+    <a class="hide-sm" href="/#pricing">Pricing</a>
+    <a class="btn-small" href="https://play.google.com/store/apps/details?id=com.cressu.screendock&amp;referrer=utm_source%3Dwebsite%26utm_medium%3Dmac_nav" data-play>Get the app</a>
+  </nav>
+</header>
+
+<main id="main">
+  <div class="hero mac-hero wrap">
+    <div class="hero-grid">
+      <div>
+        <h1><span class="kicker">ScreenDock Touch for Mac</span> Control your Mac from your Android tablet.</h1>
+        <p class="lede">ScreenDock Touch is a free helper app for your Mac. Mirror the Mac to ScreenDock on an Android tablet, and your taps, swipes and typing on the tablet become clicks, scrolls and keystrokes on the Mac.</p>
+        <div class="dl-row">
+          <a class="btn btn-lg" href="/mac/ScreenDock-Touch.zip" download>
+            <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v10M5.5 8.5L10 13l4.5-4.5M4 16.5h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Download for Mac
+          </a>
+          <p class="dl-meta">Free. macOS 13 or later,<br>Apple silicon or Intel.</p>
+        </div>
+        <div class="brew">
+          <p id="brew-label">Or install with Homebrew</p>
+          <div class="brew-cmd">
+            <code id="brew-cmd">brew install --cask tarek369/screendock/screendock-touch</code>
+            <button class="copy" type="button" data-copy="brew-cmd" hidden>Copy</button>
+          </div>
+        </div>
+      </div>
+      <div class="device"><div class="screen">
+        <img src="/assets/mac-mirrored.webp" alt="A Mac desktop mirrored to an Android tablet, ready for touch" width="1600" height="1129">
+        <svg class="touch-rings" viewBox="0 0 160 113" aria-hidden="true"><circle cx="58" cy="52" r="4" fill="#fff" fill-opacity=".9"/><circle cx="58" cy="52" r="9" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="1"/><circle cx="58" cy="52" r="15" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="1"/></svg>
+      </div></div>
+    </div>
+  </div>
+
+  <section class="touch" aria-labelledby="gestures-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 id="gestures-title">Your tablet becomes the Mac's mouse and keyboard.</h2>
+        <p class="lede">It works when you mirror your Mac and when the tablet is an extended display.</p>
+      </div>
+      <dl class="gestures">
+        <div><dt><svg aria-hidden="true"><use href="#g-tap"/></svg>Tap</dt><dd>Click</dd></div>
+        <div><dt><svg aria-hidden="true"><use href="#g-double"/></svg>Tap twice</dt><dd>Double-click</dd></div>
+        <div><dt><svg aria-hidden="true"><use href="#g-drag"/></svg>Drag</dt><dd>Drag windows and files</dd></div>
+        <div><dt><svg aria-hidden="true"><use href="#g-scroll"/></svg>Two-finger swipe</dt><dd>Scroll</dd></div>
+        <div><dt><svg aria-hidden="true"><use href="#g-twotap"/></svg>Two-finger tap</dt><dd>Right-click</dd></div>
+        <div><dt><svg aria-hidden="true"><use href="#g-keys"/></svg>Tablet keyboard</dt><dd>Type, including ⌘ shortcuts</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="wrap" aria-labelledby="req-title">
+    <div class="sec-head">
+      <h2 id="req-title">What you need</h2>
+      <p class="lede">The Mac helper is free. Touch control is part of ScreenDock Pro on Android.</p>
+    </div>
+    <dl class="specs">
+      <div><dt>Mac</dt><dd>macOS 13 or later, Apple silicon or Intel</dd></div>
+      <div><dt>Android</dt><dd>ScreenDock 0.3.12 or later with Pro, on a tablet</dd></div>
+      <div><dt>Network</dt><dd>Mac and tablet on the same Wi-Fi</dd></div>
+      <div><dt>Price</dt><dd>ScreenDock Touch is free; ScreenDock Pro is a one-time in-app purchase</dd></div>
+    </dl>
+  </section>
+
+  <section class="wrap" aria-labelledby="setup-title">
+    <div class="sec-head">
+      <h2 id="setup-title">Set it up once.</h2>
+      <p class="lede">After the first pairing, the Mac and tablet find each other on their own.</p>
+    </div>
+    <ol class="mac-steps">
+      <li><h3>Download and open</h3><p>Download ScreenDock Touch, open it, and move it to your <b>Applications</b> folder when asked.</p></li>
+      <li><h3>Allow Accessibility</h3><p>Open <b>System Settings → Privacy &amp; Security → Accessibility</b> and turn on ScreenDock Touch.</p></li>
+      <li><h3>Mirror and pair</h3><p>Mirror the Mac to ScreenDock on your tablet. A 6-digit code appears on both screens; if they match, click <b>Allow</b> on the Mac.</p></li>
+    </ol>
+  </section>
+
+  <section class="wrap" aria-label="Privacy, security and updates">
+    <div class="notes">
+      <div>
+        <h2>Private by design</h2>
+        <p>ScreenDock Touch works only on your local network. The Mac accepts touch input only from tablets it has paired with, and every touch is signed so other devices can't send input to your Mac. No data leaves your network.</p>
+        <p>It's open source: read the code on <a href="https://github.com/tarek369/screendock">GitHub</a>.</p>
+      </div>
+      <div>
+        <h2>Updates itself</h2>
+        <p>ScreenDock Touch checks for new versions and updates itself. To check right away, choose <b>Check for Updates</b> in its menu.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" class="wrap" aria-labelledby="faq-title">
+    <div class="sec-head"><h2 id="faq-title">Questions</h2></div>
+    <div class="faq">
+      <details><summary>Is it free?</summary>
+        <p>The Mac helper, ScreenDock Touch, is free. Touch control needs ScreenDock Pro in the ScreenDock app on your Android tablet, version 0.3.12 or later. Pro is a one-time purchase; see <a href="/#pricing">pricing</a>.</p></details>
+      <details><summary>Does it work with an iPhone or iPad?</summary>
+        <p>No. ScreenDock Touch is for the Mac only.</p></details>
+      <details><summary>Why does it need Accessibility permission?</summary>
+        <p>macOS requires Accessibility permission for any app that clicks or types for you. Without it, the Mac ignores the clicks and keystrokes ScreenDock Touch sends.</p></details>
+    </div>
+  </section>
+
+  <section class="mac-final" aria-labelledby="final-title">
+    <div class="wrap">
+      <h2 id="final-title">Don't have ScreenDock on your tablet yet?</h2>
+      <p>ScreenDock is the AirPlay receiver for Android that your Mac mirrors to. It's free to install, with no ads.</p>
+      <div class="cta-row">
+        <a class="play-badge" href="https://play.google.com/store/apps/details?id=com.cressu.screendock&amp;referrer=utm_source%3Dwebsite%26utm_medium%3Dmac_footer" data-play>
+          <img src="/assets/google-play-badge.png" alt="Get ScreenDock on Google Play" width="646" height="250" loading="lazy">
+        </a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <nav aria-label="Footer">
+      <a href="/">Home</a>
+      <a href="/mac-to-android-tablet/">Mac second screen</a>
+      <a href="/compare/">Compare apps</a>
+      <a href="https://github.com/tarek369/screendock">Source code</a>
+      <a href="/privacy">Privacy</a>
+      <a href="mailto:tarek@cressu.com">Contact</a>
+    </nav>
+    <p>© 2026 Cressu. ScreenDock and ScreenDock Touch are independent open-source projects (GPLv3) and are not affiliated with Apple Inc. AirPlay, Mac, macOS, iPhone and iPad are trademarks of Apple Inc. Google Play and the Google Play logo are trademarks of Google LLC.</p>
+  </div>
+</footer>
+
+<script>
+(() => {
+  document.querySelectorAll('[data-copy]').forEach((btn) => {
+    if (!navigator.clipboard) return;
+    btn.hidden = false;
+    btn.addEventListener('click', async () => {
+      const text = document.getElementById(btn.dataset.copy).textContent.trim();
+      try {
+        await navigator.clipboard.writeText(text);
+        btn.textContent = 'Copied';
+      } catch (err) {
+        btn.textContent = 'Select and copy';
+      }
+      setTimeout(() => { btn.textContent = 'Copy'; }, 2000);
+    });
+  });
+})();
+</script>
+</body>
+</html>

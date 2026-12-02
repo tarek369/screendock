@@ -9,7 +9,8 @@
 <link rel="alternate" hreflang="en" href="https://screendock.cressu.com/">
 <link rel="alternate" hreflang="de" href="https://screendock.cressu.com/de/">
 <link rel="alternate" hreflang="x-default" href="https://screendock.cressu.com/">
-<meta name="theme-color" content="#090B1A">
+<meta name="theme-color" content="#F3F4F6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E0F12" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="website">
 <meta property="og:title" content="ScreenDock: AirPlay-Empfänger für Android">
 <meta property="og:locale" content="de_DE">
@@ -36,12 +37,21 @@
 <style>.hero h1{font-size:clamp(38px,4.4vw,64px)}.play-badge img{height:52px;width:auto;margin:0}</style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="g-tap" viewBox="0 0 36 36"><circle cx="18" cy="18" r="5" fill="currentColor"/><circle cx="18" cy="18" r="10" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+  <symbol id="g-double" viewBox="0 0 36 36"><circle cx="18" cy="18" r="4.5" fill="currentColor"/><circle cx="18" cy="18" r="9" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="18" cy="18" r="14" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+  <symbol id="g-drag" viewBox="0 0 36 36"><circle cx="9" cy="25" r="4.5" fill="currentColor"/><path d="M13 21l14-12M27 9h-7M27 9v7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="g-scroll" viewBox="0 0 36 36"><circle cx="13" cy="18" r="4" fill="currentColor"/><circle cx="23" cy="18" r="4" fill="currentColor"/><path d="M18 3v6M15 6l3-3 3 3M18 27v6M15 30l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="g-twotap" viewBox="0 0 36 36"><circle cx="13" cy="18" r="4" fill="currentColor"/><circle cx="23" cy="18" r="4" fill="currentColor"/><rect x="4" y="9" width="28" height="18" rx="9" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+  <symbol id="g-keys" viewBox="0 0 36 36"><rect x="3" y="9" width="30" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 14h2M13 14h2M18 14h2M23 14h2M28 14h0M8 18.5h2M13 18.5h2M18 18.5h2M23 18.5h5M12 23h12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+</svg>
 <a class="skip" href="#main">Zum Inhalt springen</a>
 
 <header class="wrap nav">
   <a class="brand" href="/de/" aria-label="ScreenDock Startseite"><img src="/assets/icon.webp" alt="" width="34" height="34">ScreenDock</a>
   <nav class="nav-links" aria-label="Hauptmenü">
     <a class="hide-sm" href="#how">So funktioniert’s</a>
+    <a class="hide-sm" href="/mac/" hreflang="en">Touch für Mac</a>
     <a class="hide-sm" href="#guides">Anleitungen</a>
     <a class="hide-sm" href="#pricing">Preise</a>
     <a class="hide-sm" href="#faq">Fragen</a>
@@ -177,6 +187,29 @@
     </div>
   </section>
 
+  <section id="touch" class="touch" aria-labelledby="touch-title">
+    <div class="wrap touch-grid">
+      <div>
+        <h2 id="touch-title">Touch-Steuerung für den Mac <span class="new">Neu</span></h2>
+        <p class="lede">Spiegle deinen Mac auf ein Android-Tablet und nutze den Touchscreen des Tablets als Maus und Tastatur des Mac. Das klappt beim Spiegeln und auch, wenn das Tablet als erweiterter Bildschirm dient.</p>
+        <dl class="gestures">
+          <div><dt><svg aria-hidden="true"><use href="#g-tap"/></svg>Tippen</dt><dd>Klicken</dd></div>
+          <div><dt><svg aria-hidden="true"><use href="#g-double"/></svg>Zweimal tippen</dt><dd>Doppelklicken</dd></div>
+          <div><dt><svg aria-hidden="true"><use href="#g-drag"/></svg>Ziehen</dt><dd>Fenster und Dateien bewegen</dd></div>
+          <div><dt><svg aria-hidden="true"><use href="#g-scroll"/></svg>Mit zwei Fingern wischen</dt><dd>Scrollen</dd></div>
+          <div><dt><svg aria-hidden="true"><use href="#g-twotap"/></svg>Mit zwei Fingern tippen</dt><dd>Rechtsklick</dd></div>
+          <div><dt><svg aria-hidden="true"><use href="#g-keys"/></svg>Tablet-Tastatur</dt><dd>Schreiben, auch mit ⌘-Kurzbefehlen</dd></div>
+        </dl>
+        <p class="touch-note">Installiere die kostenlose App ScreenDock Touch auf deinem Mac. Auf dem Tablet braucht die Touch-Steuerung ScreenDock 0.3.12 oder neuer mit Pro. Beide Geräte koppeln sich einmalig mit einem 6-stelligen Code, der auf beiden Bildschirmen erscheint, und der Mac nimmt Eingaben nur von gekoppelten Tablets an.</p>
+        <p class="touch-cta"><a class="btn btn-light" href="/mac/" hreflang="en">ScreenDock Touch für Mac laden</a> <span lang="de">(Seite auf Englisch)</span></p>
+      </div>
+      <div class="device"><div class="screen">
+        <img src="/assets/mac-mirrored.webp" alt="Ein Mac-Schreibtisch, gespiegelt auf ein Android-Tablet, bereit für Touch-Eingaben" width="1600" height="1129" loading="lazy">
+        <svg class="touch-rings" viewBox="0 0 160 113" aria-hidden="true"><circle cx="58" cy="52" r="4" fill="#fff" fill-opacity=".9"/><circle cx="58" cy="52" r="9" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="1"/><circle cx="58" cy="52" r="15" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="1"/></svg>
+      </div></div>
+    </div>
+  </section>
+
   <section class="wrap" aria-labelledby="specs-title">
     <div class="sec-head">
       <h2 id="specs-title">Was ScreenDock unterstützt</h2>
@@ -188,6 +221,7 @@
       <div><dt>Video</dt><dd>H.264 und H.265 (HEVC), bis 4K mit 60 fps</dd></div>
       <div><dt>Audio</dt><dd>AAC und Apple Lossless (ALAC)</dd></div>
       <div><dt>Modi</dt><dd>Bildschirmspiegelung, Musik und Video aus Apps</dd></div>
+      <div><dt>Touch-Steuerung</dt><dd>Nur Mac, mit der kostenlosen App <a href="/mac/" hreflang="en">ScreenDock Touch</a> und ScreenDock Pro (neu ab 0.3.12)</dd></div>
       <div><dt>Voraussetzungen</dt><dd>Android 7.0 oder neuer, dasselbe WLAN (5 GHz empfohlen)</dd></div>
       <div><dt>Aktuelle Version</dt><dd>0.3.11, aktualisiert im Dezember 2026</dd></div>
       <div><dt>Entwickelt von</dt><dd><a href="https://cressu.com">Cressu</a>, Open Source auf <a href="https://github.com/tarek369/screendock">GitHub</a></dd></div>
@@ -197,13 +231,13 @@
   <section id="pricing" class="wrap" aria-labelledby="pricing-title">
     <div class="sec-head">
       <h2 id="pricing-title">Kostenlos testen. Einmal kaufen.</h2>
-      <p class="lede">In der kostenlosen Version funktioniert alles. Pro hebt das Zeitlimit dauerhaft auf, mit einem einzigen Kauf über Google Play.</p>
+      <p class="lede">Spiegelung, Musik und Video funktionieren in der kostenlosen Version. Pro hebt das Zeitlimit dauerhaft auf und bringt die Touch-Steuerung für deinen Mac, mit einem einzigen Kauf über Google Play.</p>
     </div>
     <div class="plans">
       <div class="plan">
         <h3>Kostenlos</h3>
         <p class="price">0 €</p>
-        <p>Alle Funktionen, in Sitzungen von 10 Minuten.</p>
+        <p>Spiegelung, Musik und Video, in Sitzungen von 10 Minuten.</p>
         <ul>
           <li><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>10 Minuten Spiegelung oder Video, danach 30 Minuten Pause</li>
           <li><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Musik-Streaming ist immer unbegrenzt</li>
@@ -217,6 +251,7 @@
         <ul>
           <li><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Kein Zeitlimit für Spiegelung oder Video</li>
           <li><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Kein Abo, nichts zu verlängern</li>
+          <li><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Touch-Steuerung für deinen Mac (neu)</li>
           <li><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Freischaltung in der App, nachdem du sie getestet hast</li>
         </ul>
       </div>
@@ -251,7 +286,7 @@
       <details><summary>Wie groß ist die Verzögerung?</summary>
         <p>In einem guten 5-GHz- oder Wi-Fi-6-Netz ist sie gering genug für Präsentationen, Videos und den Alltag. Für das beste Ergebnis sollten beide Geräte nah am Router sein. Bei schnellen Spielen merkst du eine leichte Verzögerung, wie bei jeder kabellosen Spiegelung.</p></details>
       <details><summary>Kann ich meinen Mac über den Touchscreen des Tablets steuern?</summary>
-        <p>Derzeit nicht. ScreenDock zeigt deinen Bildschirm und gibt den Ton wieder. Eine Touch-Steuerung zurück zum Mac wird nicht unterstützt.</p></details>
+        <p>Ja, neu ab ScreenDock 0.3.12. Installiere die kostenlose App <a href="/mac/" hreflang="en">ScreenDock Touch</a> (Seite auf Englisch) auf deinem Mac. Mit ScreenDock Pro kannst du den gespiegelten Mac dann vom Tablet aus antippen, ziehen, scrollen, rechtsklicken und per Tastatur bedienen. Die Touch-Steuerung funktioniert nur mit dem Mac, nicht mit iPhone oder iPad.</p></details>
       <details><summary>Wird mein Bildschirm an einen Server gesendet?</summary>
         <p>Nein. Alles bleibt in deinem lokalen Netzwerk, zwischen deinem Apple-Gerät und deinem Android. ScreenDock hat keine Konten, keine Analyse und keine Werbung. Lies die <a href="/privacy" hreflang="en">Datenschutzerklärung</a> (auf Englisch).</p></details>
       <details><summary>Wie schneidet ScreenDock gegenüber AirScreen oder Mirroring360 ab?</summary>
@@ -277,6 +312,7 @@
     <nav aria-label="Fußzeile">
       <a href="https://play.google.com/store/apps/details?id=com.cressu.screendock&amp;hl=de" data-play>Google Play</a>
       <a href="https://github.com/tarek369/screendock">Quellcode</a>
+      <a href="/mac/" hreflang="en">ScreenDock Touch für Mac</a>
       <a href="/compare/" hreflang="en">Vergleich</a>
       <a href="/privacy" hreflang="en">Datenschutz</a>
       <a href="/" hreflang="en" lang="en">English</a>

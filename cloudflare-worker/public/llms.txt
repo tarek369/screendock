@@ -8,6 +8,7 @@
 - [AirPlay to Android TV and Google TV](https://screendock.cressu.com/android-tv/): setup guide, supported TVs, DRM limits
 - [Mirror an iPhone or iPad to Android](https://screendock.cressu.com/iphone-to-android/): setup guide for Android phones and tablets
 - [Android tablet as a Mac second screen](https://screendock.cressu.com/mac-to-android-tablet/): extend or mirror a Mac desktop over AirPlay
+- [ScreenDock Touch for Mac](https://screendock.cressu.com/mac/): free Mac helper app for touch control of a mirrored Mac from an Android tablet (new; needs ScreenDock 0.3.12+ with Pro)
 - [AirPlay music to Android](https://screendock.cressu.com/airplay-audio/): audio streaming including Apple Lossless
 - [Not showing in Screen Mirroring](https://screendock.cressu.com/help/not-showing/): troubleshooting steps
 - [AirScreen alternative](https://screendock.cressu.com/alternatives/airscreen/) and [Mirroring360 alternative](https://screendock.cressu.com/alternatives/mirroring360/)
@@ -21,4 +22,4 @@
 - Video: H.264 and H.265 up to 4K at 60 fps; audio: AAC and Apple Lossless (ALAC)
 - DRM-protected apps (Netflix, Disney+, Apple TV app) cannot be mirrored to any third-party receiver
 - A Mac can mirror to ScreenDock or use the Android tablet as an extended (separate) display
-- Touch control back to the Mac is not supported
+- Touch control of a Mac (new, ScreenDock 0.3.12+ with Pro): tap to click, tap twice to double-click, drag, two-finger swipe to scroll, two-finger tap to right-click, type with the tablet keyboard; needs the free ScreenDock Touch app on the Mac (macOS 13+), paired once with a 6-digit code. Mac only, not iPhone or iPad

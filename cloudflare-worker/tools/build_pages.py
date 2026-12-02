@@ -30,7 +30,8 @@ LAYOUT = """<!doctype html>
 <title>{title}</title>
 <meta name="description" content="{description}">
 <link rel="canonical" href="{url}">
-<meta name="theme-color" content="#090B1A">
+<meta name="theme-color" content="#F3F4F6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E0F12" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="article">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{description}">
@@ -53,6 +54,7 @@ LAYOUT = """<!doctype html>
   <nav class="nav-links" aria-label="Main">
     <a class="hide-sm" href="/#guides">Guides</a>
     <a class="hide-sm" href="/compare/">Compare</a>
+    <a class="hide-sm" href="/mac/">Touch for Mac</a>
     <a class="btn-small" href="{play}&amp;referrer=utm_source%3Dwebsite%26utm_medium%3D{medium}_nav" data-play>Get the app</a>
   </nav>
 </header>
@@ -78,6 +80,7 @@ LAYOUT = """<!doctype html>
       <a href="/mac-to-android-tablet/">Mac second screen</a>
       <a href="/airplay-audio/">Music</a>
       <a href="/help/not-showing/">Not showing up?</a>
+      <a href="/mac/">Touch for Mac</a>
       <a href="/compare/">Compare apps</a>
       <a href="/privacy">Privacy</a>
       <a href="mailto:tarek@cressu.com">Contact</a>
