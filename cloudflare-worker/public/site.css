@@ -127,6 +127,9 @@ section{padding:clamp(72px,10vw,128px) 0}
 
 /* Demo video */
 .demo{padding-top:0}
+.demo-link{margin-top:14px;text-align:center;font-size:15px}
+.demo-link a,.lede-sub a{color:var(--link)}
+.lede-sub{margin-top:14px;color:var(--muted);font-size:16px}
 .film{position:relative;border-radius:20px;overflow:hidden;background:#000;box-shadow:0 0 0 1px var(--line),var(--shadow)}
 .film video{width:100%;aspect-ratio:16/9;object-fit:cover}
 
@@ -294,6 +297,7 @@ footer p{max-width:46em}
 .guide a{color:var(--link)}
 .guide ul,.guide ol{padding-left:1.25em;margin:12px 0 0}
 .guide li{padding:5px 0}
+.guide .byline{margin-top:14px;color:var(--faint);font-size:15px}
 .guide figure{margin:40px 0 0}
 .guide figcaption{margin-top:14px;color:var(--faint);font-size:15px}
 .guide .device.tv+figcaption{margin-top:44px}

@@ -37,6 +37,9 @@ LAYOUT = """<!doctype html>
 <meta property="og:description" content="{description}">
 <meta property="og:url" content="{url}">
 <meta property="og:image" content="{site}/assets/og.png">
+<meta property="og:image:width" content="1024">
+<meta property="og:image:height" content="500">
+<meta property="og:image:alt" content="ScreenDock, the AirPlay receiver for Android">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/assets/icon.webp" type="image/webp">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
@@ -86,18 +89,18 @@ LAYOUT = """<!doctype html>
       <a href="mailto:tarek@cressu.com">Contact</a>
     </nav>
     <div class="featured-on">
-    <a href="https://launchdog.dev/p/screendock?ref=badge"><img src="https://launchdog.dev/badges/screendock.svg" alt="Launching on Launchdog" width="200" height="54"></a>
-    <a href="https://www.tinyshelf.co/?ref=screendock.cressu.com" title="Featured on TinyShelf"><img src="https://www.tinyshelf.co/badge/tinyshelf-badge-dark-f4d1216a.svg" alt="Featured on TinyShelf" width="216" height="64"/></a>
-    <a href="https://twelve.tools" target="_blank"><img src="https://twelve.tools/badge2-dark.svg" alt="Featured on Twelve Tools" width="148" height="40"></a>
-    <a href="https://must.tools" target="_blank"><img src="https://must.tools/badge/badge_dark.svg" alt="Featured on must.tools" width="200" height="54" /></a>
-    <a href="https://openhunts.com" target="_blank" title="OpenHunts Club"><img alt="OpenHunts Club Member" height="105" src="https://cdn.openhunts.com/badges/club.webp" style="width: 195px; height: auto;" width="486"></a>
-    <a href="https://openlaunch.co"><img src="https://openlaunch.co/badge.webp" alt="Featured on OpenLaunch" title="Featured on OpenLaunch — weekly product launches" width="160" height="45"></a>
-    <a href="https://startupfa.me/s/screendock-1?utm_source=screendock.cressu.com" target="_blank"><img src="https://startupfa.me/badges/featured-badge-small.webp" alt="ScreenDock - Featured on Startup Fame" width="224" height="36" /></a>
-    <a href="https://spotstartups.com" target="_blank"><img src="https://spotstartups.com/assets/badges/spotstartups.com_badge_light.svg" width="175" height="55" alt="Featured on Spot Startups - A Free Product Hunt Alternative" /></a>
-    <a href="https://smollaunch.com" target="_blank" rel="noopener"><img src="https://smollaunch.com/badges/featured.svg" alt="ScreenDock — Featured on Smol Launch" loading="lazy" width="250" height="60" /></a>
-    <a href="https://findly.tools/screendock?utm_source=screendock" target="_blank" rel="noopener noreferrer"><img src="https://findly.tools/badges/findly-tools-badge-light.svg" alt="Featured on Findly.tools" width="175" height="55" /></a>
-    <a href="https://huzzler.so/products/hFQkaO9WMF/screendock-cressu-com?utm_source=huzzler_product_website&amp;utm_medium=badge&amp;utm_campaign=free_listing" target="_blank" rel="noopener noreferrer"><img alt="Huzzler Embed Badge" src="https://huzzler.so/assets/images/embeddable-badges/featured.png" width="159" height="55" /></a>
-    <a href="https://ideakiln.com/ideas/screendock" target="_blank" rel="noopener"><img src="https://ideakiln.com/light.svg" alt="Featured on Idea Kiln" width="200" height="54" /></a>
+    <a href="https://launchdog.dev/p/screendock?ref=badge"><img loading="lazy" decoding="async" src="https://launchdog.dev/badges/screendock.svg" alt="Launching on Launchdog" width="200" height="54"></a>
+    <a href="https://www.tinyshelf.co/?ref=screendock.cressu.com" title="Featured on TinyShelf"><img loading="lazy" decoding="async" src="https://www.tinyshelf.co/badge/tinyshelf-badge-dark-f4d1216a.svg" alt="Featured on TinyShelf" width="216" height="64"/></a>
+    <a href="https://twelve.tools" target="_blank"><img loading="lazy" decoding="async" src="https://twelve.tools/badge2-dark.svg" alt="Featured on Twelve Tools" width="148" height="40"></a>
+    <a href="https://must.tools" target="_blank"><img loading="lazy" decoding="async" src="https://must.tools/badge/badge_dark.svg" alt="Featured on must.tools" width="200" height="54" /></a>
+    <a href="https://openhunts.com" target="_blank" title="OpenHunts Club"><img alt="OpenHunts Club Member" src="https://cdn.openhunts.com/badges/club.webp" width="195" height="105" loading="lazy" decoding="async"></a>
+    <a href="https://openlaunch.co"><img loading="lazy" decoding="async" src="https://openlaunch.co/badge.webp" alt="Featured on OpenLaunch" title="Featured on OpenLaunch — weekly product launches" width="160" height="45"></a>
+    <a href="https://startupfa.me/s/screendock-1?utm_source=screendock.cressu.com" target="_blank"><img loading="lazy" decoding="async" src="https://startupfa.me/badges/featured-badge-small.webp" alt="ScreenDock - Featured on Startup Fame" width="224" height="36" /></a>
+    <a href="https://spotstartups.com" target="_blank"><img loading="lazy" decoding="async" src="https://spotstartups.com/assets/badges/spotstartups.com_badge_light.svg" width="175" height="55" alt="Featured on Spot Startups - A Free Product Hunt Alternative" /></a>
+    <a href="https://smollaunch.com" target="_blank" rel="noopener"><img src="https://smollaunch.com/badges/featured.svg" alt="ScreenDock — Featured on Smol Launch" loading="lazy" decoding="async" width="250" height="60" /></a>
+    <a href="https://findly.tools/screendock?utm_source=screendock" target="_blank" rel="noopener noreferrer"><img loading="lazy" decoding="async" src="https://findly.tools/badges/findly-tools-badge-light.svg" alt="Featured on Findly.tools" width="175" height="55" /></a>
+    <a href="https://huzzler.so/products/hFQkaO9WMF/screendock-cressu-com?utm_source=huzzler_product_website&amp;utm_medium=badge&amp;utm_campaign=free_listing" target="_blank" rel="noopener noreferrer"><img loading="lazy" decoding="async" alt="Huzzler Embed Badge" src="https://huzzler.so/assets/images/embeddable-badges/featured.png" width="159" height="55" /></a>
+    <a href="https://ideakiln.com/ideas/screendock" target="_blank" rel="noopener"><img loading="lazy" decoding="async" src="https://ideakiln.com/light.svg" alt="Featured on Idea Kiln" width="200" height="54" /></a>
     <a class="hypestar-badge hypestar-badge--auto" data-hypestar-theme="auto" href="https://hypestar.org/?utm_source=supporter_badge&amp;utm_medium=referral&amp;utm_campaign=hype_star_badge" target="_blank" rel="noopener nofollow"><img class="hypestar-badge__image" src="https://hypestar.org/badges/support-hype-star-auto-v2.svg" alt="Verified" width="140" height="24" loading="lazy" decoding="async"></a>
     <a href="https://launchator.com" target="_blank">Launchator</a>
     </div>
@@ -114,7 +117,7 @@ MONTHS = ["January", "February", "March", "April", "May", "June", "July",
 
 def human_date(iso):
     y, m, d = (int(x) for x in iso.split("-"))
-    return f"{d} {MONTHS[m - 1]} {y}"
+    return f"{MONTHS[m - 1]} {d}, {y}"
 
 
 def jsonld(meta, url):
@@ -125,8 +128,9 @@ def jsonld(meta, url):
          "datePublished": meta["published"], "dateModified": meta["modified"],
          "author": {"@id": SITE + "/#org"}, "publisher": {"@id": SITE + "/#org"},
          "about": {"@id": SITE + "/#app"}, "isPartOf": {"@id": SITE + "/#site"},
-         "image": SITE + "/assets/og.png"},
-        {"@type": "BreadcrumbList", "itemListElement": [
+         "image": SITE + "/assets/og.png",
+         "mainEntityOfPage": url, "breadcrumb": {"@id": url + "#breadcrumb"}},
+        {"@type": "BreadcrumbList", "@id": url + "#breadcrumb", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "ScreenDock", "item": SITE + "/"},
             {"@type": "ListItem", "position": 2, "name": meta["crumb"], "item": url}]},
     ]
@@ -148,6 +152,9 @@ def build(fragment):
     if missing:
         sys.exit(f"{fragment}: meta missing {missing}")
     body = raw[m.end():].rstrip() + "\n"
+    byline = (f'</h1>\n  <p class="byline">By Cressu, makers of ScreenDock · '
+              f'Updated <time datetime="{meta["modified"]}">{human_date(meta["modified"])}</time></p>')
+    body = body.replace("</h1>", byline, 1)
     h1 = re.search(r"<h1>(.*?)</h1>", body, re.S)
     if not h1:
         sys.exit(f"{fragment}: body needs exactly one <h1>")

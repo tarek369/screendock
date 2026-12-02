@@ -13,8 +13,10 @@ const PRIVACY = `<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Privacy Policy — ScreenDock</title>
+<meta name="description" content="ScreenDock's privacy policy: no accounts, no analytics, no ads. Everything stays on your local network. Payments are handled by Google Play.">
+<link rel="canonical" href="https://screendock.cressu.com/privacy">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebPage","@id":"https://screendock.cressu.com/privacy#webpage","url":"https://screendock.cressu.com/privacy","name":"Privacy Policy — ScreenDock","inLanguage":"en","datePublished":"2026-09-19","dateModified":"2026-11-02","isPartOf":{"@id":"https://screendock.cressu.com/#site"},"about":{"@id":"https://screendock.cressu.com/#app"}}
+{"@context":"https://schema.org","@type":"WebPage","@id":"https://screendock.cressu.com/privacy#webpage","url":"https://screendock.cressu.com/privacy","name":"Privacy Policy — ScreenDock","inLanguage":"en","datePublished":"2026-09-19","dateModified":"2026-11-17","isPartOf":{"@id":"https://screendock.cressu.com/#site"},"about":{"@id":"https://screendock.cressu.com/#app"}}
 </script>
 <style>
   body{margin:0;background:#07090D;color:#F2F5FA;font:16px/1.65 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
@@ -75,7 +77,24 @@ const PRIVACY = `<!DOCTYPE html>
 </body>
 </html>`;
 
-const HTML = { 'content-type': 'text/html; charset=utf-8' };
+const HTML = {
+  'content-type': 'text/html; charset=utf-8',
+  'x-content-type-options': 'nosniff',
+  'referrer-policy': 'strict-origin-when-cross-origin',
+  'cache-control': 'public, max-age=3600',
+  'strict-transport-security': 'max-age=31536000',
+  'x-frame-options': 'SAMEORIGIN',
+};
+
+// Paths the worker answers itself; they never get a trailing-slash redirect.
+const WORKER_PATHS = new Set(['/privacy', '/privacypolicy', '/healthz', '/play-rtdn']);
+
+/** True for extensionless paths without a trailing slash, e.g. /de or /mac. */
+function needsTrailingSlash(pathname) {
+  if (pathname.endsWith('/') || WORKER_PATHS.has(pathname)) return false;
+  const last = pathname.slice(pathname.lastIndexOf('/') + 1);
+  return !last.includes('.');
+}
 
 export default {
   async fetch(request, env) {
@@ -87,7 +106,16 @@ export default {
     }
     const path = url.pathname.replace(/\/+$/, '') || '/';
     if (path === '/privacy' || path === '/privacypolicy') {
+      // One canonical URL: /privacy/ and /privacypolicy redirect to /privacy.
+      if (url.pathname !== '/privacy') {
+        url.pathname = '/privacy';
+        return Response.redirect(url.toString(), 301);
+      }
       return new Response(PRIVACY, { headers: HTML });
+    }
+    if (needsTrailingSlash(url.pathname)) {
+      url.pathname += '/';
+      return Response.redirect(url.toString(), 301);
     }
     if (path === '/healthz') return new Response('ok');
     if (path === '/play-rtdn') return handleRtdn(request, env);
