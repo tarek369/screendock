@@ -54,7 +54,7 @@ import kotlinx.coroutines.launch
 private const val TAG = "AirplayMainActivity"
 private const val REVIEW_SETTLE_DELAY_MS = 1_500L
 
-private enum class Screen { IDLE, SETTINGS, TROUBLESHOOTING, LOGS }
+private enum class Screen { IDLE, SETTINGS, TROUBLESHOOTING, LOGS, HOW_TO }
 
 @Composable
 fun AppScreen(version: String, context: Context) {
@@ -134,6 +134,20 @@ fun AppScreen(version: String, context: Context) {
             Screen.TROUBLESHOOTING -> troubleshootingReturn
             else -> Screen.IDLE
         }
+    }
+    // Back on the media screen while a sender streams: ask before ending the session.
+    var askStopStreaming by remember { mutableStateOf(false) }
+    BackHandler(enabled = screen == Screen.IDLE && mediaMode != MediaMode.NONE) { askStopStreaming = true }
+    if (askStopStreaming && mediaMode != MediaMode.NONE) {
+        StopStreamingDialog(
+            onStop = {
+                askStopStreaming = false
+                AirPlayService.stopStreaming(context)
+            },
+            onKeep = { askStopStreaming = false },
+        )
+    } else if (askStopStreaming) {
+        askStopStreaming = false
     }
     // A connection starting while the user is in an inner page brings them back to the media screen.
     LaunchedEffect(mediaMode) {
@@ -218,6 +232,7 @@ fun AppScreen(version: String, context: Context) {
                     mediaMode = mediaMode,
                 ) { current, mode ->
                     when (current) {
+                        Screen.HOW_TO -> HowToScreen(deviceName = settings.displayName, onBack = { screen = Screen.IDLE })
                         Screen.SETTINGS -> SettingsScreen(
                             repo = repo,
                             pro = pro,
@@ -294,8 +309,10 @@ fun AppScreen(version: String, context: Context) {
                                 onDismissNudge = { AirPlayService.clearSessionLimitHit() },
                                 onStartReceiver = { AirPlayService.requestStart(context) },
                                 onDismissConnectHelp = { connectHelpDismissed = true },
+                                onOpenHowTo = { screen = Screen.HOW_TO },
                             ),
                             onOpenSettings = { screen = Screen.SETTINGS },
+                            onBuyPro = buyPro,
                         )
                     }
                 }
@@ -342,6 +359,7 @@ private fun MediaContent(
     idle: IdleUiState,
     idleActions: IdleActions,
     onOpenSettings: () -> Unit,
+    onBuyPro: () -> Unit,
 ) {
     val remoteControlsReady by AirPlayService.remoteControlsReady.collectAsState()
     AnimatedContent(
@@ -353,7 +371,7 @@ private fun MediaContent(
         label = "mediaMode",
     ) { m ->
         when (m) {
-            MediaMode.MIRROR -> RenderScreen(repo = repo, savedScaleMode = settings.scaleMode, onOpenSettings = onOpenSettings)
+            MediaMode.MIRROR -> RenderScreen(repo = repo, savedScaleMode = settings.scaleMode, onOpenSettings = onOpenSettings, onBuyPro = onBuyPro)
             MediaMode.AUDIO -> NowPlayingScreen(
                 nowPlaying = nowPlaying,
                 senderName = connectedSender,

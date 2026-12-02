@@ -62,3 +62,12 @@ object NowPlayingReducer {
 
     fun withCover(old: NowPlaying?, cover: Bitmap?): NowPlaying = (old ?: NowPlaying()).copy(cover = cover)
 }
+
+/** What kind of device a sender is, from its AirPlay model string (unit-tested). */
+object SenderKind {
+    /** "MacBookAir10,1", "Mac14,2", "iMac21,1", "Macmini9,1", "MacPro7,1"; "Music" = macOS Music (AirPlay 1). */
+    fun isMac(model: String): Boolean {
+        val m = model.trim()
+        return m.startsWith("Mac") || m.startsWith("iMac") || m == "Music"
+    }
+}

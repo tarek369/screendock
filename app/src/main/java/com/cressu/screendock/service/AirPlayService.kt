@@ -1,5 +1,6 @@
 package com.cressu.screendock.service
 
+import com.cressu.screendock.BuildConfig
 import kotlinx.coroutines.isActive
 import com.cressu.screendock.renderer.QualityFallback
 import com.cressu.screendock.renderer.NoPicturePolicy
@@ -26,6 +27,9 @@ import com.cressu.screendock.discovery.NsdServiceManager
 import com.cressu.screendock.discovery.DiscoveryStatus
 import com.cressu.screendock.discovery.UsbMdnsAdvertiser
 import com.cressu.screendock.remote.DacpController
+import com.cressu.screendock.touch.MacTouchLink
+import com.cressu.screendock.touch.TouchEvent
+import com.cressu.screendock.touch.TouchLinkState
 import com.cressu.screendock.remote.RemoteCommand
 import com.cressu.screendock.discovery.isLegacyWifiFallbackNeeded
 import com.cressu.screendock.model.HwAddressProvider
@@ -107,6 +111,10 @@ class AirPlayService : Service(), RaopCallbackHandler {
     /** Play/pause/next back to the sender (DACP); one per service. */
     private val dacp by lazy { DacpController(applicationContext) }
     private var pictureWatch: Job? = null
+    /** Touch control of a mirroring Mac via the ScreenDock Touch helper (Pro). */
+    private val touchLink by lazy { MacTouchLink(applicationContext) }
+    /** After "Stop streaming": refuse senders until this elapsedRealtime (they auto-reconnect). */
+    @Volatile private var refuseUntilMs = 0L
     private var wifiLock: WifiManager.WifiLock? = null
     private val wifiLockMutex = Any()
     private val sessionLock = Any()
@@ -143,7 +151,9 @@ class AirPlayService : Service(), RaopCallbackHandler {
                 applyAudioPacing()
             }
         }
-        scope.launch { proUnlocked.collect { limiter.publishCooldown(); updateLimiterCounting() } }
+        scope.launch { proUnlocked.collect { limiter.publishCooldown(); updateLimiterCounting(); updateTouchLink() } }
+        activeTouchLink = touchLink
+        scope.launch { touchLink.state.collect { _touchLinkState.value = it } }
         activeDacp = dacp
         scope.launch { dacp.ready.collect { ready -> _remoteControlsReady.value = ready; refreshMediaSessionPlayback() } }
         lifecycleJob = scope.launch { runLifecycle() }
@@ -175,6 +185,11 @@ class AirPlayService : Service(), RaopCallbackHandler {
             }
             ACTION_RESTART -> ops.trySend(Op.Restart)
             ACTION_LOWER_QUALITY -> scope.launch { lowerQuality(automatic = false) }
+            ACTION_STOP_STREAMING -> {
+                Log.i(TAG, "user stopped streaming")
+                refuseUntilMs = SystemClock.elapsedRealtime() + STOP_REFUSE_MS
+                ops.trySend(Op.Restart)
+            }
             ACTION_APPROVE -> gate.answer(true)
             ACTION_DENY -> gate.answer(false)
             else -> { // ACTION_START and the null-intent sticky restart
@@ -245,6 +260,8 @@ class AirPlayService : Service(), RaopCallbackHandler {
                 hls.release()
                 mediaSession?.release(); mediaSession = null
                 if (activeDacp === dacp) activeDacp = null
+                if (activeTouchLink === touchLink) activeTouchLink = null
+                touchLink.stop()
                 dacp.release()
                 scope.cancel()
             }
@@ -589,6 +606,7 @@ class AirPlayService : Service(), RaopCallbackHandler {
         }
         applyAudioPacing()
         if (mode == MediaMode.MIRROR) watchPicture() else _noPictureHint.value = false
+        updateTouchLink()
         if (mode != MediaMode.NONE) { activity.incrementAndGet(); _currentPin.value = null }
         if (mode == MediaMode.MIRROR || mode == MediaMode.VIDEO) maybeSummonUi()
         refreshAll()
@@ -617,6 +635,19 @@ class AirPlayService : Service(), RaopCallbackHandler {
                 delay(PICTURE_WATCH_MS)
             }
             _noPictureHint.value = false
+        }
+    }
+
+    /** Run the touch link only while a Mac mirrors to us and Pro is unlocked. */
+    private fun updateTouchLink() {
+        val pro = proUnlocked.value || BuildConfig.TOUCH_DEV_UNLOCK
+        val want = _mediaMode.value == MediaMode.MIRROR && _senderIsMac.value && pro && connCount.get() > 0
+        if (!want) { touchLink.stop(); return }
+        val host = NativeBridge.senderAddress(activeHandle)
+        if (host.isBlank()) return
+        touchLink.start(host, settingsNow.displayName) {
+            val v = VideoStatus.current()
+            if (v.streamWidth > 0) v.streamWidth to v.streamHeight else v.advertisedWidth to v.advertisedHeight
         }
     }
 
@@ -669,6 +700,8 @@ class AirPlayService : Service(), RaopCallbackHandler {
             _pendingApproval.value = null
         }
         admittedSender = ""
+        _senderIsMac.value = false
+        updateTouchLink()
         dacp.reset()
         if (::notifier.isInitialized) notifier.cancelAlerts()
     }
@@ -680,7 +713,12 @@ class AirPlayService : Service(), RaopCallbackHandler {
 
     override fun onClientRequest(deviceId: String, model: String, name: String): Boolean = try {
         val label = name.ifBlank { model }.ifBlank { getString(R.string.sender_unknown) }
-        if (!proUnlocked.value && !limiter.canAdmit()) {
+        if (SystemClock.elapsedRealtime() < refuseUntilMs) {
+            // The user just chose "Stop streaming": senders reconnect on their own after the
+            // receiver restart, so turn them away for a moment.
+            Log.i(TAG, "refusing sender: streaming was just stopped")
+            false
+        } else if (!proUnlocked.value && !limiter.canAdmit()) {
             Log.i(TAG, "refusing sender: free-tier cooldown")
             false
         } else {
@@ -688,7 +726,10 @@ class AirPlayService : Service(), RaopCallbackHandler {
                 deviceId, label, settingsNow.askBeforeAllow, allowedDevices,
                 onPending = ::onApprovalPending, onAllowed = ::rememberDevice,
             )
-            if (ok) admittedSender = label
+            if (ok) {
+                admittedSender = label
+                _senderIsMac.value = SenderKind.isMac(model)
+            }
             ok
         }
     } catch (t: Throwable) {
@@ -864,6 +905,7 @@ class AirPlayService : Service(), RaopCallbackHandler {
         const val ACTION_STOP = "com.cressu.screendock.STOP"
         const val ACTION_RESTART = "com.cressu.screendock.RESTART"
         const val ACTION_LOWER_QUALITY = "com.cressu.screendock.LOWER_QUALITY"
+        const val ACTION_STOP_STREAMING = "com.cressu.screendock.STOP_STREAMING"
         /** User-initiated Start (re-enables the receiver after a Stop). */
         const val ACTION_USER_START = "com.cressu.screendock.USER_START"
         const val ACTION_APPROVE = "com.cressu.screendock.APPROVE"
@@ -889,6 +931,23 @@ class AirPlayService : Service(), RaopCallbackHandler {
         private val _cooldownUntilMs = MutableStateFlow(0L)
         /** Free tier: new connections are refused until this wall-clock time (0 = not cooling down). */
         val cooldownUntilMs: StateFlow<Long> = _cooldownUntilMs
+
+        private val _touchLinkState = MutableStateFlow<TouchLinkState>(TouchLinkState.Off)
+        /** Link to the ScreenDock Touch helper on the mirroring Mac. */
+        val touchLinkState: StateFlow<TouchLinkState> = _touchLinkState
+        @Volatile private var activeTouchLink: MacTouchLink? = null
+
+        /** Mirroring screen gestures -> the Mac (dropped unless the link is ready). */
+        fun sendMacTouch(event: TouchEvent) { activeTouchLink?.send(event) }
+
+        private val _senderIsMac = MutableStateFlow(false)
+        /** The connected sender is a Mac (touch control via the Mac helper is possible). */
+        val senderIsMac: StateFlow<Boolean> = _senderIsMac
+
+        /** "Stop streaming?" -> Yes: end the session and keep the sender away for a moment. */
+        fun stopStreaming(context: Context) = launch(context.applicationContext, ACTION_STOP_STREAMING)
+
+        private const val STOP_REFUSE_MS = 10_000L
 
         private val _noPictureHint = MutableStateFlow(false)
         /** Mirroring has shown no picture for a while: the render screen offers "Lower quality". */

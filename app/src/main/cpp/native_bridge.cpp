@@ -142,8 +142,17 @@ static jobject parse_txt_to_map(JNIEnv *env, const char *txt, int len)
 extern "C" JNIEXPORT jstring JNICALL
 Java_com_cressu_screendock_bridge_NativeBridge_nativeGetVersion(JNIEnv *env, jobject)
 {
-    const char *v = "ScreenDock 0.3.11 (UxPlay core " GLOBAL_VERSION ")";
+    const char *v = "ScreenDock 0.3.12 (UxPlay core " GLOBAL_VERSION ")";
     return env->NewStringUTF(v);
+}
+
+/* Last sender address (IPv4 preferred; IPv6 link-local carries %zone), "" when none. */
+extern "C" JNIEXPORT jstring JNICALL
+Java_com_cressu_screendock_bridge_NativeBridge_nativeGetSenderAddress(JNIEnv *env, jobject, jlong handle)
+{
+    struct server_ctx *ctx = (struct server_ctx *) handle;
+    const char *a = (ctx && ctx->raop) ? raop_get_sender_address(ctx->raop) : "";
+    return env->NewStringUTF(a ? a : "");
 }
 
 extern "C" JNIEXPORT jboolean JNICALL

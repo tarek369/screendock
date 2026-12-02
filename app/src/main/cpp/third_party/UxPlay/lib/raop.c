@@ -61,6 +61,8 @@ struct raop_s {
     unsigned short timing_lport;
     unsigned short event_lport;   /* receiver->sender touch-event channel (Android port) */
     char session_uuid[80];        /* sender's sessionUUID from SETUP (Android port) */
+    char sender_ip4[64];          /* last sender IPv4 address (Android port: touch helper) */
+    char sender_ip[64];           /* last sender address of any family, with %zone for link-local */
     unsigned short control_lport;
     unsigned short data_lport;
     unsigned short mirror_data_lport;  
@@ -164,6 +166,9 @@ conn_init(void *opaque, unsigned char *local, int locallen, unsigned char *remot
 
     utils_ipaddress_to_string(remotelen, remote, zone_id, ip_address, (int) sizeof(ip_address));
     logger_log(raop->logger, LOGGER_INFO, "Remote: %s", ip_address);
+    /* Android port: remember where the sender is, so the app can reach a companion helper on it */
+    snprintf(raop->sender_ip, sizeof(raop->sender_ip), "%s", ip_address);
+    if (remotelen == 4) snprintf(raop->sender_ip4, sizeof(raop->sender_ip4), "%s", ip_address);
 
     conn->local = (unsigned char *) malloc(locallen);
     conn->remote = (unsigned char *) malloc(remotelen);
@@ -812,6 +817,13 @@ const char *
 raop_get_session_uuid(raop_t *raop) {
     assert(raop);
     return raop->session_uuid;
+}
+
+/* Android port: the most recent sender address, IPv4 preferred ("" when none yet). */
+const char *
+raop_get_sender_address(raop_t *raop) {
+    assert(raop);
+    return raop->sender_ip4[0] ? raop->sender_ip4 : raop->sender_ip;
 }
 
 void

@@ -1,5 +1,7 @@
 package com.cressu.screendock.ui
 
+import com.cressu.screendock.touch.TouchLinkState
+import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -197,6 +199,8 @@ fun SettingsScreen(
 
                     MediaCard(settings = settings, onChange = { settings = it })
 
+                    TouchControlCard(proUnlocked = pro.unlocked)
+
                     CodecsCard(settings = settings, onChange = { settings = it })
 
                     SecurityCard(settings = settings, onChange = { settings = it })
@@ -250,6 +254,31 @@ fun SettingsScreen(
 }
 
 private const val AUTO_SAVE_DEBOUNCE_MS = 400L
+
+/** Touch control for a mirrored Mac: what it is, Pro, link status, gesture guide. */
+@Composable
+private fun TouchControlCard(proUnlocked: Boolean) {
+    val link by AirPlayService.touchLinkState.collectAsState()
+    var guideOpen by remember { mutableStateOf(false) }
+    SettingsCard(title = stringResource(R.string.touchcard_title), icon = Icons.Rounded.TouchApp) {
+        Text(stringResource(R.string.touchcard_body), style = MaterialTheme.typography.bodySmall, color = Palette.textSecondary)
+        Spacer(Modifier.height(8.dp))
+        val status = when {
+            !proUnlocked -> stringResource(R.string.touchcard_pro)
+            link is TouchLinkState.Ready -> stringResource(R.string.touchcard_status_ready, (link as TouchLinkState.Ready).macName)
+            else -> stringResource(R.string.touchcard_status_off)
+        }
+        Text(status, style = MaterialTheme.typography.bodySmall, color = if (link is TouchLinkState.Ready) Palette.ready else Palette.textTertiary)
+        Spacer16()
+        GradientButton(
+            text = stringResource(R.string.touchcard_gestures),
+            icon = Icons.Rounded.TouchApp,
+            muted = true,
+            onClick = { guideOpen = true },
+        )
+    }
+    if (guideOpen) TouchGuideDialog(onDismiss = { guideOpen = false })
+}
 
 @Composable
 private fun RestartBar(pinOk: Boolean, connected: Boolean, onRestart: () -> Unit, modifier: Modifier) {

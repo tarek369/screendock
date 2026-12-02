@@ -21,10 +21,14 @@ android {
         applicationId = "com.cressu.screendock"
         minSdk = 24
         targetSdk = 36
-        versionCode = 19
-        versionName = "0.3.11"
+        versionCode = 20
+        versionName = "0.3.12"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // Test builds only: `./gradlew assembleRelease -PtouchDevUnlock=true` lets touch control
+        // run without Pro (for testing on a device without a purchase). Always false otherwise.
+        buildConfigField("boolean", "TOUCH_DEV_UNLOCK", (project.findProperty("touchDevUnlock") == "true").toString())
 
         // NFR-5: ABIs — arm64-v8a + armeabi-v7a for devices; x86_64 (emulator) is
         // added for debug builds only, keeping the release bundle small.
@@ -93,6 +97,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     externalNativeBuild {

@@ -1,5 +1,9 @@
 package com.cressu.screendock.ui
 
+import androidx.compose.material.icons.automirrored.rounded.HelpOutline
+import com.cressu.screendock.touch.TouchLinkState
+import androidx.compose.material.icons.rounded.Keyboard
+import com.cressu.screendock.touch.GestureInterpreter
 import androidx.compose.ui.platform.LocalContext
 import com.cressu.screendock.ui.components.GradientButton
 import com.cressu.screendock.ui.components.GlassCard
@@ -87,7 +91,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 
 private const val CHIP_VISIBLE_MS = 3_500L
-private const val TAP_MAX_MS = 350L
 private const val RENDERER_POLL_MS = 100L
 
 /**
@@ -97,7 +100,12 @@ private const val RENDERER_POLL_MS = 100L
  * tap — reveals a small auto-hiding chip that cycles Fit / Fill / Stretch.
  */
 @Composable
-fun RenderScreen(repo: SettingsRepository, savedScaleMode: String, onOpenSettings: () -> Unit = {}) {
+fun RenderScreen(
+    repo: SettingsRepository,
+    savedScaleMode: String,
+    onOpenSettings: () -> Unit = {},
+    onBuyPro: () -> Unit = {},
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var mode by remember { mutableStateOf(ScaleModes.parse(savedScaleMode)) }
@@ -183,11 +191,18 @@ fun RenderScreen(repo: SettingsRepository, savedScaleMode: String, onOpenSetting
         // In picture-in-picture only the bare video surface is shown: no touch
         // forwarding (the window is tiny), chips or buttons.
         if (!inPip) {
+            var gestureNonce by remember { mutableIntStateOf(0) }
             TouchForwardOverlay(
                 mode = mode,
                 videoAspect = videoSize.aspect,
                 onTap = { chipNonce++ },
+                onGesture = { gestureNonce++ },
                 modifier = Modifier.fillMaxSize(),
+            )
+            MacTouchHint(
+                touched = gestureNonce,
+                onBuyPro = onBuyPro,
+                modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 16.dp, start = 80.dp, end = 80.dp),
             )
             ConnectedChip()
             // Composed AFTER the overlay so it sits on top and wins hit-testing —
@@ -207,6 +222,36 @@ fun RenderScreen(repo: SettingsRepository, savedScaleMode: String, onOpenSetting
                     onDismiss = { hintDismissed = true },
                     modifier = Modifier.align(Alignment.Center).padding(24.dp),
                 )
+            }
+            val touchLink by AirPlayService.touchLinkState.collectAsState()
+            var keyboardOpen by remember { mutableStateOf(false) }
+            val linkReady = touchLink is TouchLinkState.Ready
+            if (keyboardOpen && linkReady) {
+                MacKeyboardBar(onClose = { keyboardOpen = false }, modifier = Modifier.align(Alignment.BottomCenter))
+            }
+            var guideOpen by remember { mutableStateOf(false) }
+            LaunchedEffect(linkReady) {
+                if (linkReady && !TouchGuidePrefs.seen(context)) {
+                    TouchGuidePrefs.markSeen(context)
+                    guideOpen = true
+                }
+            }
+            if (guideOpen) TouchGuideDialog(onDismiss = { guideOpen = false })
+            OverlayButton(
+                visible = chipVisible && linkReady && !keyboardOpen,
+                label = stringResource(R.string.cd_gestures),
+                onClick = { guideOpen = true },
+                modifier = Modifier.align(Alignment.TopStart).statusBarsPadding().padding(top = 16.dp, start = 136.dp),
+            ) {
+                Icon(Icons.AutoMirrored.Rounded.HelpOutline, contentDescription = null, tint = Palette.textPrimary, modifier = Modifier.size(22.dp))
+            }
+            OverlayButton(
+                visible = chipVisible && linkReady && !keyboardOpen,
+                label = stringResource(R.string.cd_mac_keyboard),
+                onClick = { keyboardOpen = true },
+                modifier = Modifier.align(Alignment.TopStart).statusBarsPadding().padding(top = 16.dp, start = 76.dp),
+            ) {
+                Icon(Icons.Rounded.Keyboard, contentDescription = null, tint = Palette.textPrimary, modifier = Modifier.size(22.dp))
             }
             OverlayButton(
                 visible = chipVisible,
@@ -355,17 +400,18 @@ private fun ConnectedChip() {
 }
 
 /**
- * Transparent gesture layer over the mirrored video. Maps view coordinates to
- * normalized [0..1] coordinates on the sender's screen (honouring Fit / Fill /
- * Stretch via [TouchMapper]), streams touchStart/Move/End into the sender, and
- * reports short stationary taps via [onTap]. Events are observed on the
- * Initial pass and never consumed, so nothing here blocks other layers.
+ * Transparent gesture layer over the mirrored video. Fingers become Mac input through
+ * [GestureInterpreter] (tap = click, drag, two-finger scroll / right-click) and go to the
+ * ScreenDock Touch helper when it is connected ([AirPlayService.sendMacTouch]). A plain tap also
+ * reveals the quick controls via [onTap]; [onGesture] fires for any touch (hints). Events are
+ * observed on the Initial pass and never consumed, so nothing here blocks other layers.
  */
 @Composable
 private fun TouchForwardOverlay(
     mode: ScaleMode,
     videoAspect: Float,
     onTap: () -> Unit,
+    onGesture: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var viewW by remember { mutableStateOf(0) }
@@ -373,46 +419,46 @@ private fun TouchForwardOverlay(
     val currentMode by rememberUpdatedState(mode)
     val currentAspect by rememberUpdatedState(videoAspect)
     val currentOnTap by rememberUpdatedState(onTap)
+    val currentOnGesture by rememberUpdatedState(onGesture)
     val slop = LocalViewConfiguration.current.touchSlop
-
-    fun send(phase: Int, x: Float, y: Float) {
-        val n = TouchMapper.normalize(x, y, viewW, viewH, currentMode, currentAspect) ?: run {
-            Log.d("AirplayTouch", "gesture outside picture, ignored ($x,$y)")
-            return
-        }
-        Log.d("AirplayTouch", "gesture phase=$phase norm=(${"%.3f".format(n.first)}, ${"%.3f".format(n.second)})")
-        AirPlayService.sendTouch(phase, n.first, n.second)
-    }
 
     Box(
         modifier = modifier
             .onSizeChanged { s -> viewW = s.width; viewH = s.height }
             .pointerInput(slop) {
                 awaitEachGesture {
-                    val down = awaitFirstDown(pass = PointerEventPass.Initial)
-                    val startX = down.position.x
-                    val startY = down.position.y
-                    val startTime = down.uptimeMillis
-                    send(NativeBridge.TOUCH_START, startX, startY)
-                    var lastX = startX
-                    var lastY = startY
-                    var moved = false
+                    val gi = GestureInterpreter(slop) { x, y ->
+                        TouchMapper.normalize(x, y, viewW, viewH, currentMode, currentAspect)
+                    }
+                    fun emit(r: GestureInterpreter.Result) {
+                        r.events.forEach(AirPlayService::sendMacTouch)
+                        if (r.tap) currentOnTap()
+                    }
+                    val first = awaitFirstDown(pass = PointerEventPass.Initial, requireUnconsumed = false)
+                    currentOnGesture()
+                    emit(gi.down(first.position.x, first.position.y, first.uptimeMillis, 1, first.position.x, first.position.y))
+                    var fingers = 1
                     try {
                         while (true) {
-                            val event = awaitPointerEvent(pass = PointerEventPass.Initial)
-                            val change = event.changes.firstOrNull { it.id == down.id } ?: break
-                            if (change.pressed) {
-                                lastX = change.position.x
-                                lastY = change.position.y
-                                if (kotlin.math.hypot(lastX - startX, lastY - startY) > slop) moved = true
-                                send(NativeBridge.TOUCH_MOVE, lastX, lastY)
-                            } else {
-                                if (!moved && change.uptimeMillis - startTime <= TAP_MAX_MS) currentOnTap()
-                                break
+                            val ev = awaitPointerEvent(pass = PointerEventPass.Initial)
+                            val pressed = ev.changes.filter { it.pressed }
+                            val cx = if (pressed.isEmpty()) 0f else pressed.map { it.position.x }.average().toFloat()
+                            val cy = if (pressed.isEmpty()) 0f else pressed.map { it.position.y }.average().toFloat()
+                            if (pressed.size > fingers) {
+                                val d = ev.changes.first { it.pressed && !it.previousPressed }
+                                emit(gi.down(d.position.x, d.position.y, d.uptimeMillis, pressed.size, cx, cy))
                             }
+                            ev.changes.filter { !it.pressed && it.previousPressed }.forEach { u ->
+                                emit(gi.up(u.position.x, u.position.y, u.uptimeMillis, pressed.size))
+                            }
+                            if (pressed.isEmpty()) break
+                            val lead = pressed.first()
+                            emit(gi.move(lead.position.x, lead.position.y, pressed.size, cx, cy))
+                            fingers = pressed.size
                         }
-                    } finally {
-                        send(NativeBridge.TOUCH_END, lastX, lastY)
+                    } catch (e: kotlinx.coroutines.CancellationException) {
+                        emit(gi.cancel())
+                        throw e
                     }
                 }
             },

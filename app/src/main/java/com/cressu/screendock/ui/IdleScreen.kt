@@ -1,5 +1,11 @@
 package com.cressu.screendock.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.offset
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.PlayCircle
 import androidx.compose.runtime.collectAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -86,6 +92,7 @@ data class IdleActions(
     val onDismissNudge: () -> Unit,
     val onStartReceiver: () -> Unit,
     val onDismissConnectHelp: () -> Unit,
+    val onOpenHowTo: () -> Unit = {},
 )
 
 @Composable
@@ -282,7 +289,7 @@ private fun IdleCards(
             onDismiss = actions.onDismissConnectHelp,
             modifier = cardModifier,
         )
-        else -> ConnectGuideCard(deviceName = displayName, modifier = cardModifier)
+        else -> ConnectGuideCard(deviceName = displayName, onHowTo = actions.onOpenHowTo, modifier = cardModifier)
     }
     Spacer(Modifier.height(22.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -435,67 +442,111 @@ private fun StoppedCard(onStart: () -> Unit, focusRequester: FocusRequester?, mo
 
 /** "Swipe down from the top-right… → Screen Mirroring → pick this device." */
 @Composable
-private fun ConnectGuideCard(deviceName: String, modifier: Modifier = Modifier) {
-    GlassCard(modifier = modifier) {
-        Text(
-            stringResource(R.string.guide_overline),
-            style = MaterialTheme.typography.labelSmall,
-            color = Palette.textTertiary,
-        )
-        Spacer(Modifier.height(16.dp))
-        Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            GuideStep(
-                icon = Icons.Rounded.PhoneIphone,
-                title = stringResource(R.string.guide_step1_title),
-                subtitle = AnnotatedString(stringResource(R.string.guide_step1_body)),
-                modifier = Modifier.weight(1f),
-            )
-            GuideStep(
-                icon = Icons.Rounded.ScreenShare,
-                title = stringResource(R.string.guide_step2_title),
-                subtitle = AnnotatedString(stringResource(R.string.guide_step2_body)),
-                modifier = Modifier.weight(1f),
-            )
-            val bold = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.W600).toSpanStyle()
-            val pre = stringResource(R.string.guide_step3_pre)
-            val post = stringResource(R.string.guide_step3_post)
-            GuideStep(
-                icon = Icons.Rounded.Cast,
-                title = stringResource(R.string.guide_step3_title),
-                subtitle = buildAnnotatedString {
-                    append(pre)
-                    withStyle(bold) { append(deviceName) }
-                    append(post)
-                },
-                modifier = Modifier.weight(1f),
-            )
-        }
-        Spacer(Modifier.height(16.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Rounded.Wifi, contentDescription = null, tint = Palette.textTertiary, modifier = Modifier.size(14.dp))
-            Spacer(Modifier.width(6.dp))
+private fun ConnectGuideCard(deviceName: String, onHowTo: () -> Unit, modifier: Modifier = Modifier) {
+    GlassCard(modifier = Modifier.widthIn(max = GUIDE_MAX_WIDTH).then(modifier)) {
+        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
-                stringResource(R.string.guide_same_wifi),
-                style = MaterialTheme.typography.bodySmall,
+                stringResource(R.string.guide_overline),
+                style = MaterialTheme.typography.labelSmall,
                 color = Palette.textTertiary,
+            )
+            Spacer(Modifier.height(18.dp))
+            Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                GuideStep(
+                    number = 1,
+                    icon = Icons.Rounded.PhoneIphone,
+                    title = stringResource(R.string.guide_step1_title),
+                    subtitle = AnnotatedString(stringResource(R.string.guide_step1_body)),
+                    modifier = Modifier.weight(1f),
+                )
+                StepArrow()
+                GuideStep(
+                    number = 2,
+                    icon = Icons.Rounded.ScreenShare,
+                    title = stringResource(R.string.guide_step2_title),
+                    subtitle = AnnotatedString(stringResource(R.string.guide_step2_body)),
+                    modifier = Modifier.weight(1f),
+                )
+                StepArrow()
+                val bold = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.W600).toSpanStyle()
+                val pre = stringResource(R.string.guide_step3_pre)
+                val post = stringResource(R.string.guide_step3_post)
+                GuideStep(
+                    number = 3,
+                    icon = Icons.Rounded.Cast,
+                    title = stringResource(R.string.guide_step3_title),
+                    subtitle = buildAnnotatedString {
+                        append(pre)
+                        withStyle(bold) { append(deviceName) }
+                        append(post)
+                    },
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            Spacer(Modifier.height(18.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Rounded.Wifi, contentDescription = null, tint = Palette.textTertiary, modifier = Modifier.size(14.dp))
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    stringResource(R.string.guide_same_wifi),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Palette.textTertiary,
+                    textAlign = TextAlign.Center,
+                )
+            }
+            Spacer(Modifier.height(16.dp))
+            GradientButton(
+                text = stringResource(R.string.howto_open),
+                icon = Icons.Rounded.PlayCircle,
+                muted = true,
+                onClick = onHowTo,
+                modifier = Modifier.widthIn(max = 260.dp),
             )
         }
     }
 }
 
+private val GUIDE_MAX_WIDTH = 760.dp
+
+/** Small chevron between the numbered steps. */
+@Composable
+private fun StepArrow() {
+    Icon(
+        Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+        contentDescription = null,
+        tint = Palette.textTertiary.copy(alpha = 0.6f),
+        modifier = Modifier.padding(top = 14.dp).size(20.dp),
+    )
+}
+
+/** One centered step: numbered icon badge, title, short text. */
 @Composable
 private fun GuideStep(
+    number: Int,
     icon: ImageVector,
     title: String,
     subtitle: AnnotatedString,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier = modifier) {
-        IconBadge(icon)
+    Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        Box {
+            IconBadge(icon)
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .offset(x = 8.dp, y = (-6).dp)
+                    .size(20.dp)
+                    .clip(CircleShape)
+                    .background(Palette.accent),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text("$number", style = MaterialTheme.typography.labelSmall, color = Palette.onAccent, fontWeight = FontWeight.W700)
+            }
+        }
         Spacer(Modifier.height(10.dp))
-        Text(title, style = MaterialTheme.typography.titleMedium, color = Palette.textPrimary)
+        Text(title, style = MaterialTheme.typography.titleMedium, color = Palette.textPrimary, textAlign = TextAlign.Center)
         Spacer(Modifier.height(4.dp))
-        Text(subtitle, style = MaterialTheme.typography.bodySmall, color = Palette.textSecondary)
+        Text(subtitle, style = MaterialTheme.typography.bodySmall, color = Palette.textSecondary, textAlign = TextAlign.Center)
     }
 }
 

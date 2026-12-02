@@ -164,6 +164,10 @@ object NativeBridge {
     // ---- native declarations (must match native_bridge.cpp) ---------------
 
     @JvmStatic private external fun nativeGetVersion(): String
+    @JvmStatic private external fun nativeGetSenderAddress(handle: Long): String
+
+    /** Last AirPlay sender address (IPv4 preferred, IPv6 link-local with %zone); "" when none. */
+    fun senderAddress(handle: Long): String = if (handle == 0L) "" else runCatching { nativeGetSenderAddress(handle) }.getOrDefault("")
     @JvmStatic private external fun nativeSelfTest(): Boolean
 
     @JvmStatic private external fun nativeInit(

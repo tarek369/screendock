@@ -132,6 +132,7 @@ RAOP_API int raop_set_plist(raop_t *raop, const char *plist_item, const int valu
 RAOP_API void raop_set_port(raop_t *raop, unsigned short port);
 RAOP_API void raop_set_event_port(raop_t *raop, unsigned short port); /* Android port: event channel */
 RAOP_API const char *raop_get_session_uuid(raop_t *raop);              /* Android port: sender session */
+RAOP_API const char *raop_get_sender_address(raop_t *raop);            /* Android port: last sender IP */
 RAOP_API void raop_set_lang(raop_t *raop, const char *lang);
 RAOP_API void raop_set_udp_ports(raop_t *raop, unsigned short port[3]);
 RAOP_API void raop_set_tcp_ports(raop_t *raop, unsigned short port[2]);
