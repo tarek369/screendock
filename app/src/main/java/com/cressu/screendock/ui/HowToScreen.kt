@@ -108,6 +108,8 @@ fun HowToScreen(deviceName: String, onBack: () -> Unit) {
                     segments = listOf(
                         Segment(HowToDevice.IPHONE, stringResource(R.string.howto_tab_iphone)),
                         Segment(HowToDevice.MAC, stringResource(R.string.howto_tab_mac)),
+                        // TVs have no touchscreen: no "Control your Mac" tab there.
+                    ) + if (LocalIsTv.current) emptyList() else listOf(
                         Segment(HowToDevice.TOUCH, stringResource(R.string.howto_tab_touch)),
                     ),
                     onSelect = { device = it },

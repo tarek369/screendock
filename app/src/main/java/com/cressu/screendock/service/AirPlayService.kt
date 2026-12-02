@@ -1,5 +1,6 @@
 package com.cressu.screendock.service
 
+import android.content.pm.PackageManager
 import com.cressu.screendock.BuildConfig
 import kotlinx.coroutines.isActive
 import com.cressu.screendock.renderer.QualityFallback
@@ -641,7 +642,9 @@ class AirPlayService : Service(), RaopCallbackHandler {
     /** Run the touch link only while a Mac mirrors to us and Pro is unlocked. */
     private fun updateTouchLink() {
         val pro = proUnlocked.value || BuildConfig.TOUCH_DEV_UNLOCK
-        val want = _mediaMode.value == MediaMode.MIRROR && _senderIsMac.value && pro && connCount.get() > 0
+        // TVs and other devices without a touchscreen never run it (nothing to touch).
+        val touchscreen = packageManager.hasSystemFeature(PackageManager.FEATURE_TOUCHSCREEN)
+        val want = touchscreen && _mediaMode.value == MediaMode.MIRROR && _senderIsMac.value && pro && connCount.get() > 0
         if (!want) { touchLink.stop(); return }
         val host = NativeBridge.senderAddress(activeHandle)
         if (host.isBlank()) return

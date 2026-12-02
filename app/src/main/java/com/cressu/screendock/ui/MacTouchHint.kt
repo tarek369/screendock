@@ -63,6 +63,7 @@ object MacTouchHints {
  */
 @Composable
 fun MacTouchHint(touched: Int, onBuyPro: () -> Unit, modifier: Modifier = Modifier) {
+    if (LocalIsTv.current) return // no touchscreen: touch control does not apply
     val isMac by AirPlayService.senderIsMac.collectAsState()
     val pro by AirPlayService.proUnlocked.collectAsState()
     val link by AirPlayService.touchLinkState.collectAsState()

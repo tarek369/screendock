@@ -199,7 +199,7 @@ fun SettingsScreen(
 
                     MediaCard(settings = settings, onChange = { settings = it })
 
-                    TouchControlCard(proUnlocked = pro.unlocked)
+                    if (!LocalIsTv.current) TouchControlCard(proUnlocked = pro.unlocked)
 
                     CodecsCard(settings = settings, onChange = { settings = it })
 
