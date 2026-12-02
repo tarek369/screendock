@@ -69,6 +69,8 @@ int android_callbacks_init(JNIEnv *env, jobject callback_handler,
     ctx->on_hls_scrub          = (*env)->GetMethodID(env, cls, "onHlsScrub",         "(F)V");
     ctx->on_hls_rate           = (*env)->GetMethodID(env, cls, "onHlsRate",          "(F)V");
     ctx->on_audio_flush        = (*env)->GetMethodID(env, cls, "onAudioFlush",       "()V");
+    ctx->on_dacp_id            = (*env)->GetMethodID(env, cls, "onDacpId",
+            "(Ljava/lang/String;Ljava/lang/String;)V");
 
     (*env)->DeleteLocalRef(env, cls);
 
@@ -81,7 +83,7 @@ int android_callbacks_init(JNIEnv *env, jobject callback_handler,
         !ctx->on_display_pin || !ctx->on_client_request || !ctx->on_audio_metadata ||
         !ctx->on_cover_art || !ctx->on_audio_progress || !ctx->on_hls_play ||
         !ctx->on_hls_stop || !ctx->on_hls_scrub || !ctx->on_hls_rate ||
-        !ctx->on_audio_flush) {
+        !ctx->on_audio_flush || !ctx->on_dacp_id) {
         LOGE("callbacks_init: one or more RaopCallbackHandler methods not found "
              "(signature drift between Kotlin and C?)");
         android_callbacks_release(env, ctx);
@@ -300,11 +302,18 @@ static void cb_audio_process(void *cls, raop_ntp_t *ntp, audio_decode_struct *ad
 static void cb_audio_get_format(void *cls, unsigned char *ct, unsigned short *spf,
                                 bool *using_screen, bool *is_media, uint64_t *audio_format)
 {
-    /* No-op defaults; the actual AAC/ALAC choice is driven by the first
-     * onAudioData's ct, and we surface it via onAudioFormat from the
-     * SETUP path later. Keeps UxPlay happy in M0/M1. */
-    (void) cls; (void) ct; (void) spf; (void) using_screen;
+    /* Called from the SETUP handler (httpd thread) when an audio stream is set up. Surfaces
+     * the codec + whether the sender is mirroring, so Kotlin can enter AUDIO mode (Now Playing)
+     * for audio-only sessions; without it the idle screen showed "Starting receiver" while music
+     * played. Values are read only; UxPlay's copies are not modified. */
     (void) is_media; (void) audio_format;
+    android_callback_ctx_t *ctx = (android_callback_ctx_t *) cls;
+    LOGI("audio format: ct=%u spf=%u usingScreen=%d", (unsigned) *ct, (unsigned) *spf, *using_screen ? 1 : 0);
+    JNIEnv *env = cb_get_env(ctx);
+    if (!env) return;
+    (*env)->CallVoidMethod(env, ctx->callback_ref, ctx->on_audio_format,
+                           (jint) *ct, (jint) *spf, (jboolean) (*using_screen ? JNI_TRUE : JNI_FALSE));
+    cb_check(env, "onAudioFormat");
 }
 
 static void cb_audio_set_volume(void *cls, float volume)
@@ -614,8 +623,25 @@ static void cb_audio_set_progress(void *cls, uint32_t *start, uint32_t *curr, ui
     cb_check(env, "onAudioProgress");
 }
 
+/* DACP-ID + Active-Remote from the sender's SETUP: lets Kotlin send play/pause/next back
+ * to the sender (adapted from jqssun/android-airplay-server, GPL-3.0). */
 static void cb_audio_remote_control_id(void *cls, const char *dacp_id, const char *header)
-{ (void) cls; (void) dacp_id; (void) header; }
+{
+    android_callback_ctx_t *ctx = (android_callback_ctx_t *) cls;
+    if (!dacp_id || !header) return;
+    JNIEnv *env = cb_get_env(ctx);
+    if (!env) return;
+    jstring jid = (*env)->NewStringUTF(env, dacp_id);
+    jstring jremote = jid ? (*env)->NewStringUTF(env, header) : NULL;
+    if (jid && jremote) {
+        (*env)->CallVoidMethod(env, ctx->callback_ref, ctx->on_dacp_id, jid, jremote);
+        cb_check(env, "onDacpId");
+    } else if ((*env)->ExceptionCheck(env)) {
+        (*env)->ExceptionClear(env);
+    }
+    if (jremote) (*env)->DeleteLocalRef(env, jremote);
+    if (jid) (*env)->DeleteLocalRef(env, jid);
+}
 
 static void cb_mirror_video_running(void *cls, bool running) { (void) cls; (void) running; }
 

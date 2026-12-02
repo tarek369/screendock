@@ -36,9 +36,12 @@
 
 #define RAOP_BUFFER_LENGTH 256
 /* Bound resend/reordering waits by time, not by the 256-packet ring capacity
- * (filling the ring takes ~2.8 s at 480 samples / 44.1 kHz).
- * adapted from jqssun/android-airplay-server PR #81 (GPL-3.0) */
-#define RAOP_RESEND_WAIT_NS 100000000ULL
+ * (filling the ring takes ~2 s with ALAC's 352-sample packets).
+ * adapted from jqssun/android-airplay-server PR #81 (GPL-3.0), which used 100 ms. A Mac's
+ * resends were measured arriving 250 ms after the gap on Wi-Fi, after we had given up, so
+ * the hole was heard. 300 ms covers that while keeping a lost mirroring-audio packet
+ * (AAC-ELD, ~250 ms render delay) from stalling playback for long. */
+#define RAOP_RESEND_WAIT_NS 300000000ULL
 
 static uint64_t buffer_monotonic_time(void) {
     struct timespec now;
@@ -70,6 +73,9 @@ struct raop_buffer_s {
     int is_empty;
     unsigned short first_seqnum;
     unsigned short last_seqnum;
+
+    /* Missing packets given up on at the resend deadline, ever (diagnostics) */
+    unsigned int skipped_total;
 
     /* RTP buffer entries */
     raop_buffer_entry_t entries[RAOP_BUFFER_LENGTH];
@@ -286,6 +292,7 @@ raop_buffer_dequeue(raop_buffer_t *raop_buffer, unsigned int *length, uint32_t *
         }
         logger_log(raop_buffer->logger, LOGGER_DEBUG,
                    "audio resend deadline: skipping %d missing packets", skipped);
+        raop_buffer->skipped_total += (unsigned int) skipped;
         raop_buffer->first_seqnum = next;
     }
 
@@ -304,6 +311,10 @@ raop_buffer_dequeue(raop_buffer_t *raop_buffer, unsigned int *length, uint32_t *
     void* data = entry->payload_data;
     entry->payload_data = NULL;
     return data;
+}
+
+unsigned int raop_buffer_skipped_total(raop_buffer_t *raop_buffer) {
+    return raop_buffer ? raop_buffer->skipped_total : 0;
 }
 
 void raop_buffer_handle_resends(raop_buffer_t *raop_buffer, raop_resend_cb_t resend_cb, void *opaque) {

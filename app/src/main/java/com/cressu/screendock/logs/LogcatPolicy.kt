@@ -10,11 +10,12 @@ package com.cressu.screendock.logs
  */
 object LogcatPolicy {
     /** logcat runs that end on their own before capture stops relaunching it. */
-    const val MAX_FAILED_RUNS = 2
+    const val MAX_FAILED_RUNS = 3
 
     /** logcat's own error banner, line by line (never a threadtime line, which starts with a date). */
     private val NOISE_PREFIXES = listOf(
         "logcat:",
+        "read: unexpected EOF", // ColorOS (OPPO, Android 10) variant of the same failure
         "This means that either the device shut down",
         "messages as quickly as they were being produced",
         "If you have enabled significant logging",
@@ -28,9 +29,19 @@ object LogcatPolicy {
     /** The message of a `logcat: ...` error line, or null for any other line. */
     fun errorMessage(raw: String): String? {
         val t = raw.trimStart()
+        if (t.startsWith("read:")) return t.trim()
         if (!t.startsWith("logcat:")) return null
         return t.removePrefix("logcat:").trim().ifEmpty { null }
     }
+
+    /**
+     * logcat arguments for a run. The first run filters to our pid (`--pid`); after a failed run
+     * we drop `--pid` (ColorOS/vivo kill that variant right away). Apps only ever see their own
+     * uid's log lines, so the plain command captures the same app lines.
+     */
+    fun command(failedRuns: Int, pid: Int): List<String> =
+        if (failedRuns == 0) listOf("logcat", "-v", "threadtime", "--pid=$pid")
+        else listOf("logcat", "-v", "threadtime")
 
     /** A run that delivered at least this many lines worked; its exit is not held against logcat. */
     const val HEALTHY_RUN_LINES = 50L

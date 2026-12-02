@@ -53,4 +53,15 @@ class LogcatPolicyTest {
         )
         assertEquals("Logs: logcat restarted 1 time(s)", LogcatPolicy.statusLine(1, false, null, 5))
     }
+
+    @Test fun `ColorOS read EOF line is noise and reported`() {
+        assertTrue(LogcatPolicy.isLogcatNoise("read: unexpected EOF!"))
+        assertEquals("read: unexpected EOF!", LogcatPolicy.errorMessage("read: unexpected EOF!"))
+        assertFalse(LogcatPolicy.isLogcatNoise("12-02 09:10:45.887   979   979 I AirplayNative: read: x"))
+    }
+
+    @Test fun `first run filters by pid, retries drop it`() {
+        assertEquals(listOf("logcat", "-v", "threadtime", "--pid=42"), LogcatPolicy.command(0, 42))
+        assertEquals(listOf("logcat", "-v", "threadtime"), LogcatPolicy.command(1, 42))
+    }
 }

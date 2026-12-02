@@ -368,6 +368,12 @@ raop_rtp_mirror_thread(void *arg)
 
             if (payload == NULL) {
                 payload = malloc(payload_size);
+                if (!payload) {
+                    /* NULL check adapted from FDH2/UxPlay 78d73e1 (GPL-3.0); end the
+                     * session instead of upstream's exit(1) */
+                    logger_log(raop_rtp_mirror->logger, LOGGER_ERR, "raop_rtp_mirror: out of memory (payload %d)", payload_size);
+                    break;
+                }
                 readstart = 0;
             }
 
@@ -427,7 +433,7 @@ raop_rtp_mirror_thread(void *arg)
                  * that has not yet been sent.   This will trigger prepending it to the current NAL, and the prepend_sps_pps 
                  * flag will be set to false after it has been prepended.  */
 
-                if (prepend_sps_pps & (ntp_timestamp_raw != ntp_timestamp_nal)) {
+                if (prepend_sps_pps && (ntp_timestamp_raw != ntp_timestamp_nal)) {
                         logger_log(raop_rtp_mirror->logger, LOGGER_DEBUG,
                                    "raop_rtp_mirror: prepended sps_pps timestamp does not match timestamp of "
                                    "video payload\n%llu\n%llu , discarding", ntp_timestamp_raw, ntp_timestamp_nal);
@@ -884,6 +890,12 @@ raop_rtp_mirror_thread(void *arg)
             }
         }
     }
+    /* Free a partially-read payload and an un-prepended SPS/PPS left over when the
+     * loop exits (leak fixes adapted from FDH2/UxPlay 517cbb1 + 78d73e1, GPL-3.0) */
+    free(payload);
+    payload = NULL;
+    free(sps_pps);
+    sps_pps = NULL;
     /* Close the stream file descriptor */
     if (stream_fd != -1) {
         CLOSESOCKET(stream_fd);

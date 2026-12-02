@@ -22,6 +22,8 @@ data class DiscoverySnapshot(
     val renamedBySystem: Boolean = false,
     val multicastLockHeld: Boolean = false,
     val wifiFallbackResponder: Boolean = false,
+    /** The fallback responder is answering (the system's own mDNS answers were missing). */
+    val wifiFallbackAnswering: Boolean = false,
     val senderConnections: Int = 0,
 ) {
     fun withService(label: String, state: NsdState): DiscoverySnapshot = when (label) {
@@ -41,7 +43,9 @@ data class DiscoverySnapshot(
             parts += "last error ${NsdServiceManager.describeNsdError(it)} ($failures failure(s))"
         }
         if (renamedBySystem) parts += "renamed by system (name conflict)"
-        if (wifiFallbackResponder) parts += "Wi-Fi fallback responder on"
+        if (wifiFallbackResponder) {
+            parts += "Wi-Fi fallback responder " + if (wifiFallbackAnswering) "answering" else "standing by"
+        }
         return listOf(
             "Discovery: " + parts.joinToString(", "),
             "Sender connections since start: $senderConnections",

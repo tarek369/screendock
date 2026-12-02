@@ -25,8 +25,14 @@ class PlayoutClock(
     fun delayNs(ptsLocalNs: Long): Long? = presentAtNs(ptsLocalNs)?.minus(monoNs())
 
     companion object {
-        /** Covers sender encode + Wi-Fi + decode for video, and audio arriving close to its slot. */
-        const val DEFAULT_LATENCY_NS = 250_000_000L
+        /**
+         * Margin added to the sender's timestamps. macOS stamps mirrored media with its intended
+         * presentation time: measured on Wi-Fi (Mac -> OnePlus Pad 3, Dec 2026) video arrives
+         * ~40-95 ms and audio ~90-195 ms BEFORE its stamp, so the stamp itself is already a safe
+         * slot. 100 ms keeps headroom for slower senders (was 250 ms: ~150 ms of avoidable lag).
+         * Frames that still arrive late are shown at once; see AvSyncPolicy.
+         */
+        const val DEFAULT_LATENCY_NS = 100_000_000L
     }
 }
 

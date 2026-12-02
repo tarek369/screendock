@@ -33,6 +33,13 @@ interface RaopCallbackHandler {
      */
     fun onAudioFlush()
 
+    /**
+     * The sender's remote-control identity (DACP-ID + Active-Remote headers), so the receiver can
+     * send play/pause/next back to it. Called on the rtp_audio thread.
+     * Descriptor: (Ljava/lang/String;Ljava/lang/String;)V
+     */
+    fun onDacpId(dacpId: String, activeRemote: String)
+
     // ---- PIN ----
     /** Called when a sender starts PIN pairing; [pin] is the 4-digit code the user must type on the sender. */
     fun onDisplayPin(pin: String)

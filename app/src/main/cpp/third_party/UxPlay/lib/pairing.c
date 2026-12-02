@@ -501,7 +501,7 @@ random_pin() {
 
 int
 srp_new_user(pairing_session_t *session, pairing_t *pairing, const char *device_id, const char *pin,
-             const char **salt, int *len_salt, const char **pk, int *len_pk) {
+             const char **salt, int *len_salt, char **pk, int *len_pk) {
     if (strlen(device_id) > SRP_USERNAME_SIZE) {
         return -1;
     }
@@ -532,14 +532,24 @@ srp_new_user(pairing_session_t *session, pairing_t *pairing, const char *device_
                                        (const unsigned char **) &srp_s, &len_s,
                                        (const unsigned char **) &srp_v, &len_v,
                                        NULL, NULL);
-    if (len_s != SRP_SALT_SIZE || len_v != SRP_VERIFIER_SIZE) {
+    /* srp_create_salted_verification_key() returns big-number byte strings without
+     * leading zero bytes: left-pad them into the fixed-size fields, and send the
+     * salt exactly as it was used (adapted from FDH2/UxPlay 28ed70a + 9c7af37 /
+     * PR #645, GPL-3.0; a random salt starting with 0x00 used to fail pairing). */
+    int s_offset = SRP_SALT_SIZE - len_s;
+    int v_offset = SRP_VERIFIER_SIZE - len_v;
+    if (!srp_s || !srp_v || len_s <= 0 || len_v <= 0 || s_offset < 0 || v_offset < 0) {
+        free(srp_s);
+        free(srp_v);
         return -3;
     }
 
-    memcpy(session->srp->salt, srp_s, SRP_SALT_SIZE);
-    memcpy(session->srp->verifier, srp_v, SRP_VERIFIER_SIZE);
+    memset(session->srp->salt, 0, s_offset);
+    memcpy(session->srp->salt + s_offset, srp_s, len_s);
+    memset(session->srp->verifier, 0, v_offset);
+    memcpy(session->srp->verifier + v_offset, srp_v, len_v);
 
-    *salt = (char *) session->srp->salt;
+    *salt = (char *) session->srp->salt + s_offset;
     *len_salt = len_s;
 
     srp_create_server_ephemeral_key(SRP_SHA, SRP_NG,
@@ -551,12 +561,21 @@ srp_new_user(pairing_session_t *session, pairing_t *pairing, const char *device_
     *pk = (char *) srp_B;
     *len_pk = len_B;
 
+    /* leak fix adapted from FDH2/UxPlay 60e6430 (GPL-3.0) */
+    free(srp_s);
+    free(srp_v);
+
     return 0;
 }
 
 int
 srp_validate_proof(pairing_session_t *session, pairing_t *pairing, const unsigned char *A,
                     int len_A, unsigned char *proof, int client_proof_len, int proof_len) {
+    /* pair-setup-pin steps arrive in sender-chosen order (step 2 without step 1, or a
+     * retry after a failed proof freed session->srp): never dereference a NULL srp */
+    if (!session->srp || !A || len_A <= 0) {
+        return -1;
+    }
     int authenticated  = 0;
     const unsigned char *B =  NULL;
     const unsigned char *b = session->srp->private_key;
@@ -584,6 +603,7 @@ srp_validate_proof(pairing_session_t *session, pairing_t *pairing, const unsigne
     }
     session_key = srp_verifier_get_session_key(verifier, &len_K);
     if (len_K != SRP_SESSION_KEY_SIZE) {
+        srp_verifier_delete(verifier);
         return -2;
     }
     memcpy(session->srp->session_key, session_key, len_K);
@@ -597,6 +617,9 @@ srp_confirm_pair_setup(pairing_session_t *session, pairing_t *pairing,
     unsigned char aesKey[16] = {0}, aesIV[16] = {0};
     unsigned char hash[SHA512_DIGEST_LENGTH] = {0};
     unsigned char pk[ED25519_KEY_SIZE] = {0};
+    if (!session->srp) {   /* step 3 without a validated step 2 */
+        return -1;
+    }
     /* decrypt client epk to get client pk, authenticate with auth_tag*/ 
 
     const char *salt = "Pair-Setup-AES-Key";

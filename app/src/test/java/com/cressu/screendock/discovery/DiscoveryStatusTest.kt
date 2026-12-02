@@ -25,7 +25,7 @@ class DiscoveryStatusTest {
             listOf(
                 "Discovery: airplay registered, raop failed, multicast lock held, " +
                     "last error FAILURE_ALREADY_ACTIVE(3) (2 failure(s)), renamed by system (name conflict), " +
-                    "Wi-Fi fallback responder on",
+                    "Wi-Fi fallback responder standing by",
                 "Sender connections since start: 4",
             ),
             s.describe(),

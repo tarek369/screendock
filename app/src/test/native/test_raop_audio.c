@@ -113,14 +113,14 @@ static void test_deadline(void) {
     unsigned short seq; unsigned int len;
     enqueue(b, 65534, 0); assert(pop(b, 0, &seq, &len));
     enqueue(b, 5, 0); assert(!pop(b, 0, &seq, &len));
-    fake_ns += 99000000; assert(!pop(b, 0, &seq, &len));
+    fake_ns += 299000000; assert(!pop(b, 0, &seq, &len));
     fake_ns += 1000000;
     /* No new packet has arrived: a timeout poll must release this short tail. */
     assert(pop(b, 0, &seq, &len) && seq == 5);
     enqueue(b, 65535, 0); assert(!pop(b, 0, &seq, &len));
     enqueue(b, 9, 0); assert(pop(b, 1, &seq, &len) && seq == 9);
     raop_buffer_destroy(b);
-    puts("PASS missing packets expire after 100 ms; no-resend skips immediately");
+    puts("PASS missing packets expire after 300 ms; no-resend skips immediately");
 }
 static void on_flush(void *cls) { (void)cls; flushes++; }
 static void test_flush(void) {

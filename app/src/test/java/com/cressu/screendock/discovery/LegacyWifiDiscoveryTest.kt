@@ -8,11 +8,13 @@ import org.junit.Test
 class LegacyWifiDiscoveryTest {
 
     @Test
-    fun `fallback only on Android 7 and older`() {
+    fun `fallback on Android 7 and on Android 14 and newer`() {
         assertTrue(isLegacyWifiFallbackNeeded(24))
         assertTrue(isLegacyWifiFallbackNeeded(25))
         assertFalse(isLegacyWifiFallbackNeeded(26))
-        assertFalse(isLegacyWifiFallbackNeeded(36))
+        assertFalse(isLegacyWifiFallbackNeeded(33))
+        assertTrue(isLegacyWifiFallbackNeeded(34))
+        assertTrue(isLegacyWifiFallbackNeeded(36))
     }
 
     @Test

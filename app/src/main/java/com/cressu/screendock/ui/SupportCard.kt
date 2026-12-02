@@ -1,5 +1,6 @@
 package com.cressu.screendock.ui
 
+import com.cressu.screendock.renderer.VideoStatus
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.ClipData
@@ -252,6 +253,7 @@ fun supportDiagnostics(
         fps = settings.maxFps,
         successfulSessions = settings.successfulSessions,
         discovery = if (receiverRunning) DiscoveryStatus.current().describe() else emptyList(),
+        video = VideoStatus.current().describe(),
         logStatus = LogCapture.statusLine(),
     )
 }

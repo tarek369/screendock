@@ -19,6 +19,7 @@ import java.util.concurrent.atomic.AtomicLong
  */
 object LogCapture {
     private const val TAG = "AirplayLogCapture"
+    private const val RETRY_DELAY_MS = 500L
 
     val buffer = LogBuffer()
     private val started = AtomicBoolean(false)
@@ -38,16 +39,24 @@ object LogCapture {
     fun statusLine(): String? =
         LogcatPolicy.statusLine(failedRuns.get(), gaveUp, lastError, appLines.get())
 
+    /** Runs logcat; after a run that died at once, retries right away with the fallback command. */
     private fun readLoop() {
+        while (true) {
+            if (!runOnce()) return
+            try { Thread.sleep(RETRY_DELAY_MS) } catch (_: InterruptedException) { return }
+        }
+    }
+
+    /** One logcat run; returns true when another attempt should follow immediately. */
+    private fun runOnce(): Boolean {
         runLines.set(0)
         val process = try {
-            ProcessBuilder("logcat", "-v", "threadtime", "--pid=${Process.myPid()}")
+            ProcessBuilder(LogcatPolicy.command(failedRuns.get(), Process.myPid()))
                 .redirectErrorStream(true)
                 .start()
         } catch (e: Exception) {
             Log.w(TAG, "logcat unavailable; in-app log viewer will be empty", e)
-            onRunEnded("cannot start: ${e.javaClass.simpleName}")
-            return
+            return onRunEnded("cannot start: ${e.javaClass.simpleName}")
         }
         try {
             process.inputStream.bufferedReader().useLines { seq ->
@@ -57,8 +66,8 @@ object LogCapture {
             Log.w(TAG, "log capture stopped", e)
         } finally {
             process.destroy()
-            onRunEnded(null)
         }
+        return onRunEnded(null)
     }
 
     private fun consume(raw: String) {
@@ -71,16 +80,19 @@ object LogCapture {
         buffer.append(raw)
     }
 
-    /** logcat streams forever, so any exit is abnormal; only near-empty runs count as failures. */
-    private fun onRunEnded(reason: String?) {
+    /**
+     * logcat streams forever, so any exit is abnormal; only near-empty runs count as failures.
+     * Returns true to retry at once (with [LogcatPolicy.command]'s fallback after a failure).
+     */
+    private fun onRunEnded(reason: String?): Boolean {
         reason?.let { lastError = it }
         val runs = failedRuns.updateAndGet { LogcatPolicy.failedRunsAfter(it, runLines.get()) }
         if (LogcatPolicy.shouldRetry(runs)) {
-            Log.w(TAG, "logcat exited (${lastError ?: "no reason"}); will restart on next start()")
-            started.set(false)
-        } else {
-            gaveUp = true // started stays true: no more relaunches this process
-            Log.w(TAG, "logcat exited $runs times (${lastError ?: "no reason"}); giving up")
+            Log.w(TAG, "logcat exited (${lastError ?: "no reason"}); retrying")
+            return true
         }
+        gaveUp = true // started stays true: no more relaunches this process
+        Log.w(TAG, "logcat exited $runs times (${lastError ?: "no reason"}); giving up")
+        return false
     }
 }

@@ -1,5 +1,14 @@
 package com.cressu.screendock.ui
 
+import androidx.compose.ui.platform.LocalContext
+import com.cressu.screendock.ui.components.GradientButton
+import com.cressu.screendock.ui.components.GlassCard
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.material.icons.rounded.Settings
 import android.util.Log
 import android.view.KeyEvent as AndroidKeyEvent
 import android.view.Surface
@@ -88,7 +97,8 @@ private const val RENDERER_POLL_MS = 100L
  * tap — reveals a small auto-hiding chip that cycles Fit / Fill / Stretch.
  */
 @Composable
-fun RenderScreen(repo: SettingsRepository, savedScaleMode: String) {
+fun RenderScreen(repo: SettingsRepository, savedScaleMode: String, onOpenSettings: () -> Unit = {}) {
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var mode by remember { mutableStateOf(ScaleModes.parse(savedScaleMode)) }
 
@@ -189,6 +199,23 @@ fun RenderScreen(repo: SettingsRepository, savedScaleMode: String) {
                 focusRequester = chipFocus,
                 modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 28.dp),
             )
+            val noPicture by AirPlayService.noPictureHint.collectAsState()
+            var hintDismissed by remember { mutableStateOf(false) }
+            if (noPicture && !hintDismissed) {
+                NoPictureCard(
+                    onLower = { AirPlayService.lowerQuality(context) },
+                    onDismiss = { hintDismissed = true },
+                    modifier = Modifier.align(Alignment.Center).padding(24.dp),
+                )
+            }
+            OverlayButton(
+                visible = chipVisible,
+                label = stringResource(R.string.cd_settings_mirroring),
+                onClick = onOpenSettings,
+                modifier = Modifier.align(Alignment.TopStart).statusBarsPadding().padding(top = 16.dp, start = 16.dp),
+            ) {
+                Icon(Icons.Rounded.Settings, contentDescription = null, tint = Palette.textPrimary, modifier = Modifier.size(22.dp))
+            }
             if (pip != null && pip.supported && !isTv) {
                 PipButton(
                     visible = chipVisible,
@@ -257,6 +284,40 @@ private fun ScaleChip(
 /** Manual picture-in-picture entry; shares the auto-hiding chip's visibility. */
 @Composable
 private fun PipButton(visible: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    OverlayButton(visible = visible, label = stringResource(R.string.cd_pip), onClick = onClick, modifier = modifier) {
+        Icon(
+            painterResource(R.drawable.ic_pip),
+            contentDescription = null,
+            tint = Palette.textPrimary,
+            modifier = Modifier.size(22.dp),
+        )
+    }
+}
+
+/** Mirroring connected but nothing shown yet: offer to lower the requested quality. */
+@Composable
+private fun NoPictureCard(onLower: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
+    GlassCard(modifier = modifier.widthIn(max = 460.dp)) {
+        Text(stringResource(R.string.no_picture_title), style = MaterialTheme.typography.titleMedium, color = Palette.textPrimary)
+        Spacer(Modifier.height(6.dp))
+        Text(stringResource(R.string.no_picture_body), style = MaterialTheme.typography.bodySmall, color = Palette.textSecondary)
+        Spacer(Modifier.height(14.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            GradientButton(text = stringResource(R.string.no_picture_lower), onClick = onLower, modifier = Modifier.weight(1f))
+            GradientButton(text = stringResource(R.string.cd_dismiss), onClick = onDismiss, muted = true, modifier = Modifier.weight(1f))
+        }
+    }
+}
+
+/** Round, tap-revealed button over the mirrored picture (settings, picture-in-picture). */
+@Composable
+private fun OverlayButton(
+    visible: Boolean,
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
     AnimatedVisibility(visible = visible, modifier = modifier, enter = fadeIn(tween(200)), exit = fadeOut(tween(350))) {
         Box(
             modifier = Modifier
@@ -264,16 +325,10 @@ private fun PipButton(visible: Boolean, onClick: () -> Unit, modifier: Modifier 
                 .clip(CircleShape)
                 .background(Color.Black.copy(alpha = 0.72f))
                 .border(1.dp, Palette.white.copy(alpha = 0.18f), CircleShape)
-                .clickable(role = Role.Button, onClickLabel = stringResource(R.string.cd_pip), onClick = onClick),
+                .clickable(role = Role.Button, onClickLabel = label, onClick = onClick)
+                .semantics { contentDescription = label },
             contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                painterResource(R.drawable.ic_pip),
-                contentDescription = stringResource(R.string.cd_pip),
-                tint = Palette.textPrimary,
-                modifier = Modifier.size(22.dp),
-            )
-        }
+        ) { content() }
     }
 }
 

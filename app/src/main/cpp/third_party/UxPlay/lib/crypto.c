@@ -621,8 +621,9 @@ void pk_to_base64(const unsigned char *pk, int pk_len, char *pk_base64, int len)
     BIO_flush(bio);
 
     BIO_get_mem_ptr(bio, &bufferPtr);
-    BIO_set_close(bio, BIO_NOCLOSE);
-    BIO_free_all(bio);
+    /* copy before freeing, and let BIO_free_all release the BUF_MEM (was leaked
+     * via BIO_NOCLOSE; adapted from FDH2/UxPlay 60e6430, GPL-3.0) */
     memcpy(pk_base64,(*bufferPtr).data, len64);
+    BIO_free_all(bio);
 }
   

@@ -92,10 +92,24 @@ mirror_buffer_init(logger_t *logger, const unsigned char *aeskey)
 }
 
 void mirror_buffer_decrypt(mirror_buffer_t *mirror_buffer, unsigned char* input, unsigned char* output, int inputLen) {
+    if (inputLen <= 0) {
+        return;
+    }
     // Start decrypting
     if (mirror_buffer->nextDecryptCount > 0) {//mirror_buffer->nextDecryptCount = 10
-        for (int i = 0; i < mirror_buffer->nextDecryptCount; i++) {
-            output[i] = (input[i] ^ mirror_buffer->og[(16 - mirror_buffer->nextDecryptCount) + i]);
+        /* A frame shorter than the leftover keystream (third-party senders) must
+         * only consume inputLen bytes; the old loop wrote/read nextDecryptCount
+         * bytes past a short buffer (heap overflow). Adapted from FDH2/UxPlay
+         * b1be2bd / issue #614 (GPL-3.0), with upstream's in-loop early return
+         * replaced by a correct partial consume. */
+        int n = mirror_buffer->nextDecryptCount;
+        int m = (n < inputLen) ? n : inputLen;
+        for (int i = 0; i < m; i++) {
+            output[i] = (input[i] ^ mirror_buffer->og[(16 - n) + i]);
+        }
+        if (m < n) {
+            mirror_buffer->nextDecryptCount = n - m;
+            return;
         }
     }
     // Handling encrypted bytes

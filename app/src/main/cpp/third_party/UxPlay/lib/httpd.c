@@ -196,7 +196,8 @@ httpd_init(logger_t *logger, httpd_callbacks_t *callbacks, int nohold)
     /* Initial status joined */
     httpd->running = 0;
     httpd->joined = 1;
-
+    /* run_mutex was used but never initialized (adapted from FDH2/UxPlay 5812f84, GPL-3.0) */
+    MUTEX_CREATE(httpd->run_mutex);
     return httpd;
 }
 
@@ -205,6 +206,7 @@ httpd_destroy(httpd_t *httpd)
 {
     if (httpd) {
         httpd_stop(httpd);
+        MUTEX_DESTROY(httpd->run_mutex);
         free(httpd->connections);
         free(httpd);
     }

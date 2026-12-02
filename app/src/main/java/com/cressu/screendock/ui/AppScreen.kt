@@ -295,6 +295,7 @@ fun AppScreen(version: String, context: Context) {
                                 onStartReceiver = { AirPlayService.requestStart(context) },
                                 onDismissConnectHelp = { connectHelpDismissed = true },
                             ),
+                            onOpenSettings = { screen = Screen.SETTINGS },
                         )
                     }
                 }
@@ -340,7 +341,9 @@ private fun MediaContent(
     connectedSender: String?,
     idle: IdleUiState,
     idleActions: IdleActions,
+    onOpenSettings: () -> Unit,
 ) {
+    val remoteControlsReady by AirPlayService.remoteControlsReady.collectAsState()
     AnimatedContent(
         targetState = mode,
         transitionSpec = {
@@ -350,8 +353,14 @@ private fun MediaContent(
         label = "mediaMode",
     ) { m ->
         when (m) {
-            MediaMode.MIRROR -> RenderScreen(repo = repo, savedScaleMode = settings.scaleMode)
-            MediaMode.AUDIO -> NowPlayingScreen(nowPlaying = nowPlaying, senderName = connectedSender)
+            MediaMode.MIRROR -> RenderScreen(repo = repo, savedScaleMode = settings.scaleMode, onOpenSettings = onOpenSettings)
+            MediaMode.AUDIO -> NowPlayingScreen(
+                nowPlaying = nowPlaying,
+                senderName = connectedSender,
+                controlsEnabled = remoteControlsReady,
+                onCommand = AirPlayService::sendRemote,
+                onSeek = AirPlayService::seekRemote,
+            )
             MediaMode.VIDEO -> VideoScreen(player = hlsPlayer)
             MediaMode.NONE -> IdleScreen(ui = idle, actions = idleActions)
         }

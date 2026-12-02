@@ -60,6 +60,8 @@ data class AirPlaySettings(
     val audioCushionMs: Int = 0,
     /** Sender volume slider controls our gain (true) or is ignored -> full gain (false). */
     val syncSenderVolume: Boolean = true,
+    /** Mirroring: show frames as soon as they are decoded instead of waiting for lip sync. */
+    val responsiveMirroring: Boolean = false,
     val autoOpenOnConnect: Boolean = true,
     /** Step aside (moveTaskToBack) when the last sender leaves, if a connection opened the UI. */
     val returnToPreviousApp: Boolean = true,
@@ -113,6 +115,7 @@ class SettingsRepository(private val context: Context) {
         val LOW_LATENCY_AUDIO = booleanPreferencesKey("low_latency_audio")
         val AUDIO_CUSHION_MS = intPreferencesKey("audio_cushion_ms")
         val SYNC_SENDER_VOLUME = booleanPreferencesKey("sync_sender_volume")
+        val RESPONSIVE_MIRRORING = booleanPreferencesKey("responsive_mirroring")
         val AUTO_OPEN = booleanPreferencesKey("auto_open_on_connect")
         val RETURN_TO_PREVIOUS = booleanPreferencesKey("return_to_previous_app")
         val ONBOARDING_DONE = booleanPreferencesKey("onboarding_done")
@@ -152,6 +155,7 @@ class SettingsRepository(private val context: Context) {
             lowLatencyAudio = p[Keys.LOW_LATENCY_AUDIO] ?: false,
             audioCushionMs = NativeAudioConfig.sanitizeCushion(p[Keys.AUDIO_CUSHION_MS] ?: 0),
             syncSenderVolume = p[Keys.SYNC_SENDER_VOLUME] ?: true,
+            responsiveMirroring = p[Keys.RESPONSIVE_MIRRORING] ?: false,
             autoOpenOnConnect = p[Keys.AUTO_OPEN] ?: true,
             returnToPreviousApp = p[Keys.RETURN_TO_PREVIOUS] ?: true,
             onboardingDone = p[Keys.ONBOARDING_DONE] ?: false,
@@ -232,6 +236,10 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun updateSyncSenderVolume(enabled: Boolean) {
         context.dataStore.edit { it[Keys.SYNC_SENDER_VOLUME] = enabled }
+    }
+
+    suspend fun updateResponsiveMirroring(enabled: Boolean) {
+        context.dataStore.edit { it[Keys.RESPONSIVE_MIRRORING] = enabled }
     }
 
     suspend fun updateAutoOpenOnConnect(enabled: Boolean) {

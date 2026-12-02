@@ -59,6 +59,8 @@ data class SupportDiagnostics(
     val successfulSessions: Int,
     /** [com.cressu.screendock.discovery.DiscoverySnapshot.describe] lines; empty when unknown. */
     val discovery: List<String> = emptyList(),
+    /** [com.cressu.screendock.renderer.VideoSnapshot.describe]; null when no mirroring happened. */
+    val video: String? = null,
     /** [com.cressu.screendock.logs.LogCapture.statusLine]; null while log capture is healthy. */
     val logStatus: String? = null,
 )
@@ -89,7 +91,7 @@ object SupportEmail {
             "Network: ${d.network}, VPN ${if (d.vpnOn) "on" else "off"}",
             "Receiver: $receiver",
             "Successful sessions: ${d.successfulSessions}",
-        ) + d.discovery + listOfNotNull(d.logStatus)
+        ) + d.discovery + listOfNotNull(d.video, d.logStatus)
     }
 
     /** Lines inlined into the email body when no email app accepts an attachment. */

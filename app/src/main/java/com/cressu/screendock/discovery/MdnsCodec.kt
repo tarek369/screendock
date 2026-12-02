@@ -22,7 +22,7 @@ internal val USB_IFACE_REGEX = Regex("(usb|rndis|ncm)\\d+")
 
 internal fun isUsbTetherIface(name: String) = USB_IFACE_REGEX.matches(name)
 
-/** Wi-Fi station interfaces for the Android 7.x fallback responder (wlan0, wlan1, ...). */
+/** Wi-Fi station interfaces for the fallback responder (wlan0, wlan1, ...). */
 internal val WIFI_IFACE_REGEX = Regex("wlan\\d+")
 
 internal fun isLegacyWifiIface(name: String) = WIFI_IFACE_REGEX.matches(name)
@@ -30,12 +30,21 @@ internal fun isLegacyWifiIface(name: String) = WIFI_IFACE_REGEX.matches(name)
 /** Last API level (Android 7.1) that runs the Wi-Fi fallback responder beside NsdManager. */
 const val MAX_SDK_LEGACY_WIFI_RESPONDER = 25
 
+/** First API level (Android 14) whose new platform mDNS advertiser can silently stop answering. */
+const val MIN_SDK_OVERSIZE_REPLY_BUG = 34
+
 /**
- * Android 7.x ships the legacy system mdnsd, which on some devices fails to serve our AirPlay
- * records (support case: an iPhone could not see ScreenDock on an Android 7.0 tablet).
- * Never true on 8.0+, where NsdManager has been reliable on Wi-Fi.
+ * Whether to run our own Wi-Fi responder beside NsdManager. It yields while the system answers
+ * for our names, so it only speaks when the system's answers are missing.
+ * - Android 7.x: the legacy system mdnsd fails to serve our records on some devices (support
+ *   case: an iPhone could not see ScreenDock on an Android 7.0 tablet).
+ * - Android 14+: the platform advertiser puts every IPv6 address (AAAA + reverse PTR) in one
+ *   reply and drops the reply past 1500 bytes ("Error sending MDNS response",
+ *   MdnsPacketWriter.checkRemaining), so a device that collected temporary IPv6 addresses goes
+ *   invisible while NsdManager still reports "registered" (jqssun/android-airplay-server #101).
  */
-fun isLegacyWifiFallbackNeeded(sdkInt: Int) = sdkInt <= MAX_SDK_LEGACY_WIFI_RESPONDER
+fun isLegacyWifiFallbackNeeded(sdkInt: Int) =
+    sdkInt <= MAX_SDK_LEGACY_WIFI_RESPONDER || sdkInt >= MIN_SDK_OVERSIZE_REPLY_BUG
 
 /** CIDR prefix length -> IPv4 netmask as an int. */
 internal fun prefixToMask(prefix: Int) = if (prefix <= 0) 0 else -1 shl (32 - prefix.coerceAtMost(32))

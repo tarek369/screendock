@@ -1,5 +1,6 @@
 package com.cressu.screendock.ui
 
+import androidx.compose.runtime.collectAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -253,6 +254,11 @@ private fun IdleCards(
     primaryFocus: FocusRequester,
     cardModifier: Modifier,
 ) {
+    val qualityNotice by AirPlayService.qualityNotice.collectAsState()
+    qualityNotice?.let { reason ->
+        QualityNoticeCard(reason, onDismiss = AirPlayService::clearQualityNotice, modifier = cardModifier)
+        Spacer(Modifier.height(20.dp))
+    }
     when {
         state.inCooldown -> {
             CooldownCard(state.cooldownLeftMs, ui.pro, actions.onBuyPro, primaryFocus, cardModifier)
@@ -371,6 +377,35 @@ private fun UpgradeNudgeCard(
         }
         Spacer(Modifier.height(14.dp))
         ProPurchaseButton(pro = pro, onBuy = onBuy, focusRequester = focusRequester)
+    }
+}
+
+/** Shown after the quality was lowered because mirroring showed no picture. */
+@Composable
+private fun QualityNoticeCard(reason: String, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
+    val body = when (reason) {
+        "h265_off" -> R.string.quality_notice_h265
+        "1080p" -> R.string.quality_notice_1080p
+        "30fps" -> R.string.quality_notice_30fps
+        else -> R.string.quality_notice_lowest
+    }
+    GlassCard(modifier = modifier) {
+        Row(verticalAlignment = Alignment.Top) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    stringResource(R.string.quality_notice_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = Palette.textPrimary,
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(stringResource(body), style = MaterialTheme.typography.bodySmall, color = Palette.textSecondary)
+            }
+            GlassIconButton(
+                icon = Icons.Rounded.Close,
+                contentDescription = stringResource(R.string.cd_dismiss),
+                onClick = onDismiss,
+            )
+        }
     }
 }
 

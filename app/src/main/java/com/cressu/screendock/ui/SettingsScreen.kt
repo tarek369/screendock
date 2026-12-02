@@ -14,6 +14,11 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.height
+import com.cressu.screendock.service.ReceiverState
+import com.cressu.screendock.settings.SettingsApply
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -64,9 +69,10 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
- * Settings screen. Most edits are staged locally and persisted by "Apply &
- * restart receiver" (they need a re-advertise); the scale mode and the
- * receiver run toggle take effect immediately.
+ * Settings screen. Every edit is saved automatically (debounced) and most take effect live.
+ * The few that the running receiver only reads at start ([SettingsApply.needsRestart]) are
+ * applied by a receiver restart when the user leaves Settings, unless a sender is connected:
+ * then a bar pinned to the bottom offers "Restart now" so nobody is disconnected by surprise.
  */
 @Composable
 fun SettingsScreen(
@@ -81,17 +87,44 @@ fun SettingsScreen(
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     var settings by remember { mutableStateOf(AirPlaySettings()) }
-    var initial by remember { mutableStateOf<AirPlaySettings?>(null) }
+    /** What the running receiver was started with (null until loaded). */
+    var running by remember { mutableStateOf<AirPlaySettings?>(null) }
+    var lastSaved by remember { mutableStateOf<AirPlaySettings?>(null) }
     val receiverEnabled by AirPlayService.receiverEnabled.collectAsState()
+    val receiverState by AirPlayService.state.collectAsState()
 
     LaunchedEffect(Unit) {
         val loaded = repo.current()
         settings = loaded
-        initial = loaded
+        running = loaded
+        lastSaved = loaded
     }
     val pinOk = settings.pinMode != PinMode.FIXED || PinValidator.isValidFixedPin(settings.fixedPin)
-    val dirty = initial != null && settings != initial
-    val canApply = dirty && pinOk
+    val restartNeeded = running?.let { SettingsApply.needsRestart(it, settings) } == true
+    val connected = receiverState == ReceiverState.CONNECTED
+
+    // Auto-save: debounced so typing a name does not write on every key.
+    LaunchedEffect(settings, pinOk) {
+        if (lastSaved == null || settings == lastSaved || !pinOk) return@LaunchedEffect
+        delay(AUTO_SAVE_DEBOUNCE_MS)
+        persist(repo, settings)
+        lastSaved = settings
+    }
+
+    fun restartNow() {
+        scope.launch {
+            persist(repo, settings)
+            onApply()
+        }
+    }
+
+    fun leave() {
+        scope.launch {
+            if (pinOk && settings != lastSaved) persist(repo, settings)
+            if (restartNeeded && pinOk && receiverEnabled && !connected) onApply() else onBack()
+        }
+    }
+    BackHandler { leave() }
 
     val backFocus = remember { FocusRequester() }
     val isTv = LocalIsTv.current
@@ -122,7 +155,7 @@ fun SettingsScreen(
                         GlassIconButton(
                             icon = Icons.AutoMirrored.Rounded.ArrowBack,
                             contentDescription = stringResource(R.string.cd_back),
-                            onClick = onBack,
+                            onClick = { leave() },
                             focusRequester = backFocus,
                         )
                         Spacer(Modifier.width(16.dp))
@@ -155,7 +188,7 @@ fun SettingsScreen(
                             // Live: persist + apply to the running renderer; not part of "dirty".
                             AirPlayService.videoRenderer?.scaleMode = mode
                             settings = settings.copy(scaleMode = mode.name)
-                            initial = initial?.copy(scaleMode = mode.name)
+                            lastSaved = lastSaved?.copy(scaleMode = mode.name)
                             scope.launch { repo.updateScaleMode(mode.name) }
                         },
                     )
@@ -198,26 +231,60 @@ fun SettingsScreen(
                         )
                     }
 
-                    GradientButton(
-                        text = stringResource(R.string.set_apply),
-                        icon = Icons.Rounded.Cast,
-                        muted = !canApply,
-                        onClick = {
-                            if (!canApply) return@GradientButton
-                            scope.launch {
-                                persist(repo, settings)
-                                onApply()
-                            }
-                        },
-                    )
-                    Text(
-                        stringResource(if (dirty && !pinOk) R.string.pin_field_error else R.string.set_apply_hint),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = if (dirty && !pinOk) Palette.error else Palette.textTertiary,
-                        modifier = Modifier.fillMaxWidth(),
-                        textAlign = TextAlign.Center,
-                    )
+                    // Room so the pinned restart bar never covers the last card.
+                    Spacer(Modifier.height(if (restartNeeded || !pinOk) 96.dp else 8.dp))
                 }
+            }
+        }
+
+        // Pinned bar (composed after the scroll container so it receives taps).
+        if (restartNeeded || !pinOk) {
+            RestartBar(
+                pinOk = pinOk,
+                connected = connected,
+                onRestart = ::restartNow,
+                modifier = Modifier.align(Alignment.BottomCenter),
+            )
+        }
+    }
+}
+
+private const val AUTO_SAVE_DEBOUNCE_MS = 400L
+
+@Composable
+private fun RestartBar(pinOk: Boolean, connected: Boolean, onRestart: () -> Unit, modifier: Modifier) {
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(Palette.bgRaised.copy(alpha = 0.96f))
+            .safeDrawingPadding()
+            .padding(horizontal = 20.dp, vertical = 12.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Row(
+            modifier = Modifier.widthIn(max = 640.dp).fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            Text(
+                stringResource(
+                    when {
+                        !pinOk -> R.string.pin_field_error
+                        connected -> R.string.set_restart_bar_connected
+                        else -> R.string.set_restart_bar
+                    }
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                color = if (!pinOk) Palette.error else Palette.textSecondary,
+                modifier = Modifier.weight(1f),
+            )
+            if (pinOk) {
+                GradientButton(
+                    text = stringResource(R.string.set_restart_now),
+                    icon = Icons.Rounded.Cast,
+                    onClick = onRestart,
+                    modifier = Modifier.widthIn(max = 220.dp),
+                )
             }
         }
     }
@@ -239,6 +306,7 @@ private suspend fun persist(repo: SettingsRepository, s: AirPlaySettings) {
     repo.updateLowLatencyAudio(s.lowLatencyAudio)
     repo.updateAudioCushionMs(s.audioCushionMs)
     repo.updateSyncSenderVolume(s.syncSenderVolume)
+    repo.updateResponsiveMirroring(s.responsiveMirroring)
 }
 
 @Composable

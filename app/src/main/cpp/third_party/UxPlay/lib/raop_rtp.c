@@ -34,6 +34,8 @@
 #include "utils.h"
 
 #define NO_FLUSH (-42)
+/* UDP receive buffer for the audio data + control sockets (see raop_rtp_init_sockets) */
+#define RAOP_RTP_RCVBUF_BYTES (2 * 1024 * 1024)
 
 #define SECOND_IN_NSECS 1000000000
 #define SEC SECOND_IN_NSECS
@@ -258,6 +260,20 @@ raop_rtp_init_sockets(raop_rtp_t *raop_rtp, int use_ipv6)
         goto sockets_cleanup;
     }
 
+    /* Room for a burst of ~2 s of audio plus resends: Android's default UDP receive buffer
+     * held too little and overflowed whenever playback briefly lagged (heard as dropouts).
+     * The kernel caps this at net.core.rmem_max; logged so reports show what we got. */
+    {
+        int rcvbuf = RAOP_RTP_RCVBUF_BYTES;
+        setsockopt(dsock, SOL_SOCKET, SO_RCVBUF, (const char *) &rcvbuf, sizeof(rcvbuf));
+        setsockopt(csock, SOL_SOCKET, SO_RCVBUF, (const char *) &rcvbuf, sizeof(rcvbuf));
+        int actual = 0;
+        socklen_t optlen = sizeof(actual);
+        if (getsockopt(dsock, SOL_SOCKET, SO_RCVBUF, (char *) &actual, &optlen) == 0) {
+            logger_log(raop_rtp->logger, LOGGER_INFO, "raop_rtp audio socket receive buffer %d bytes", actual);
+        }
+    }
+
     /* Set socket descriptors */
     raop_rtp->csock = csock;
     raop_rtp->dsock = dsock;
@@ -403,8 +419,12 @@ raop_rtp_thread_udp(void *arg)
     socklen_t saddrlen = 0;
     bool got_remote_control_saddr = false;
     uint64_t video_arrival_offset = 0;
+    /* Per-stream counters, logged at INFO when the stream ends: a "no sound" report then
+     * shows whether audio packets reached us at all. */
+    unsigned int data_packets = 0, resent_packets = 0, control_packets = 0;
 
     assert(raop_rtp);
+    const unsigned int skipped_at_start = raop_buffer_skipped_total(raop_rtp->buffer);
     bool logger_debug = (logger_get_level(raop_rtp->logger) >= LOGGER_DEBUG);
     bool logger_debug_data = (logger_get_level(raop_rtp->logger) >= LOGGER_DEBUG_DATA);
     raop_rtp->ntp_start_time = raop_ntp_get_local_time();
@@ -475,6 +495,7 @@ raop_rtp_thread_udp(void *arg)
                 packetlen = recvfrom(raop_rtp->csock, (char *)packet, sizeof(packet), 0, NULL, NULL);
             }
             int type_c = packet[1] & ~0x80;
+            control_packets++;
             logger_log(raop_rtp->logger, LOGGER_DEBUG, "\nraop_rtp type_c 0x%02x, packetlen = %d", type_c, packetlen);
 
             if (type_c == 0x56 && packetlen >= 8) {
@@ -483,6 +504,7 @@ raop_rtp_thread_udp(void *arg)
                 unsigned int resent_packetlen = packetlen - 4;
                 unsigned short seqnum = byteutils_get_short_be(resent_packet, 2);
                 if (resent_packetlen >= 12) {
+                    resent_packets++;
                     logger_log(raop_rtp->logger, LOGGER_DEBUG, "raop_rtp resent audio packet: seqnum=%u", seqnum);
                     int result = raop_buffer_enqueue(raop_rtp->buffer, resent_packet, resent_packetlen, 1);
                     if (result < 0) {
@@ -594,6 +616,9 @@ raop_rtp_thread_udp(void *arg)
                 }
                 continue;
             }
+            if (data_packets++ == 0) {
+                logger_log(raop_rtp->logger, LOGGER_INFO, "raop_rtp first audio packet received (ct=%d)", raop_rtp->ct);
+            }
 
             if (!raop_rtp->initial_sync &&  raop_rtp->ct == 8 && video_arrival_offset) {
                 /* estimate a fake initial remote timestamp for video  synchronization  with AAC audio before the first rtp sync */
@@ -668,6 +693,10 @@ raop_rtp_thread_udp(void *arg)
     raop_rtp->running = false;
     MUTEX_UNLOCK(raop_rtp->run_mutex);
 
+    logger_log(raop_rtp->logger, LOGGER_INFO,
+               "raop_rtp audio stream ended: %u data packets, %u resent, %u control, %u lost (skipped)",
+               data_packets, resent_packets, control_packets,
+               raop_buffer_skipped_total(raop_rtp->buffer) - skipped_at_start);
     logger_log(raop_rtp->logger, LOGGER_DEBUG, "raop_rtp exiting thread");
 
     return 0;

@@ -135,6 +135,12 @@ fun MediaCard(settings: AirPlaySettings, onChange: (AirPlaySettings) -> Unit) {
             onCheckedChange = { onChange(settings.copy(keepScreenOnAudio = it)) },
         )
         SwitchRow(
+            title = stringResource(R.string.set_responsive_mirroring),
+            description = stringResource(R.string.set_responsive_mirroring_desc),
+            checked = settings.responsiveMirroring,
+            onCheckedChange = { onChange(settings.copy(responsiveMirroring = it)) },
+        )
+        SwitchRow(
             title = stringResource(R.string.set_sync_volume),
             description = stringResource(R.string.set_sync_volume_desc),
             checked = settings.syncSenderVolume,

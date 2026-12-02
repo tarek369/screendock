@@ -23,17 +23,23 @@ object DecoderCaps {
      * Cap a wanted mirroring size to what the decoder(s) the sender may use can decode.
      * H.264 is always considered; H.265 only when it will be advertised.
      */
-    fun capAdvertisedSize(width: Int, height: Int, h265: Boolean): Pair<Int, Int> {
+    fun capAdvertisedSize(width: Int, height: Int, h265: Boolean, fps: Int = 0): Pair<Int, Int> {
         val mimes = listOfNotNull(MIME_AVC, MIME_HEVC.takeIf { h265 })
         val caps = mimes.map { defaultVideoCaps(it) }
         val limits = DecoderSizing.combine(
             caps.map { c -> c?.let { DecoderSizing.Limits(it.supportedWidths.upper, it.supportedHeights.upper) } },
         )
         val sizeOk: (Int, Int) -> Boolean = { w, h ->
-            caps.all { c -> c == null || runCatching { c.isSizeSupported(w, h) }.getOrDefault(true) }
+            // With the frame rate too: a Snapdragon 665 decodes 4K, but not 4K at 60 fps
+            // (support case: OPPO A5 2020 set to 3840x2160@60 -> black screen / drops).
+            caps.all { c ->
+                c == null || runCatching {
+                    if (fps > 0) c.areSizeAndRateSupported(w, h, fps.toDouble()) else c.isSizeSupported(w, h)
+                }.getOrDefault(true)
+            }
         }
         val out = DecoderSizing.capToDecoder(width, height, limits, sizeOk)
-        if (out != width to height) Log.i(TAG, "advertised size capped to decoder: ${width}x$height -> ${out.first}x${out.second}")
+        if (out != width to height) Log.i(TAG, "advertised size capped to decoder: ${width}x$height@$fps -> ${out.first}x${out.second}")
         return out
     }
 

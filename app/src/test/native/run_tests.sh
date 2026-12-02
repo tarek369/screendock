@@ -54,6 +54,33 @@ $CC -std=c17 -D_POSIX_C_SOURCE=200809L $PLAT -g -O1 -fno-omit-frame-pointer \
     -pthread -lm -o "$OUT/test_raop_audio"
 AIRPLAY_TEST_UDP="${AIRPLAY_TEST_UDP:-1}" "$OUT/test_raop_audio" || status=1
 
+echo "== FairPlay v2 /fp-setup (macOS Music) + v2/v3 dispatch (needs host OpenSSL 3)"
+OSSL_CFLAGS="$(pkg-config --cflags openssl 2>/dev/null || true)"
+OSSL_LIBS="$(pkg-config --libs openssl 2>/dev/null || true)"
+if [ -z "$OSSL_LIBS" ] && command -v brew >/dev/null 2>&1 && OSSL="$(brew --prefix openssl@3 2>/dev/null)"; then
+    OSSL_CFLAGS="-I$OSSL/include"; OSSL_LIBS="-L$OSSL/lib -lcrypto"
+fi
+if [ -n "$OSSL_LIBS" ]; then
+    # The vendored playfair blob has known signed-shift/overflow UB (modified_md5.c,
+    # hand_garble.c); build it with ASan only (no UBSan) so the suite tests our code.
+    mkdir -p "$OUT/playfair"
+    for f in "$LIB"/playfair/*.c; do
+        # shellcheck disable=SC2086
+        $CC $FLAGS -fno-sanitize=undefined -w -c "$f" -o "$OUT/playfair/$(basename "$f" .c).o"
+    done
+    # shellcheck disable=SC2086
+    $CC $FLAGS $OSSL_CFLAGS -I"$LIB" -I"$HERE" "$HERE/test_fairplay_v2.c" \
+        "$LIB/fairplay_playfair.c" "$OUT"/playfair/*.o $OSSL_LIBS -o "$OUT/test_fairplay_v2"
+    "$OUT/test_fairplay_v2" || status=1
+    echo "== AirPlay 1 ANNOUNCE / SDP parsing (macOS Music)"
+    # shellcheck disable=SC2086
+    $CC $FLAGS $OSSL_CFLAGS -I"$LIB" -I"$HERE" "$HERE/test_raop_announce.c" \
+        "$LIB/raop_announce.c" "$LIB/sdp.c" "$LIB/airplay_b64.c" $OSSL_LIBS -o "$OUT/test_raop_announce"
+    "$OUT/test_raop_announce" || status=1
+else
+    echo "SKIP: host OpenSSL not found (pkg-config openssl / brew openssl@3)"
+fi
+
 echo "== oboe timeline buffer (header-only; no Oboe needed)"
 ${CXX:-clang++} -std=c++17 -g -O1 -Wall -Wextra -fsanitize=address,undefined -fno-sanitize-recover=undefined \
     -I"$CPP" -I"$HERE" "$HERE/test_timeline_buffer.cpp" -o "$OUT/test_timeline_buffer"

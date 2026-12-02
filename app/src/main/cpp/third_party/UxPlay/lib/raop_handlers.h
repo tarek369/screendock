@@ -311,7 +311,7 @@ raop_handler_pairsetup_pin(raop_conn_t *conn,
         /* this is the initial pair-setup-pin request */
         const char *salt = NULL;
         char pin[6] = { '\0' };
-        const char *pk = NULL;
+        char *pk = NULL;   /* malloc'd by srp_new_user, freed below */
         int len_pk = 0, len_salt = 0;
         char *method = NULL;
         char *user = NULL;
@@ -342,6 +342,7 @@ raop_handler_pairsetup_pin(raop_conn_t *conn,
         plist_t res_root_node = plist_new_dict();
         plist_t res_salt_node = plist_new_data(salt, len_salt);
         plist_t res_pk_node = plist_new_data(pk, len_pk);
+        free(pk);   /* leak fix adapted from FDH2/UxPlay 60e6430 (GPL-3.0) */
         plist_dict_set_item(res_root_node, "pk", res_pk_node);	
         plist_dict_set_item(res_root_node, "salt", res_salt_node);
         plist_to_bin(res_root_node, response_data, (uint32_t*) response_datalen);
@@ -352,14 +353,16 @@ raop_handler_pairsetup_pin(raop_conn_t *conn,
         /* this is the second part of pair-setup-pin request */
         char *client_pk = NULL;
         char *client_proof = NULL;
-        unsigned char proof[64] = { '\0' };
-        memset(proof, 0, sizeof(proof));
+        /* The SRP6a (SHA-1) proof M is SRP_PROOF_SIZE = 20 bytes; the previous 64-byte
+         * buffer + "!= sizeof(proof)" check rejected every genuine proof (adapted from
+         * FDH2/UxPlay 60e6430, GPL-3.0). */
+        unsigned char proof[SRP_PROOF_SIZE] = { '\0' };
         uint64_t client_pk_len = 0;
         uint64_t client_proof_len = 0;
         plist_get_data_val(req_pk_node, &client_pk, &client_pk_len); 
         plist_get_data_val(req_proof_node, &client_proof, &client_proof_len);
         if (logger_debug) {
-            char *str = utils_data_to_string((const unsigned char *) client_proof, client_proof_len, 20);
+            char *str = utils_data_to_string((const unsigned char *) client_proof, client_proof_len, SRP_PROOF_SIZE);
             logger_log(raop->logger, LOGGER_DEBUG, "client SRP6a proof <M> :\n%s", str);	    
             free (str);
         }
@@ -369,28 +372,28 @@ raop_handler_pairsetup_pin(raop_conn_t *conn,
             logger_log(raop->logger, LOGGER_ERR,
                        "Client Authentication Failure (client_proof_len %d invalid)",
                        (int) client_proof_len);
-            free (client_proof);
-            free (client_pk);
+            plist_mem_free (client_proof);
+            plist_mem_free (client_pk);
             plist_free(req_root_node);
             goto authentication_failed;
         }
         memcpy(proof, client_proof, sizeof(proof));
-        free (client_proof);
+        plist_mem_free (client_proof);
         int ret = srp_validate_proof(conn->session, raop->pairing, (const unsigned char *) client_pk,
                                      (int) client_pk_len, proof, (int) client_proof_len, (int) sizeof(proof));
-        free (client_pk);
+        plist_mem_free (client_pk);
         plist_free(req_root_node);
         if (ret < 0) {
             logger_log(raop->logger, LOGGER_ERR, "Client Authentication Failure (client proof not validated)");
             goto authentication_failed;
         }
         if (logger_debug) {
-	    char *str = utils_data_to_string((const unsigned char *) proof, sizeof(proof), 20);
+            char *str = utils_data_to_string((const unsigned char *) proof, sizeof(proof), SRP_PROOF_SIZE);
             logger_log(raop->logger, LOGGER_DEBUG, "server SRP6a proof <M1> :\n%s", str);
             free (str);
         }
         plist_t res_root_node = plist_new_dict();
-        plist_t res_proof_node = plist_new_data((const char *) proof, 20);
+        plist_t res_proof_node = plist_new_data((const char *) proof, SRP_PROOF_SIZE);
         plist_dict_set_item(res_root_node, "proof", res_proof_node);	
         plist_to_bin(res_root_node, response_data, (uint32_t*) response_datalen);
         plist_free(res_root_node);
@@ -404,24 +407,30 @@ raop_handler_pairsetup_pin(raop_conn_t *conn,
         uint64_t client_authtag_len = 0;
         unsigned char epk[ED25519_KEY_SIZE];
         unsigned char authtag[GCM_AUTHTAG_SIZE];
-        int ret = 0;
+        int ret = -1;
         plist_get_data_val(req_epk_node, &client_epk, &client_epk_len); 
         plist_get_data_val(req_authtag_node, &client_authtag, &client_authtag_len);
 
         if (logger_debug) {
             char *str = utils_data_to_string((const unsigned char *) client_epk, client_epk_len, 16);
             logger_log(raop->logger, LOGGER_DEBUG, "client_epk %d:\n%s\n", (int) client_epk_len, str);
+            free (str);
             str = utils_data_to_string((const unsigned char *) client_authtag, client_authtag_len, 16);
             logger_log(raop->logger, LOGGER_DEBUG, "client_authtag  %d:\n%s\n", (int) client_authtag_len, str);
             free (str);
         }
 
-        memcpy(epk, client_epk, ED25519_KEY_SIZE);
-        memcpy(authtag, client_authtag, GCM_AUTHTAG_SIZE);
-        free (client_authtag);
-        free (client_epk);
+        /* epk/authTag lengths are sender-controlled (over-read before; adapted from
+         * FDH2/UxPlay 60e6430, GPL-3.0) */
+        if (client_epk && client_authtag &&
+            client_epk_len == ED25519_KEY_SIZE && client_authtag_len == GCM_AUTHTAG_SIZE) {
+            memcpy(epk, client_epk, ED25519_KEY_SIZE);
+            memcpy(authtag, client_authtag, GCM_AUTHTAG_SIZE);
+            ret = srp_confirm_pair_setup(conn->session, raop->pairing, epk, authtag);
+        }
+        plist_mem_free (client_authtag);
+        plist_mem_free (client_epk);
         plist_free(req_root_node);
-        ret = srp_confirm_pair_setup(conn->session, raop->pairing, epk, authtag);
         if (ret < 0) {
             logger_log(raop->logger, LOGGER_ERR, "pair-pin-setup (step 3): client authentication failed\n");
             goto authentication_failed;
@@ -562,34 +571,46 @@ raop_handler_fpsetup(raop_conn_t *conn,
     int datalen = 0;
 
     data = (unsigned char *) http_request_get_data(request, &datalen);
-    if (datalen == 16) {
-        *response_data = calloc(142, sizeof(char));
-        if (*response_data) {
-            http_response_add_header(response, "Content-Type", "application/octet-stream");
-            if (!fairplay_setup(conn->fairplay, data, (unsigned char *) *response_data)) {
-                *response_datalen = 142;
-            } else {
-                // Handle error?
-                free(*response_data);
-                *response_data = NULL;
-            }
-        }
-    } else if (datalen == 164) {
-        *response_data = calloc(32, sizeof(char));
-        if (*response_data) {
-            http_response_add_header(response, "Content-Type", "application/octet-stream");
-            if (!fairplay_handshake(conn->fairplay, data, (unsigned char *) *response_data)) {
-                *response_datalen = 32;
-            } else {
-                // Handle error?
-                free(*response_data);
-                *response_data = NULL;
-            }
-        }
-    } else {
-        logger_log(raop->logger, LOGGER_ERR, "Invalid fp-setup data length");
+    /* FairPlay v2 (FPLY version 2, sent by macOS Music) + explicit error replies:
+     * adapted from FDH2/UxPlay commit 6ab8bf6 / PR #639 (LGPL-2.1-or-later).
+     * Only the two fixed record sizes are accepted, so every later index into
+     * data[] (max 163) is in bounds. */
+    if (!data || (datalen != 16 && datalen != 164)) {
+        logger_log(raop->logger, LOGGER_ERR, "Invalid fp-setup data length %d", datalen);
+        http_response_init(response, "RTSP/1.0", 400, "Bad Request");
         return;
     }
+    if (data[4] != 0x02 && data[4] != 0x03) {
+        logger_log(raop->logger, LOGGER_ERR, "Unsupported FairPlay version 0x%02x", data[4]);
+        http_response_init(response, "RTSP/1.0", 501, "Not Implemented");
+        return;
+    }
+
+    int reply_len = (datalen == 16) ? 142 : 32;
+    char *reply = calloc(reply_len, sizeof(char));
+    if (!reply) {
+        http_response_init(response, "RTSP/1.0", 500, "Internal Server Error");
+        return;
+    }
+    int ret = (datalen == 16) ? fairplay_setup(conn->fairplay, data, (unsigned char *) reply) :
+                                fairplay_handshake(conn->fairplay, data, (unsigned char *) reply);
+    if (ret != 0) {
+        logger_log(raop->logger, LOGGER_ERR, "FairPlay v%d %s failed (%d)", data[4],
+                   (datalen == 16) ? "setup" : "handshake", ret);
+        free(reply);
+        if (ret == -1) {
+            http_response_init(response, "RTSP/1.0", 400, "Bad Request");
+        } else {
+            http_response_init(response, "RTSP/1.0", 500, "Internal Server Error");
+        }
+        return;
+    }
+    if (datalen == 16) {
+        logger_log(raop->logger, LOGGER_INFO, "FairPlay v%d setup accepted (mode %d)", data[4], data[14]);
+    }
+    http_response_add_header(response, "Content-Type", "application/octet-stream");
+    *response_data = reply;
+    *response_datalen = reply_len;
 }
 
 static void
@@ -598,6 +619,135 @@ raop_handler_options(raop_conn_t *conn,
                      char **response_data, int *response_datalen)
 {
     http_response_add_header(response, "Public", "SETUP, RECORD, FLUSH, TEARDOWN, OPTIONS, GET_PARAMETER, SET_PARAMETER");
+}
+
+/* ---- AirPlay 1 (RAOP) audio, as sent by macOS Music --------------------------------------
+ * Music performs fp-setup with FairPlay v2, then ANNOUNCE (SDP: ALAC format + FairPlay-wrapped
+ * AES key + IV), then SETUP with a "Transport:" header (no bplist body), RECORD, SET_PARAMETER,
+ * FLUSH, TEARDOWN. Only ANNOUNCE and this SETUP variant are new; the rest reuse the AirPlay 2
+ * handlers. The decrypted key is used as is (no pair-verify ecdh hash in this protocol). */
+
+static void
+raop_handler_announce(raop_conn_t *conn,
+                      http_request_t *request, http_response_t *response,
+                      char **response_data, int *response_datalen)
+{
+    raop_t *raop = conn->raop;
+    int data_len = 0;
+    const char *data = http_request_get_data(request, &data_len);
+    raop_announce_result_t r = raop_announce_parse(data, data_len, &conn->ap1);
+    conn->ap1_announced = (r == RAOP_ANNOUNCE_OK);
+    logger_log(raop->logger, LOGGER_INFO, "ANNOUNCE (AirPlay 1 audio): %s, ct=%u spf=%u",
+               raop_announce_result_str(r), (unsigned) conn->ap1.ct, (unsigned) conn->ap1.spf);
+    if (r != RAOP_ANNOUNCE_OK) {
+        http_response_init(response, "RTSP/1.0", r == RAOP_ANNOUNCE_BAD_SDP ? 400 : 415,
+                           r == RAOP_ANNOUNCE_BAD_SDP ? "Bad Request" : "Unsupported Media Type");
+        return;
+    }
+    /* Same admission as an AirPlay 2 SETUP (free-tier cooldown, ask-before-allow). Music sends
+     * no deviceID/name here; its DACP-ID identifies the Mac's player across sessions. */
+    if (raop->callbacks.report_client_request) {
+        bool admit = true;
+        const char *dacp_id = http_request_get_header(request, "DACP-ID");
+        char id[64] = { 0 };
+        snprintf(id, sizeof(id), "dacp-%s", dacp_id ? dacp_id : "unknown");
+        char model[] = "Music";
+        char name[] = "Mac (Music)";
+        raop->callbacks.report_client_request(raop->callbacks.cls, id, model, name, &admit);
+        if (!admit) {
+            conn->ap1_announced = false;
+            memset(&conn->ap1, 0, sizeof(conn->ap1));
+            http_response_init(response, "RTSP/1.0", 403, "Forbidden");
+            return;
+        }
+    }
+}
+
+/* "control_port=6001" -> 6001; 0 when absent or out of range. */
+static unsigned short
+transport_port(const char *transport, const char *key)
+{
+    const char *p = strstr(transport, key);
+    if (!p) return 0;
+    p += strlen(key);
+    char *end = NULL;
+    unsigned long v = strtoul(p, &end, 10);
+    if (end == p || v == 0 || v > 65535) return 0;
+    return (unsigned short) v;
+}
+
+static void
+raop_handler_setup_ap1(raop_conn_t *conn, http_request_t *request, http_response_t *response)
+{
+    raop_t *raop = conn->raop;
+    const char *transport = http_request_get_header(request, "Transport");
+    if (!transport) {
+        logger_log(raop->logger, LOGGER_ERR, "AirPlay 1 SETUP without Transport header");
+        http_response_init(response, "RTSP/1.0", 400, "Bad Request");
+        return;
+    }
+    if (conn->raop_rtp || conn->raop_ntp) {
+        logger_log(raop->logger, LOGGER_ERR, "AirPlay 1 SETUP repeated on one connection");
+        http_response_init(response, "RTSP/1.0", 455, "Method Not Valid in This State");
+        return;
+    }
+    unsigned short control_rport = transport_port(transport, "control_port=");
+    unsigned short timing_rport = transport_port(transport, "timing_port=");
+
+    unsigned char aeskey[16] = { 0 };
+    int ret = fairplay_decrypt(conn->fairplay, conn->ap1.fpaeskey, aeskey);
+    if (ret != 0) {
+        logger_log(raop->logger, LOGGER_ERR, "AirPlay 1 SETUP: fairplay_decrypt of fpaeskey failed (%d)", ret);
+        http_response_init(response, "RTSP/1.0", 403, "Forbidden");
+        return;
+    }
+
+    char remote[48] = { 0 };
+    utils_ipaddress_to_string(conn->remotelen, conn->remote, conn->zone_id, remote, (int) sizeof(remote));
+    timing_protocol_t time_protocol = NTP;
+    conn->raop_ntp = raop_ntp_init(raop->logger, &raop->callbacks, remote, conn->remotelen,
+                                   timing_rport, &time_protocol);
+    if (!conn->raop_ntp) {
+        memset(aeskey, 0, sizeof(aeskey));
+        http_response_init(response, "RTSP/1.0", 500, "Internal Server Error");
+        return;
+    }
+    unsigned short timing_lport = raop->timing_lport;
+    raop_ntp_start(conn->raop_ntp, &timing_lport);
+    conn->raop_rtp = raop_rtp_init(raop->logger, &raop->callbacks, conn->raop_ntp,
+                                   remote, conn->remotelen, aeskey, conn->ap1.aesiv);
+    memset(aeskey, 0, sizeof(aeskey));
+    if (!conn->raop_rtp) {
+        http_response_init(response, "RTSP/1.0", 500, "Internal Server Error");
+        return;
+    }
+    const char *dacp_id = http_request_get_header(request, "DACP-ID");
+    const char *active_remote = http_request_get_header(request, "Active-Remote");
+    if (dacp_id && active_remote) {
+        raop_rtp_remote_control_id(conn->raop_rtp, dacp_id, active_remote);
+    }
+
+    unsigned char ct = conn->ap1.ct;
+    unsigned short spf = conn->ap1.spf;
+    if (raop->callbacks.audio_get_format) {
+        bool using_screen = false, is_media = true;
+        uint64_t audio_format = 0;
+        raop->callbacks.audio_get_format(raop->callbacks.cls, &ct, &spf, &using_screen, &is_media, &audio_format);
+    }
+    unsigned short cport = raop->control_lport, dport = raop->data_lport;
+    unsigned int sr = conn->ap1.sample_rate;
+    raop_rtp_start_audio(conn->raop_rtp, &control_rport, &cport, &dport, &ct, &sr);
+
+    char transport_res[160];
+    snprintf(transport_res, sizeof(transport_res),
+             "RTP/AVP/UDP;unicast;mode=record;server_port=%u;control_port=%u;timing_port=%u",
+             (unsigned) dport, (unsigned) cport, (unsigned) timing_lport);
+    http_response_add_header(response, "Transport", transport_res);
+    http_response_add_header(response, "Session", "1");
+    http_response_add_header(response, "Audio-Jack-Status", "connected; type=analog");
+    logger_log(raop->logger, LOGGER_INFO, "AirPlay 1 SETUP: audio on UDP %u (control %u, timing %u; sender control %u, timing %u)",
+               (unsigned) dport, (unsigned) cport, (unsigned) timing_lport,
+               (unsigned) control_rport, (unsigned) timing_rport);
 }
 
 static void
@@ -613,6 +763,12 @@ raop_handler_setup(raop_conn_t *conn,
     const char *data = NULL;
     int data_len = 0;
     data = http_request_get_data(request, &data_len);
+
+    /* AirPlay 1 SETUP (after ANNOUNCE): Transport header, no bplist body */
+    if (conn->ap1_announced && (data_len < 8 || memcmp(data, "bplist00", 8) != 0)) {
+        raop_handler_setup_ap1(conn, request, response);
+        return;
+    }
 
     dacp_id = http_request_get_header(request, "DACP-ID");
     active_remote_header = http_request_get_header(request, "Active-Remote");
@@ -641,7 +797,8 @@ raop_handler_setup(raop_conn_t *conn,
         unsigned char aeskey[16] = { 0 };
         unsigned char eaeskey[72] = { 0 };
 
-        logger_log(raop->logger, LOGGER_DEBUG, "SETUP 1");
+        logger_log(raop->logger, LOGGER_INFO, "SETUP session keys received (timingPort=%d)",
+                   plist_dict_get_item(req_root_node, "timingPort") ? 1 : 0);
 
         // First setup
 
@@ -702,8 +859,17 @@ raop_handler_setup(raop_conn_t *conn,
                 char nonce_string[33] = { '\0' };
                 //bool stale = false;  //not implemented
                 if (len && authorization) {
-                    const char *ptr = strstr(authorization, "nonce=\"") +  strlen("nonce=\"");
-                    strncpy(nonce_string, ptr, 32);
+                    /* Authorization is sender-controlled: only copy a nonce that is present
+                     * and exactly 32 chars (adapted from FDH2/UxPlay ab59633, GPL-3.0;
+                     * previously strstr()==NULL was dereferenced). */
+                    const char *nonce = strstr(authorization, "nonce=\"");
+                    nonce = nonce ? nonce + strlen("nonce=\"") : NULL;
+                    if (nonce) {
+                        const char *end = strchr(nonce, '\"');
+                        if (end && end == nonce + 32) {
+                            memcpy(nonce_string, nonce, 32);
+                        }
+                    }
                     const char *method = http_request_get_method(request);
                     conn->authenticated = pairing_digest_verify(method, authorization, password);
 		    if (!conn->authenticated) {
@@ -791,29 +957,44 @@ raop_handler_setup(raop_conn_t *conn,
         }
 
         plist_get_data_val(req_eiv_node, &eiv, &eiv_len);
-        memcpy(aesiv, eiv, 16);
-        free(eiv);	
-        logger_log(raop->logger, LOGGER_DEBUG, "eiv_len = %llu", eiv_len);
+        char* ekey = NULL;
+        uint64_t ekey_len = 0;
+        plist_get_data_val(req_ekey_node, &ekey, &ekey_len);
+        logger_log(raop->logger, LOGGER_DEBUG, "eiv_len = %llu, ekey_len = %llu",
+                   (unsigned long long) eiv_len, (unsigned long long) ekey_len);
+        /* eiv/ekey lengths are sender-controlled: copy only the exact sizes
+         * (adapted from FDH2/UxPlay 60e6430, GPL-3.0; previously an over-read). */
+        bool keys_ok = (eiv && ekey && eiv_len == sizeof(aesiv) && ekey_len == sizeof(eaeskey));
+        if (keys_ok) {
+            memcpy(aesiv, eiv, sizeof(aesiv));
+            memcpy(eaeskey, ekey, sizeof(eaeskey));
+        }
+        plist_mem_free(eiv);
+        plist_mem_free(ekey);
+        if (!keys_ok) {
+            logger_log(raop->logger, LOGGER_ERR, "SETUP 1: invalid eiv/ekey sizes (%llu,%llu) != (16,72)",
+                       (unsigned long long) eiv_len, (unsigned long long) ekey_len);
+            plist_free(res_root_node);
+            plist_free(req_root_node);
+            http_response_init(response, "RTSP/1.0", 400, "Bad Request");
+            return;
+        }
         if (logger_debug) {
             char* str = utils_data_to_string(aesiv, 16, 16);
             logger_log(raop->logger, LOGGER_DEBUG, "16 byte aesiv (needed for AES-CBC audio decryption iv):\n%s", str);
             free(str);
-        }
-
-        char* ekey = NULL;
-        uint64_t ekey_len = 0;
-        plist_get_data_val(req_ekey_node, &ekey, &ekey_len);
-        memcpy(eaeskey,ekey,72);
-        free(ekey);
-        logger_log(raop->logger, LOGGER_DEBUG, "ekey_len = %llu", ekey_len);
-        // eaeskey is 72 bytes, aeskey is 16 bytes
-        if (logger_debug) {
-            char *str = utils_data_to_string((unsigned char *) eaeskey, ekey_len, 16);
+            str = utils_data_to_string(eaeskey, sizeof(eaeskey), 16);
             logger_log(raop->logger, LOGGER_DEBUG, "ekey:\n%s", str);
             free (str);
         }
+        // eaeskey is 72 bytes, aeskey is 16 bytes
         int ret = fairplay_decrypt(conn->fairplay, (unsigned char*) eaeskey, aeskey);
-        logger_log(raop->logger, LOGGER_DEBUG, "fairplay_decrypt ret = %d", ret);
+        if (ret != 0) {
+            /* aeskey stays zeroed: audio/mirror decryption will fail for this session */
+            logger_log(raop->logger, LOGGER_ERR, "fairplay_decrypt failed (%d): no fp-setup, or an unauthenticated key", ret);
+        } else {
+            logger_log(raop->logger, LOGGER_DEBUG, "fairplay_decrypt ret = %d", ret);
+        }
         if (logger_debug) {
             char *str = utils_data_to_string(aeskey, 16, 16);
             logger_log(raop->logger, LOGGER_DEBUG, "16 byte aeskey (fairplay-decrypted from ekey):\n%s", str);
@@ -967,8 +1148,14 @@ raop_handler_setup(raop_conn_t *conn,
         for (int i = 0; i < count; i++) {
             plist_t req_stream_node = plist_array_get_item(req_streams_node, i);
             plist_t req_stream_type_node = plist_dict_get_item(req_stream_node, "type");
-            uint64_t type;
+            uint64_t type = 0;
             plist_get_uint_val(req_stream_type_node, &type);
+            /* Support diagnostics for "connected but no sound": which keys the sender sent
+             * (newer iOS was seen omitting the stream key, shairport-sync #2238). */
+            logger_log(raop->logger, LOGGER_INFO, "SETUP stream type=%llu shk=%d (session keys %s)",
+                       (unsigned long long) type,
+                       plist_dict_get_item(req_stream_node, "shk") ? 1 : 0,
+                       conn->raop_rtp ? "set" : "MISSING");
             logger_log(raop->logger, LOGGER_DEBUG, "type = %llu", type);
 
             switch (type) {

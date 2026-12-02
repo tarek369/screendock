@@ -33,6 +33,7 @@ typedef struct android_callback_ctx_s {
     jmethodID on_video_size;
     jmethodID on_audio_data;
     jmethodID on_audio_format;
+    jmethodID on_dacp_id;
     jmethodID on_volume_change;
     jmethodID on_display_pin;
     /* v2 contract (see PLAN.md / RaopCallbackHandler.kt) */

@@ -119,6 +119,9 @@ add_subdirectory(third_party/openssl-cmake)
 # implements dnssd_private_init/register_*/get_*_txt with TXT construction only.
 # We do NOT glob dns_sd/ or mdnsd/ — those are the networking backends we drop.
 file(GLOB UXPLAY_CORE_SOURCES CONFIGURE_DEPENDS ${UXPLAY_LIB}/*.c)
+# FairPlay v2 (FPLY version 2, sent by macOS Music): adapted from
+# FDH2/UxPlay 6ab8bf6 / PR #639 (LGPL-2.1+). Not in the lib/*.c glob.
+list(APPEND UXPLAY_CORE_SOURCES ${UXPLAY_LIB}/fairplay_v2/fairplay_v2.c)
 
 add_library(airplay_core STATIC ${UXPLAY_CORE_SOURCES})
 target_include_directories(airplay_core PUBLIC ${UXPLAY_LIB})

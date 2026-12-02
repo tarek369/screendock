@@ -283,6 +283,7 @@ raop_ntp_thread(void *arg)
     const unsigned  two_pow_n[RAOP_NTP_DATA_COUNT] = {2, 4, 8, 16, 32, 64, 128, 256};
     bool logger_debug = (logger_get_level(raop_ntp->logger) >= LOGGER_DEBUG);
     uint64_t recv_time = 0, client_ref_time = 0;
+    unsigned int replies = 0, timeouts = 0; /* logged at INFO on exit (diagnostics) */
 
     while (1) {
         MUTEX_LOCK(raop_ntp->run_mutex);
@@ -318,6 +319,7 @@ raop_ntp_thread(void *arg)
             // Read response
             response_len = recvfrom(raop_ntp->tsock, (char *)response, sizeof(response), 0, NULL, NULL);
             if (response_len < 0) {
+                timeouts++;
                 char time[30];
                 ntp_timestamp_to_time(send_time, time, sizeof(time));
                 logger_log(raop_ntp->logger, LOGGER_DEBUG , "raop_ntp receive timeout (request sent %s)", time);
@@ -325,8 +327,11 @@ raop_ntp_thread(void *arg)
                 recv_time = raop_ntp_get_local_time();
                 client_ref_time = byteutils_get_long_be(response, 24);
                 if (!raop_ntp->client_time_received) {
-                    raop_ntp->client_time_received = true;
+                    /* the flag itself is set under sync_params_mutex with the first offset
+                     * (adapted from FDH2/UxPlay dc5ce10, GPL-3.0) */
+                    logger_log(raop_ntp->logger, LOGGER_INFO, "raop_ntp first timing reply from sender");
                 }
+                replies++;
                 //local time of the server when the NTP response packet returns
                 int64_t t3 = (int64_t) recv_time;
 
@@ -375,6 +380,7 @@ raop_ntp_thread(void *arg)
 
                 int64_t correction = offset - raop_ntp->sync_offset;
                 raop_ntp->sync_offset = offset;
+                raop_ntp->client_time_received = true;
                 raop_ntp->sync_dispersion = dispersion;
                 raop_ntp->sync_delay = delay;
                 MUTEX_UNLOCK(raop_ntp->sync_params_mutex);
@@ -397,6 +403,7 @@ raop_ntp_thread(void *arg)
     raop_ntp->running = false;
     MUTEX_UNLOCK(raop_ntp->run_mutex);
 
+    logger_log(raop_ntp->logger, LOGGER_INFO, "raop_ntp stopped: %u timing replies, %u timeouts", replies, timeouts);
     logger_log(raop_ntp->logger, LOGGER_DEBUG, "raop_ntp exiting thread");
     return 0;
 }
@@ -507,10 +514,12 @@ uint64_t raop_ntp_get_local_time() {
  * Returns the current time in nano seconds according to the remote wall clock.
  */
 uint64_t raop_ntp_get_remote_time(raop_ntp_t *raop_ntp) {
+    /* read the flag under the same lock as the offset (FDH2/UxPlay dc5ce10, GPL-3.0) */
+    MUTEX_LOCK(raop_ntp->sync_params_mutex);
     if  (!raop_ntp->client_time_received) {
+        MUTEX_UNLOCK(raop_ntp->sync_params_mutex);
         return 0;
     }
-    MUTEX_LOCK(raop_ntp->sync_params_mutex);
     int64_t offset = raop_ntp->sync_offset;
     MUTEX_UNLOCK(raop_ntp->sync_params_mutex);
     return (uint64_t) ((int64_t) raop_ntp_get_local_time() + offset);
@@ -520,10 +529,12 @@ uint64_t raop_ntp_get_remote_time(raop_ntp_t *raop_ntp) {
  * Returns the local wall clock time in nano seconds for the given point in remote clock time
  */
 uint64_t raop_ntp_convert_remote_time(raop_ntp_t *raop_ntp, uint64_t remote_time) {
+    /* read the flag under the same lock as the offset (FDH2/UxPlay dc5ce10, GPL-3.0) */
+    MUTEX_LOCK(raop_ntp->sync_params_mutex);
     if  (!raop_ntp->client_time_received) {
+        MUTEX_UNLOCK(raop_ntp->sync_params_mutex);
         return 0;
     }
-    MUTEX_LOCK(raop_ntp->sync_params_mutex);
     int64_t offset = raop_ntp->sync_offset;
     MUTEX_UNLOCK(raop_ntp->sync_params_mutex);
     return (uint64_t) ((int64_t) remote_time - offset);
@@ -533,10 +544,12 @@ uint64_t raop_ntp_convert_remote_time(raop_ntp_t *raop_ntp, uint64_t remote_time
  * Returns the remote wall clock time in nano seconds for the given point in local clock time
  */
 uint64_t raop_ntp_convert_local_time(raop_ntp_t *raop_ntp, uint64_t local_time) {
+    /* read the flag under the same lock as the offset (FDH2/UxPlay dc5ce10, GPL-3.0) */
+    MUTEX_LOCK(raop_ntp->sync_params_mutex);
     if  (!raop_ntp->client_time_received) {
+        MUTEX_UNLOCK(raop_ntp->sync_params_mutex);
         return 0;
     }
-    MUTEX_LOCK(raop_ntp->sync_params_mutex);
     int64_t offset = raop_ntp->sync_offset;
     MUTEX_UNLOCK(raop_ntp->sync_params_mutex);
     return (uint64_t) ((int64_t) local_time + offset);

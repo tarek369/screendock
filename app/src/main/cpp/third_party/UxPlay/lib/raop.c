@@ -31,6 +31,7 @@
 #include "compat.h"
 #include "raop_rtp_mirror.h"
 #include "raop_ntp.h"
+#include "raop_announce.h"
 
 
 /* libplist-2.3.0  API change */
@@ -121,6 +122,9 @@ struct raop_conn_s {
     char *client_session_id;
     bool authenticated;
     bool have_active_remote;
+    /* AirPlay 1 (macOS Music): stream parameters from ANNOUNCE, used by the next SETUP */
+    bool ap1_announced;
+    raop_announce_t ap1;
 };
 typedef struct raop_conn_s raop_conn_t;
 
@@ -444,6 +448,8 @@ conn_request(void *ptr, http_request_t *request, http_response_t **response) {
             }
         } else if (!strcmp(method, "OPTIONS")) {
             handler = &raop_handler_options;
+        } else if (!strcmp(method, "ANNOUNCE")) {
+            handler = &raop_handler_announce;
         } else if (!strcmp(method, "SETUP")) {
             raop->hls_pending = false;
             handler = &raop_handler_setup;

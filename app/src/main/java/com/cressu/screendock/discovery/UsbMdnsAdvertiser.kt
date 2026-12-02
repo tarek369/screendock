@@ -40,6 +40,8 @@ class UsbMdnsAdvertiser(
     private val ifaceFilter: (String) -> Boolean = ::isUsbTetherIface,
     /** Label for the thread / host name / logs ("usb" or "wlan"). */
     private val label: String = "usb",
+    /** true while this responder answers for our names, false while checking / yielded (main thread). */
+    private val onAnswering: (Boolean) -> Unit = {},
     private val onLink: (iface: String?, addr: Inet4Address?) -> Unit,
 ) {
     private class Link(val name: String, val addr: Inet4Address, val mask: Int, val socket: MulticastSocket) {
@@ -166,6 +168,7 @@ class UsbMdnsAdvertiser(
                 now >= checkUntil -> {
                     Log.i(TAG, "Advertising on ${l.name}")
                     state = State.ACTIVE
+                    main.post { if (running) onAnswering(true) }
                     announced = 0
                     nextAnnounce = now
                 }
@@ -221,6 +224,7 @@ class UsbMdnsAdvertiser(
             Log.i(TAG, "Another responder covers ${l.name}, staying quiet")
         }
         state = State.YIELDED
+        main.post { if (running) onAnswering(false) }
         nextQuery = now + RECHECK_MS
     }
 
@@ -375,11 +379,14 @@ class UsbMdnsAdvertiser(
         fun isNeeded(sdkInt: Int = android.os.Build.VERSION.SDK_INT) = sdkInt <= MAX_SDK_NEEDING_RESPONDER
 
         /**
-         * Wi-Fi fallback responder for Android 7.x (see [isLegacyWifiFallbackNeeded]). It yields
+         * Wi-Fi fallback responder for Android 7.x and 14+ (see [isLegacyWifiFallbackNeeded]). It yields
          * whenever the system mdnsd answers for our names, so it only speaks when that failed.
          */
-        fun forLegacyWifi(services: List<MdnsService>, onLink: (iface: String?, addr: Inet4Address?) -> Unit) =
-            UsbMdnsAdvertiser(services, ::isLegacyWifiIface, "wlan", onLink)
+        fun forLegacyWifi(
+            services: List<MdnsService>,
+            onAnswering: (Boolean) -> Unit = {},
+            onLink: (iface: String?, addr: Inet4Address?) -> Unit,
+        ) = UsbMdnsAdvertiser(services, ::isLegacyWifiIface, "wlan", onAnswering, onLink)
         private const val MDNS_PORT = 5353
         private val GROUP = InetSocketAddress(InetAddress.getByName("224.0.0.251"), MDNS_PORT)
         private const val SCAN_MS = 2000L

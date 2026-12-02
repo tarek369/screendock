@@ -73,7 +73,7 @@ fun logReportHeader(d: SupportDiagnostics, settings: AirPlaySettings): List<Stri
     "Android: ${d.androidRelease} (API ${d.sdkInt})",
     "Network: ${d.network}, VPN ${if (d.vpnOn) "on" else "off"}",
     "Receiver: ${if (d.receiverRunning) "running" else "stopped"}",
-) + d.discovery + listOfNotNull(d.logStatus) + LogReport.settingsSummary(
+) + d.discovery + listOfNotNull(d.video, d.logStatus) + LogReport.settingsSummary(
     name = settings.displayName,
     resolution = d.resolution,
     fps = d.fps,

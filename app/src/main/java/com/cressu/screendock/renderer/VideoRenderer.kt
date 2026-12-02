@@ -4,6 +4,7 @@ import android.media.MediaCodec
 import android.media.MediaFormat
 import android.os.Handler
 import android.os.HandlerThread
+import android.os.SystemClock
 import android.util.Log
 import android.view.Surface
 import java.nio.ByteBuffer
@@ -72,6 +73,8 @@ class VideoRenderer {
     // video targets the same slot shifted by that much to line up with what is heard.
     private val playoutClock = PlayoutClock(PlayoutClock.DEFAULT_LATENCY_NS + AUDIO_PATH_LAG_NS)
     private var syncDbgCount = 0
+    /** Guarded by [codecLock] (feedFrameLocked). */
+    private val arrivalStats = ArrivalStats()
 
     /**
      * True while the sender is streaming audio. Only then is video held back to the
@@ -112,6 +115,13 @@ class VideoRenderer {
      */
     fun feedFrame(data: ByteArray, ptsNs: Long, isH265: Boolean) {
         if (data.isEmpty()) return
+        VideoStatus.update {
+            it.copy(
+                framesReceived = it.framesReceived + 1,
+                h265Stream = isH265,
+                firstFrameAtMs = if (it.firstFrameAtMs == 0L) SystemClock.elapsedRealtime() else it.firstFrameAtMs,
+            )
+        }
         synchronized(codecLock) {
             if (released) return
             try {
@@ -150,6 +160,9 @@ class VideoRenderer {
     // ---- feed path -----------------------------------------------------------
 
     private fun feedFrameLocked(data: ByteArray, ptsUs: Long, isH265: Boolean) {
+        arrivalStats.record(ptsUs * 1000L, System.currentTimeMillis() * 1_000_000L, System.nanoTime())?.let {
+            Log.i(TAG, "video arrival lead: min=${it.minMs}ms avg=${it.avgMs}ms max=${it.maxMs}ms (${it.count} frames)")
+        }
         val mime = if (isH265) MIME_HEVC else MIME_AVC
         val key = AnnexB.isKeyframe(data, isH265)
 
@@ -255,6 +268,8 @@ class VideoRenderer {
         codec = dec
         codecMime = mime
         codecValid = true
+        val decName = runCatching { dec.name }.getOrNull()
+        VideoStatus.update { it.copy(decoderName = decName) }
         configuredParams = AnnexB.paramSets(keyData, isH265)
         freeInputs.clear()
         Log.i(TAG, "Created $mime decoder (async, render-immediately)")
@@ -293,6 +308,7 @@ class VideoRenderer {
             }
         }
         Log.e(TAG, "Failed to create any $mime decoder")
+        VideoStatus.update { it.copy(decoderStartFailed = true) }
         return null
     }
 
@@ -393,11 +409,13 @@ class VideoRenderer {
             if (size.width > 0) {
                 pipeline.videoAspect = size.aspect
                 _videoSize.value = size
+                VideoStatus.update { it.copy(streamWidth = size.width, streamHeight = size.height) }
             }
         }
 
         override fun onError(c: MediaCodec, e: MediaCodec.CodecException) {
             Log.e(TAG, "MediaCodec error (recoverable=${e.isRecoverable} transient=${e.isTransient})", e)
+            VideoStatus.update { it.copy(decoderErrors = it.decoderErrors + 1) }
             synchronized(codecLock) {
                 if (released || c !== codec) return
                 // Defer to a fresh message: don't tear the codec down inside its own callback.
@@ -430,6 +448,7 @@ class VideoRenderer {
 
     private fun bumpStatsLocked() {
         frameCount++
+        VideoStatus.update { it.copy(framesShown = it.framesShown + 1) }
         framesSinceLastFps++
         val now = System.nanoTime()
         if (lastFpsTimeNs == 0L) {

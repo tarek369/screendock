@@ -75,7 +75,7 @@
 
     <!-- Settings -->
     <string name="set_title">Einstellungen</string>
-    <string name="set_subtitle">Empfänger-Einstellungen</string>
+    <string name="set_subtitle">Änderungen werden automatisch gespeichert</string>
     <string name="set_card_receiver">Empfänger</string>
     <string name="set_card_display">Anzeige</string>
     <string name="set_card_quality">Videoqualität</string>
@@ -99,6 +99,8 @@
     <string name="set_hls_desc">Videos, die per AirPlay-Taste gesendet werden, direkt auf diesem Gerät abspielen. Ausschalten, um nur Bildschirmsynchronisierung zu erlauben.</string>
     <string name="set_keep_on_audio">Bildschirm bei Musik anlassen</string>
     <string name="set_keep_on_audio_desc">Verhindert, dass das Display schläft, solange die Wiedergabe-Ansicht angezeigt wird.</string>
+    <string name="set_responsive_mirroring">Schnelle Bildschirmsynchronisierung</string>
+    <string name="set_responsive_mirroring_desc">Ideal zum Arbeiten am Mac: Maus und Tippen reagieren sofort, weil das Bild nicht mehr auf den Ton wartet. Bei Videos kann der Ton leicht verzögert sein – zum Anschauen von Videos ausschalten.</string>
     <string name="set_sync_volume">Lautstärke vom Sender übernehmen</string>
     <string name="set_sync_volume_desc">Die Lautstärke des sendenden Geräts steuert die Wiedergabe hier. Ausschalten, um mit voller Lautstärke abzuspielen und die Lautstärketasten dieses Geräts zu nutzen.</string>
     <string name="set_low_latency_audio">Audio mit geringer Latenz (experimentell)</string>
@@ -118,8 +120,9 @@
     <string name="pin_field_error">Gib genau 4 Ziffern ein.</string>
     <string name="set_ask_before">Vor neuen Geräten fragen</string>
     <string name="set_ask_before_desc">Zeigt „Erlauben / Ablehnen“, sobald sich ein Gerät verbinden will.</string>
-    <string name="set_apply">Übernehmen &amp; neu starten</string>
-    <string name="set_apply_hint">Startet den Empfänger neu – andere Geräte verbinden sich automatisch wieder.</string>
+    <string name="set_restart_bar">Gespeichert. Name, Qualität und Sicherheit werden beim Verlassen der Einstellungen übernommen (der Empfänger startet neu).</string>
+    <string name="set_restart_bar_connected">Gespeichert. Einige Änderungen gelten erst nach einem Neustart des Empfängers; die aktuelle Verbindung wird dabei getrennt.</string>
+    <string name="set_restart_now">Jetzt neu starten</string>
 
     <!-- Troubleshooting -->
     <string name="rate_title">Gefällt dir ScreenDock?</string>
@@ -203,7 +206,20 @@
     <string name="cd_troubleshooting">Fehlerbehebung</string>
     <string name="cd_dismiss">Schließen</string>
     <string name="cd_cover_art">Albumcover</string>
+    <string name="cd_settings_mirroring">Einstellungen</string>
+    <string name="no_picture_title">Noch kein Bild?</string>
+    <string name="no_picture_body">Dieses Gerät kann die aktuelle Qualität vielleicht nicht anzeigen. Senke sie und verbinde dich erneut vom iPhone oder Mac.</string>
+    <string name="no_picture_lower">Qualität senken</string>
+    <string name="quality_notice_title">Bildqualität angepasst</string>
+    <string name="quality_notice_h265">Die Bildschirmsynchronisierung zeigte kein Bild, daher hat ScreenDock von H.265 auf H.264 umgestellt, das auf mehr Geräten funktioniert. Verbinde dich erneut vom iPhone oder Mac.</string>
+    <string name="quality_notice_1080p">Die Bildschirmsynchronisierung zeigte kein Bild, daher hat ScreenDock die Auflösung für dieses Gerät auf 1080p gesenkt. Verbinde dich erneut vom iPhone oder Mac.</string>
+    <string name="quality_notice_30fps">Die Bildschirmsynchronisierung zeigte kein Bild, daher hat ScreenDock die Bildrate für dieses Gerät auf 30 fps gesenkt. Verbinde dich erneut vom iPhone oder Mac.</string>
+    <string name="quality_notice_lowest">Auch bei der niedrigsten Qualität erscheint kein Bild. Bitte melde dich über "Klappt nicht? Schreib uns", damit wir es prüfen können.</string>
     <string name="cd_progress">Wiedergabeposition %1$s von %2$s</string>
+    <string name="cd_previous_track">Vorheriger Titel</string>
+    <string name="cd_next_track">Nächster Titel</string>
+    <string name="cd_play">Wiedergabe</string>
+    <string name="cd_pause">Pause</string>
     <string name="cd_scale_mode">Bildskalierung: %1$s. Zum Ändern aktivieren.</string>
     <string name="cd_pip">Bild-in-Bild</string>
     <string name="set_return_previous">Nach dem Spiegeln zur vorherigen App zurück</string>

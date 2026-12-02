@@ -1,5 +1,9 @@
 package com.cressu.screendock.service
 
+import kotlinx.coroutines.isActive
+import com.cressu.screendock.renderer.QualityFallback
+import com.cressu.screendock.renderer.NoPicturePolicy
+import com.cressu.screendock.renderer.VideoStatus
 import android.app.ActivityManager
 import android.app.Service
 import android.content.Context
@@ -21,6 +25,8 @@ import com.cressu.screendock.bridge.RaopCallbackHandler
 import com.cressu.screendock.discovery.NsdServiceManager
 import com.cressu.screendock.discovery.DiscoveryStatus
 import com.cressu.screendock.discovery.UsbMdnsAdvertiser
+import com.cressu.screendock.remote.DacpController
+import com.cressu.screendock.remote.RemoteCommand
 import com.cressu.screendock.discovery.isLegacyWifiFallbackNeeded
 import com.cressu.screendock.model.HwAddressProvider
 import com.cressu.screendock.renderer.AudioRenderer
@@ -98,6 +104,9 @@ class AirPlayService : Service(), RaopCallbackHandler {
     private var wifiMdns: UsbMdnsAdvertiser? = null
     private var audioRenderer: AudioRenderer? = null
     private var mediaSession: MediaSessionController? = null
+    /** Play/pause/next back to the sender (DACP); one per service. */
+    private val dacp by lazy { DacpController(applicationContext) }
+    private var pictureWatch: Job? = null
     private var wifiLock: WifiManager.WifiLock? = null
     private val wifiLockMutex = Any()
     private val sessionLock = Any()
@@ -131,9 +140,12 @@ class AirPlayService : Service(), RaopCallbackHandler {
                 settingsNow = s
                 videoRenderer?.scaleMode = parseScale(s.scaleMode)
                 audioRenderer?.followSenderVolume = s.syncSenderVolume
+                applyAudioPacing()
             }
         }
         scope.launch { proUnlocked.collect { limiter.publishCooldown(); updateLimiterCounting() } }
+        activeDacp = dacp
+        scope.launch { dacp.ready.collect { ready -> _remoteControlsReady.value = ready; refreshMediaSessionPlayback() } }
         lifecycleJob = scope.launch { runLifecycle() }
         _receiverEnabled.value = ReceiverPrefs.isEnabled(applicationContext)
     }
@@ -162,6 +174,7 @@ class AirPlayService : Service(), RaopCallbackHandler {
                 ops.trySend(Op.Start)
             }
             ACTION_RESTART -> ops.trySend(Op.Restart)
+            ACTION_LOWER_QUALITY -> scope.launch { lowerQuality(automatic = false) }
             ACTION_APPROVE -> gate.answer(true)
             ACTION_DENY -> gate.answer(false)
             else -> { // ACTION_START and the null-intent sticky restart
@@ -231,6 +244,8 @@ class AirPlayService : Service(), RaopCallbackHandler {
                 teardown()
                 hls.release()
                 mediaSession?.release(); mediaSession = null
+                if (activeDacp === dacp) activeDacp = null
+                dacp.release()
                 scope.cancel()
             }
         }
@@ -278,7 +293,9 @@ class AirPlayService : Service(), RaopCallbackHandler {
         videoRenderer = VideoRenderer().also { it.scaleMode = parseScale(settings.scaleMode) }
         audioRenderer = AudioRenderer(NativeAudioConfig(settings.lowLatencyAudio, settings.audioCushionMs), queryDeviceAudioOutput(this))
         audioRenderer?.followSenderVolume = settings.syncSenderVolume
-        videoRenderer?.audioActive = { audioRenderer?.isActive == true }
+        // Responsive mirroring: never hold frames for lip sync (lowest latency for desktop use).
+        videoRenderer?.audioActive = { !settingsNow.responsiveMirroring && audioRenderer?.isActive == true }
+        applyAudioPacing()
 
         val hwAddr = HwAddressProvider.getHardwareAddress(applicationContext)
         val keyFile = File(filesDir, "airplay_key.pem").absolutePath
@@ -310,9 +327,10 @@ class AirPlayService : Service(), RaopCallbackHandler {
             ) { iface, addr -> Log.i(TAG, "USB link " + (iface?.let { "up on $it (${addr?.hostAddress})" } ?: "down")) }.also { it.start() }
         }
         if (isLegacyWifiFallbackNeeded(Build.VERSION.SDK_INT)) {
-            // Android 7.x: our own responder beside NsdManager; yields while the system mdnsd answers.
+            // Android 7.x and 14+: our own responder beside NsdManager; yields while the system answers.
             wifiMdns = UsbMdnsAdvertiser.forLegacyWifi(
-                UsbMdnsAdvertiser.servicesFor(
+                onAnswering = { answering -> DiscoveryStatus.update { it.copy(wifiFallbackAnswering = answering) } },
+                services = UsbMdnsAdvertiser.servicesFor(
                     settings.displayName, port,
                     NativeBridge.getAirplayTxtRecords(h), NativeBridge.getRaopTxtRecords(h),
                     NativeBridge.getRaopServiceName(h),
@@ -337,6 +355,9 @@ class AirPlayService : Service(), RaopCallbackHandler {
         NativeBridge.setH265Enabled(h, h265)
         val (w, hgt) = resolveAdvertisedSize(s, h265)
         NativeBridge.setDisplaySize(h, w, hgt, s.maxFps)
+        VideoStatus.update {
+            it.copy(advertisedWidth = w, advertisedHeight = hgt, advertisedFps = s.maxFps, h265Advertised = h265)
+        }
         NativeBridge.setHlsEnabled(h, s.hlsEnabled)
         val pin = when (s.pinMode) {
             PinMode.FIXED -> s.fixedPin.takeIf { it.length == 4 && it.all(Char::isDigit) }
@@ -429,7 +450,7 @@ class AirPlayService : Service(), RaopCallbackHandler {
      */
     private fun resolveAdvertisedSize(settings: AirPlaySettings, h265: Boolean): Pair<Int, Int> {
         val (w, h) = wantedAdvertisedSize(settings)
-        return DecoderCaps.capAdvertisedSize(w, h, h265)
+        return DecoderCaps.capAdvertisedSize(w, h, h265, settings.maxFps)
     }
 
     private fun wantedAdvertisedSize(settings: AirPlaySettings): Pair<Int, Int> {
@@ -517,7 +538,9 @@ class AirPlayService : Service(), RaopCallbackHandler {
     private fun updateMediaSession() {
         synchronized(sessionLock) {
             val audio = _mediaMode.value == MediaMode.AUDIO && connCount.get() > 0
-            if (audio && mediaSession == null) mediaSession = MediaSessionController(applicationContext)
+            if (audio && mediaSession == null) {
+                mediaSession = MediaSessionController(applicationContext) { cmd -> dacp.send(cmd) }
+            }
             val ms = mediaSession ?: return
             val np = _nowPlaying.value
             if (audio && np != null) { ms.updateMetadata(np); ms.setActive(true) } else ms.setActive(false)
@@ -564,9 +587,68 @@ class AirPlayService : Service(), RaopCallbackHandler {
             _mediaMode.value = mode
             if (mode == MediaMode.NONE || mode == MediaMode.MIRROR) _nowPlaying.value = null
         }
+        applyAudioPacing()
+        if (mode == MediaMode.MIRROR) watchPicture() else _noPictureHint.value = false
         if (mode != MediaMode.NONE) { activity.incrementAndGet(); _currentPin.value = null }
         if (mode == MediaMode.MIRROR || mode == MediaMode.VIDEO) maybeSummonUi()
         refreshAll()
+    }
+
+    /**
+     * Mirroring with no picture: after [NoPicturePolicy.HINT_AFTER_MS] the render screen offers
+     * "Lower quality"; when frames arrive but the decoder shows none (or no decoder starts), the
+     * quality is lowered automatically once per session (support case: OPPO A5 2020 at 4K60).
+     */
+    private fun watchPicture() {
+        pictureWatch?.cancel()
+        val sessionStart = sessionStartElapsed.takeIf { it > 0L } ?: SystemClock.elapsedRealtime()
+        pictureWatch = scope.launch {
+            var fellBack = false
+            while (isActive && _mediaMode.value == MediaMode.MIRROR && connCount.get() > 0) {
+                when (NoPicturePolicy.evaluate(VideoStatus.current(), sessionStart, SystemClock.elapsedRealtime())) {
+                    NoPicturePolicy.Verdict.OK -> { _noPictureHint.value = false; return@launch }
+                    NoPicturePolicy.Verdict.WAIT -> {}
+                    NoPicturePolicy.Verdict.HINT -> _noPictureHint.value = true
+                    NoPicturePolicy.Verdict.FALLBACK -> {
+                        _noPictureHint.value = true
+                        if (!fellBack) { fellBack = true; lowerQuality(automatic = true) }
+                    }
+                }
+                delay(PICTURE_WATCH_MS)
+            }
+            _noPictureHint.value = false
+        }
+    }
+
+    /** Persist one quality step down and restart the receiver so senders get the new caps. */
+    private suspend fun lowerQuality(automatic: Boolean) {
+        val s = settingsNow
+        val v = VideoStatus.current()
+        val step = QualityFallback.next(s.maxWidth, s.maxHeight, s.maxFps, s.h265Enabled, v.advertisedWidth, v.advertisedHeight)
+        if (step == null) {
+            Log.w(TAG, "no picture, and quality is already at the lowest step")
+            _qualityNotice.value = QUALITY_NOTICE_LOWEST
+            return
+        }
+        Log.w(TAG, "lowering quality (${if (automatic) "automatic" else "user"}): ${step.reason} -> " +
+            "${step.maxWidth}x${step.maxHeight}@${step.maxFps} h265=${step.h265}")
+        runCatching {
+            settingsRepo.updateResolution(step.maxWidth, step.maxHeight)
+            settingsRepo.updateFps(step.maxFps)
+            settingsRepo.updateH265(step.h265)
+        }.onFailure { Log.e(TAG, "saving lower quality failed", it); return }
+        _qualityNotice.value = step.reason
+        _noPictureHint.value = false
+        ops.trySend(Op.Restart)
+    }
+
+    /**
+     * Audio follows the sender clock only when it must line up with video: mirroring with lip
+     * sync on. Audio-only and responsive mirroring play packets as they arrive.
+     */
+    private fun applyAudioPacing() {
+        audioRenderer?.paceToSenderClock = _mediaMode.value != MediaMode.AUDIO && !settingsNow.responsiveMirroring
+        audioRenderer?.shortSink = _mediaMode.value != MediaMode.AUDIO
     }
 
     /** Clear everything session-scoped. Does not touch [state]. */
@@ -587,6 +669,7 @@ class AirPlayService : Service(), RaopCallbackHandler {
             _pendingApproval.value = null
         }
         admittedSender = ""
+        dacp.reset()
         if (::notifier.isInitialized) notifier.cancelAlerts()
     }
 
@@ -631,6 +714,8 @@ class AirPlayService : Service(), RaopCallbackHandler {
         Log.i(TAG, "sender connected (conns=$n)")
         if (n == 1) {
             sessionStartElapsed = SystemClock.elapsedRealtime()
+            VideoStatus.newSession()
+            _noPictureHint.value = false
             synchronized(stateLock) {
                 _state.value = ReceiverState.CONNECTED
                 _connectedSender.value = admittedSender.ifBlank { getString(R.string.sender_unknown) }
@@ -682,10 +767,27 @@ class AirPlayService : Service(), RaopCallbackHandler {
         // connCount guard: a packet in flight after endSession must not re-grab focus while idle.
         if (connCount.get() > 0) audioFocus.acquire(movie = _mediaMode.value == MediaMode.MIRROR)
         audioRenderer?.feedAudio(data, ct, ntpTimeNs, seqNum)
+        if (_nowPlaying.value?.playing == false) updateNowPlaying { NowPlayingReducer.resumed(it, SystemClock.elapsedRealtime()) }
     }
 
     override fun onAudioFlush() {
         audioRenderer?.flush()
+        // FLUSH = pause / seek / skip: stop the progress clock until audio or a progress report returns.
+        updateNowPlaying { NowPlayingReducer.paused(it, SystemClock.elapsedRealtime()) }
+    }
+
+    override fun onDacpId(dacpId: String, activeRemote: String) {
+        dacp.update(dacpId, activeRemote)
+    }
+
+    private fun updateNowPlaying(transform: (NowPlaying?) -> NowPlaying?) {
+        synchronized(stateLock) { _nowPlaying.value = transform(_nowPlaying.value) }
+        refreshMediaSessionPlayback()
+    }
+
+    private fun refreshMediaSessionPlayback() {
+        val np = _nowPlaying.value ?: return
+        mediaSession?.updatePlayback(np, _remoteControlsReady.value)
     }
 
     override fun onAudioFormat(ct: Int, samplesPerFrame: Int, usingScreen: Boolean) {
@@ -729,10 +831,7 @@ class AirPlayService : Service(), RaopCallbackHandler {
     }
 
     override fun onAudioProgress(positionSec: Float, durationSec: Float) {
-        val np = synchronized(stateLock) {
-            NowPlayingReducer.withProgress(_nowPlaying.value, positionSec, durationSec).also { _nowPlaying.value = it }
-        }
-        mediaSession?.updateProgress(np.positionSec)
+        updateNowPlaying { NowPlayingReducer.withProgress(it, positionSec, durationSec, SystemClock.elapsedRealtime()) }
     }
 
     // ---- AirPlay video (HLS) ------------------------------------------------------------------
@@ -764,6 +863,7 @@ class AirPlayService : Service(), RaopCallbackHandler {
         const val ACTION_START = "com.cressu.screendock.START"
         const val ACTION_STOP = "com.cressu.screendock.STOP"
         const val ACTION_RESTART = "com.cressu.screendock.RESTART"
+        const val ACTION_LOWER_QUALITY = "com.cressu.screendock.LOWER_QUALITY"
         /** User-initiated Start (re-enables the receiver after a Stop). */
         const val ACTION_USER_START = "com.cressu.screendock.USER_START"
         const val ACTION_APPROVE = "com.cressu.screendock.APPROVE"
@@ -789,6 +889,33 @@ class AirPlayService : Service(), RaopCallbackHandler {
         private val _cooldownUntilMs = MutableStateFlow(0L)
         /** Free tier: new connections are refused until this wall-clock time (0 = not cooling down). */
         val cooldownUntilMs: StateFlow<Long> = _cooldownUntilMs
+
+        private val _noPictureHint = MutableStateFlow(false)
+        /** Mirroring has shown no picture for a while: the render screen offers "Lower quality". */
+        val noPictureHint: StateFlow<Boolean> = _noPictureHint
+
+        private val _qualityNotice = MutableStateFlow<String?>(null)
+        /** Why quality was just lowered (QualityStep.reason or [QUALITY_NOTICE_LOWEST]); idle card. */
+        val qualityNotice: StateFlow<String?> = _qualityNotice
+        fun clearQualityNotice() { _qualityNotice.value = null }
+
+        /** "Lower quality" from the no-picture hint. */
+        fun lowerQuality(context: Context) = launch(context.applicationContext, ACTION_LOWER_QUALITY)
+
+        const val QUALITY_NOTICE_LOWEST = "lowest"
+        private const val PICTURE_WATCH_MS = 1_000L
+
+        private val _remoteControlsReady = MutableStateFlow(false)
+        /** True when play/pause/next can be sent back to the sender (DACP endpoint resolved). */
+        val remoteControlsReady: StateFlow<Boolean> = _remoteControlsReady
+
+        @Volatile private var activeDacp: DacpController? = null
+
+        /** Now Playing buttons: send a transport command to the current sender. */
+        fun sendRemote(command: RemoteCommand) { activeDacp?.send(command) }
+
+        /** Now Playing progress bar: move the sender's playhead. */
+        fun seekRemote(positionSec: Float) { activeDacp?.seekTo((positionSec * 1000).toLong()) }
 
         private val _connectedSender = MutableStateFlow<String?>(null)
         val connectedSender: StateFlow<String?> = _connectedSender

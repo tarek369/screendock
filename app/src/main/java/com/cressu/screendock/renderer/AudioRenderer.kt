@@ -34,8 +34,10 @@ import kotlin.concurrent.withLock
  *    so would tear down the entire AirPlay session.
  *
  * ### Threading
- * [feedAudio] and [onFormat] are invoked on a native pthread (not a JVM looper
- * thread). All codec + AudioTrack state is serialized through [codecLock], and
+ * [feedAudio] is invoked on UxPlay's network thread and only queues ([AudioPacketPump]);
+ * packets are decoded and played on a dedicated playback thread so the network thread
+ * never blocks (it used to, and the UDP socket overflowed). [onFormat] comes from the
+ * SETUP handler. All codec + AudioTrack state is serialized through [codecLock], and
  * [release] is idempotent so it can be called from any teardown path.
  *
  * ### A/V sync
@@ -61,6 +63,11 @@ class AudioRenderer(
 
     /** Serializes every codec + track mutation (see "Threading" above). */
     private val codecLock = ReentrantLock()
+
+    /** Network thread -> playback thread hand-off; see [AudioPacketPump]. */
+    private val pump = AudioPacketPump(consume = ::playPacket).also { it.start() }
+    /** Network-thread only ([feedAudio]). */
+    private val arrivalStats = ArrivalStats()
 
     // --- output (fixed: 44.1 kHz / stereo / PCM16) -------------------------
     @Volatile
@@ -125,6 +132,36 @@ class AudioRenderer(
             codecLock.withLock { if (!released) applyGainLocked() }
         }
 
+    /**
+     * true (mirroring): align audio to the sender's NTP timeline so it stays in sync with video.
+     * false (audio-only): play packets as they arrive; see [paceAudio].
+     */
+    @Volatile
+    var paceToSenderClock: Boolean = true
+        set(value) {
+            if (field == value) return
+            field = value
+            codecLock.withLock { if (!released) audioTrack?.let(::applyTrackBufferLocked) }
+        }
+
+    /**
+     * Short sink (low output latency): mirroring, paced or not. Fast mirroring plays audio on
+     * arrival, so a deep sink would make the sound lag the picture by the sink depth.
+     * Audio-only sessions use the whole buffer for smoothness.
+     */
+    @Volatile
+    var shortSink: Boolean = true
+        set(value) {
+            if (field == value) return
+            field = value
+            codecLock.withLock { if (!released) audioTrack?.let(::applyTrackBufferLocked) }
+        }
+
+    /** AudioTrack.getMinBufferSize in frames (0 = unknown); see [applyTrackBufferLocked]. */
+    private var minBufferFrames: Int = 0
+    /** Consecutive packets dropped by lip-sync pacing (guard against dropping forever). */
+    private var paceDrops: Int = 0
+
     @Volatile
     private var released: Boolean = false
 
@@ -162,10 +199,11 @@ class AudioRenderer(
     }
 
     /**
-     * Feed one decrypted RAOP audio packet. Invoked on a **native thread**, so
-     * the whole path is serialized on [codecLock]. Any [IllegalStateException]
-     * from [MediaCodec] is contained here: the HW path is blacklisted, the SW
-     * ALAC fallback runs (if applicable), and nothing escapes to native.
+     * Feed one decrypted RAOP audio packet. Invoked on UxPlay's **network thread**,
+     * so it only queues: decoding, pacing and the (blocking) sink write run on the
+     * [pump]'s playback thread in [playPacket], serialized on [codecLock]. Any
+     * [IllegalStateException] from [MediaCodec] is contained there: the HW path is
+     * blacklisted, the SW ALAC fallback runs (if applicable), and nothing escapes.
      *
      * @param data Raw decrypted payload of a single codec frame/packet.
      * @param ct RAOP codec type for *this* packet.
@@ -175,14 +213,26 @@ class AudioRenderer(
      */
     fun feedAudio(data: ByteArray, ct: Int, ptsNs: Long, seqNum: Int) {
         if (released) return
+        arrivalStats.record(ptsNs, System.currentTimeMillis() * 1_000_000L, System.nanoTime())?.let {
+            Log.i(TAG, "audio arrival lead: min=${it.minMs}ms avg=${it.avgMs}ms max=${it.maxMs}ms (${it.count} packets, ct=$ct)")
+        }
+        pump.offer(data, ct, ptsNs, seqNum)
+    }
+
+    /** Runs on the playback thread ([pump]); pacing sleeps and blocking writes happen here. */
+    private fun playPacket(packet: AudioPacket) {
+        val data = packet.data
+        val ct = packet.ct
+        val ptsNs = packet.ptsNs
+        val seqNum = packet.seqNum
         codecLock.withLock {
             // Re-check under the lock: an in-flight packet must not resurrect the
-            // codec/AudioTrack after release().
-            if (released) return@withLock
+            // codec/AudioTrack after release(), nor play audio from before a flush.
+            if (released || !pump.isCurrent(packet)) return@withLock
             try {
                 feedAudioLocked(data, ct, ptsNs, seqNum)
             } catch (ise: IllegalStateException) {
-                // NFR-6: never propagate to the native thread.
+                // NFR-6: never propagate.
                 onCodecFailureLocked(ct)
                 if (ct == CT_ALAC && swAlacEnabled && swAlacHandle != 0L) {
                     try {
@@ -226,6 +276,7 @@ class AudioRenderer(
      * session re-probes the platform decoders.
      */
     fun reset() {
+        pump.clear()
         codecLock.withLock {
             if (released) return@withLock
             teardownDecodersLocked()
@@ -244,10 +295,12 @@ class AudioRenderer(
      * Sender FLUSH (seek / track skip / pause): drop everything decoded or queued
      * but keep the sink open. The decoder is rebuilt on the next packet (cheap, and
      * avoids MediaCodec's CSD-resubmit-after-flush caveat). Called on the rtp_audio
-     * thread, ordered with [feedAudio]; [codecLock] guards against reset/release.
+     * thread; packets queued before it are discarded ([AudioPacketPump.clear]) and
+     * [codecLock] guards against reset/release.
      * Adapted from jqssun/android-airplay-server PR #81 (GPL-3.0).
      */
     fun flush() {
+        pump.clear()
         codecLock.withLock {
             if (released) return@withLock
             try {
@@ -271,6 +324,7 @@ class AudioRenderer(
 
     /** Idempotent teardown. Release the decoders, the AudioTrack, and the SW ALAC handle. */
     fun release() {
+        pump.stop()
         codecLock.withLock {
             if (released) return@withLock
             released = true
@@ -381,6 +435,10 @@ class AudioRenderer(
      */
     private fun paceAudio(ptsNs: Long): Boolean {
         lastAudioNs = System.nanoTime()
+        // Audio-only: nothing to lip-sync with, and the blocking sink write already plays at
+        // real-time speed. Pacing to the sender clock here made seeks choppy (Mac refills ~2 s
+        // ahead after a FLUSH; we alternated short writes and waits while the sink drained).
+        if (!paceToSenderClock) return true
         // Oboe path: the native timeline buffer absorbs jitter and aligns to the sender
         // timeline itself (silence fill / late drop), so no sleep-based pacing here.
         if (oboeHandle != 0L) return true
@@ -391,9 +449,19 @@ class AudioRenderer(
             Log.d(TAG, "av sync: audio delay=${delayNs / 1_000_000}ms queued=${queuedNs / 1_000_000}ms -> $action")
         }
         paceDbgCount++
+        if (action !is AudioAction.Drop) paceDrops = 0
         return when (action) {
             AudioAction.Play -> true
-            AudioAction.Drop -> false
+            AudioAction.Drop -> {
+                // Never drop forever: if pacing keeps judging audio late (sink deeper than the
+                // playout slot, stalled track), play it slightly late rather than go silent.
+                if (++paceDrops <= MAX_PACE_DROPS) {
+                    false
+                } else {
+                    if (paceDrops == MAX_PACE_DROPS + 1) Log.w(TAG, "av sync: $MAX_PACE_DROPS drops in a row; playing late instead")
+                    true
+                }
+            }
             is AudioAction.Wait -> {
                 try { Thread.sleep(action.ms) } catch (_: InterruptedException) { }
                 true
@@ -424,6 +492,13 @@ class AudioRenderer(
         if (hwBlacklist.contains(ct)) {
             if (ct == CT_ALAC && swAlacEnabled) ensureSwAlacLocked()
             return
+        }
+        // ALAC: the bundled decoder (Apple's reference ALAC) goes first. Platform ALAC decoders
+        // were seen accepting packets but never producing PCM (OnePlus Pad 3: qti sw, qti hw and
+        // the default all hit the no-output watchdog), costing ~1.5 s of silence per session.
+        if (ct == CT_ALAC && swAlacEnabled) {
+            ensureSwAlacLocked()
+            if (swAlacHandle != 0L) return
         }
         val mime = mimeFor(ct) ?: run {
             Log.w(TAG, "Unsupported ct=$ct; no HW decoder")
@@ -724,7 +799,26 @@ class AudioRenderer(
         } else {
             Log.e(TAG, "AudioTrack not initialized (state=${track.state})")
         }
+        minBufferFrames = minBuf / BYTES_PER_FRAME
+        applyTrackBufferLocked(track)
         audioTrack = track
+    }
+
+    /**
+     * Lip-sync pacing needs a short sink: audio must be heard ~sender-stamp + playout latency
+     * after it arrives, and a full 4x-min buffer (~480 ms here) held more than that, so every
+     * packet looked late and was dropped (silence while mirroring with sound). Audio-only uses
+     * the whole buffer for smoothness. setBufferSizeInFrames can shrink/grow within capacity.
+     */
+    private fun applyTrackBufferLocked(track: AudioTrack) {
+        if (minBufferFrames <= 0) return
+        val want = if (shortSink) minBufferFrames * PACED_BUFFER_MULTIPLIER else Int.MAX_VALUE
+        try {
+            val got = track.setBufferSizeInFrames(want.coerceAtMost(track.bufferCapacityInFrames))
+            Log.i(TAG, "AudioTrack buffer ${got * 1000L / SAMPLE_RATE} ms (short=$shortSink)")
+        } catch (t: Throwable) {
+            Log.w(TAG, "setBufferSizeInFrames failed", t)
+        }
     }
 
     private fun teardownDecodersLocked() {
@@ -767,6 +861,10 @@ class AudioRenderer(
 
         /** AudioTrack buffer ceiling (~0.73 s of stereo PCM16 @ 44.1 kHz). */
         private const val MAX_BUFFER_BYTES = 128 * 1024
+        /** Paced (lip-sync) sink depth in multiples of the platform minimum (~240 ms on the Pad 3). */
+        private const val PACED_BUFFER_MULTIPLIER = 2
+        /** ~0.5-1 s of consecutive lip-sync drops before playing late instead. */
+        private const val MAX_PACE_DROPS = 50
 
         /** Pseudo decoder name for MediaCodec.createDecoderByType (empty MediaCodecList). */
         private const val DEFAULT_DECODER = "<default>"

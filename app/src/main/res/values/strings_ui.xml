@@ -75,7 +75,7 @@
 
     <!-- Settings -->
     <string name="set_title">Settings</string>
-    <string name="set_subtitle">Receiver preferences</string>
+    <string name="set_subtitle">Changes are saved automatically</string>
     <string name="set_card_receiver">Receiver</string>
     <string name="set_card_display">Display</string>
     <string name="set_card_quality">Video quality</string>
@@ -101,6 +101,8 @@
     <string name="set_hls_desc">Play videos sent with the AirPlay button directly on this device. Turn off to allow screen mirroring only.</string>
     <string name="set_keep_on_audio">Keep screen on for music</string>
     <string name="set_keep_on_audio_desc">Prevents the display from sleeping while the Now Playing screen is showing.</string>
+    <string name="set_responsive_mirroring">Fast mirroring (less delay)</string>
+    <string name="set_responsive_mirroring_desc">Best for working on a Mac desktop: the mouse and typing feel instant because the picture no longer waits for the sound. Sound in videos may lag slightly; turn this off for watching videos.</string>
     <string name="set_sync_volume">Sync sender volume</string>
     <string name="set_sync_volume_desc">The sender\'s volume controls playback here. Turn off to play at full level and use this device\'s volume buttons instead.</string>
     <string name="set_low_latency_audio">Low-latency audio (experimental)</string>
@@ -120,8 +122,9 @@
     <string name="pin_field_error">Enter exactly 4 digits.</string>
     <string name="set_ask_before">Ask before allowing new devices</string>
     <string name="set_ask_before_desc">Show an Allow / Deny prompt whenever a device tries to connect.</string>
-    <string name="set_apply">Apply &amp; restart receiver</string>
-    <string name="set_apply_hint">Restarts the receiver to re-advertise — senders reconnect automatically.</string>
+    <string name="set_restart_bar">Saved. Name, quality and security changes apply when you leave Settings (the receiver restarts).</string>
+    <string name="set_restart_bar_connected">Saved. Some changes apply after a receiver restart, which disconnects the current sender.</string>
+    <string name="set_restart_now">Restart now</string>
 
     <!-- Troubleshooting -->
     <string name="rate_title">Enjoying ScreenDock?</string>
@@ -205,7 +208,20 @@
     <string name="cd_troubleshooting">Troubleshooting</string>
     <string name="cd_dismiss">Dismiss</string>
     <string name="cd_cover_art">Album cover art</string>
+    <string name="cd_settings_mirroring">Settings</string>
+    <string name="no_picture_title">No picture yet?</string>
+    <string name="no_picture_body">This device may not be able to show the current quality. Lower it and connect again from your iPhone or Mac.</string>
+    <string name="no_picture_lower">Lower quality</string>
+    <string name="quality_notice_title">Picture quality adjusted</string>
+    <string name="quality_notice_h265">Mirroring showed no picture, so ScreenDock switched from H.265 to H.264, which works on more devices. Connect again from your iPhone or Mac.</string>
+    <string name="quality_notice_1080p">Mirroring showed no picture, so ScreenDock lowered the resolution to 1080p for this device. Connect again from your iPhone or Mac.</string>
+    <string name="quality_notice_30fps">Mirroring showed no picture, so ScreenDock lowered the frame rate to 30 fps for this device. Connect again from your iPhone or Mac.</string>
+    <string name="quality_notice_lowest">Mirroring still shows no picture at the lowest quality. Please tell us via "Not working? Tell us" so we can look into it.</string>
     <string name="cd_progress">Playback position %1$s of %2$s</string>
+    <string name="cd_previous_track">Previous track</string>
+    <string name="cd_next_track">Next track</string>
+    <string name="cd_play">Play</string>
+    <string name="cd_pause">Pause</string>
     <string name="cd_scale_mode">Picture scaling: %1$s. Activate to change.</string>
     <string name="cd_pip">Picture-in-picture</string>
 </resources>
