@@ -1,0 +1,5 @@
+- Safari AirPlay video from a Mac (YouTube and other sites) now plays.
+- Control your Mac by touch (Pro): tap, drag, scroll and type on the mirrored screen with the free ScreenDock Touch helper for macOS.
+- A warning one minute before a free session ends.
+- Video stops when the sender closes it; a sleeping screen wakes up when a sender connects.
+- Cleaner focus on Android TV and other fixes.
