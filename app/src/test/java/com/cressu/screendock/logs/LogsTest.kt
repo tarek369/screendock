@@ -68,6 +68,15 @@ class LogsTest {
         assertEquals("pinned 12345", LogRedactor.redact("pinned 12345"))
     }
 
+    @Test fun redactsUrlsButKeepsTheScheme() {
+        assertEquals(
+            "on_video_play location=https://[REDACTED] start=2.16",
+            LogRedactor.redact("on_video_play location=https://manifest.googlevideo.com/api/x.m3u8?id=f7dd start=2.16"),
+        )
+        assertEquals("play mlhls://[REDACTED] ok", LogRedactor.redact("play mlhls://localhost/master.m3u8 ok"))
+        assertEquals("no url here: 12:30", LogRedactor.redact("no url here: 12:30"))
+    }
+
     @Test fun reportContainsHeaderLinesAndCount() {
         val lines = listOf(LogLine.parse(line('I', "T", "a"))!!, LogLine.parse(line('E', "T", "b"))!!)
         val header = LogReport.settingsSummary("Den TV", "native", 60, true, "FIXED", true, false, "FIT")

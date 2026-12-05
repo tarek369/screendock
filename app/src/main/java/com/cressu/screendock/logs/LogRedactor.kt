@@ -9,6 +9,10 @@ object LogRedactor {
     private val PIN = Regex("""(?i)(\bpin\w*\s*[=:]?\s*"?)\d{4}\b""")
     private val SECRET = Regex("""(?i)(\b(?:password|passwd|token|secret|authorization|psk)\s*[=:]\s*)\S+""")
 
+    /** Video addresses say what the user watches: keep only the scheme (adapted from
+     *  jqssun/android-airplay-server PR #103, GPL-3.0). Covers ExoPlayer errors too. */
+    private val URL = Regex("""\b([a-zA-Z][a-zA-Z0-9+.-]{1,15})://[^\s"'<>]+""")
+
     fun redact(line: String): String =
-        line.replace(PIN, "$1****").replace(SECRET, "$1****")
+        line.replace(PIN, "$1****").replace(SECRET, "$1****").replace(URL, "$1://[REDACTED]")
 }

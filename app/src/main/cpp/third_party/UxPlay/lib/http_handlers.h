@@ -192,6 +192,7 @@ http_handler_stop(raop_conn_t *conn, http_request_t *request, http_response_t *r
 
     raop_t *raop = conn->raop;
     logger_log(raop->logger, LOGGER_INFO, "client HTTP request POST stop");
+    raop->video_play_conn = NULL;
 
     if (raop->callbacks.on_video_stop) {
         raop->callbacks.on_video_stop(raop->callbacks.cls);
@@ -932,6 +933,7 @@ http_handler_play(raop_conn_t *conn, http_request_t *request, http_response_t *r
                                           get_playback_location(airplay_video),
                                           resume_pos > start_pos ? resume_pos : start_pos);
         }
+        raop->video_play_conn = (void *) conn;
         return;
     }
 
@@ -945,7 +947,7 @@ http_handler_play(raop_conn_t *conn, http_request_t *request, http_response_t *r
        adapted from jqssun/android-airplay-server PR #86 (GPL-3.0) */
     bool direct_url = url_is_http(play.location);
     if (!uri_suffix && !direct_url) {
-        logger_log(raop->logger, LOGGER_ERR, "Content-Location has unsupported form:\n%s\n", play.location);	    
+        logger_log(raop->logger, LOGGER_ERR, "Content-Location has unsupported form (not http(s) or /master.m3u8)");	    
         goto play_error;
     }
     
@@ -996,6 +998,7 @@ http_handler_play(raop_conn_t *conn, http_request_t *request, http_response_t *r
             }
         }
         free(url_copy);
+        raop->video_play_conn = (void *) conn;
         return;
     }
     {
@@ -1046,6 +1049,7 @@ http_handler_play(raop_conn_t *conn, http_request_t *request, http_response_t *r
     }
 
     play_request_free(&play);
+    raop->video_play_conn = (void *) conn;
     return;
 
  play_error:;

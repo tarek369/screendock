@@ -9,6 +9,8 @@ import android.annotation.SuppressLint
 import android.os.Build
 import androidx.annotation.RequiresApi
 import android.os.Bundle
+import android.view.WindowManager
+import android.os.PowerManager
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
@@ -34,6 +36,7 @@ import kotlinx.coroutines.launch
 
 private const val TAG = "AirplayMainActivity"
 private const val PIP_POLL_MS = 300L
+private const val WAKE_LOCK_MS = 3_000L
 
 class MainActivity : ComponentActivity() {
 
@@ -62,6 +65,7 @@ class MainActivity : ComponentActivity() {
         pip = PipState(supported = pipSupported(), enter = ::enterPip)
         startPipParamsSync()
         returnTracker.onIntent(isSummon(intent))
+        wakeScreenFor(isSummon(intent))
         startReturnToPreviousWatch()
 
         setContent {
@@ -83,6 +87,31 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         returnTracker.onIntent(isSummon(intent))
+        wakeScreenFor(isSummon(intent))
+    }
+
+    /**
+     * A sender connecting brings us forward (summon): wake a sleeping TV/box so the picture
+     * shows (also HDMI-CEC on boxes that support it). Manual opens never request it.
+     * Adapted from jqssun/android-airplay-server PR #104 (GPL-3.0).
+     */
+    private fun wakeScreenFor(summoned: Boolean) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+            setTurnScreenOn(summoned)
+        } else {
+            @Suppress("DEPRECATION")
+            if (summoned) window.addFlags(WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON)
+            else window.clearFlags(WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON)
+        }
+        // Older TVs ignore the flag when an already-drawn activity is reused: wake briefly.
+        val power = getSystemService(PowerManager::class.java) ?: return
+        if (summoned && !power.isInteractive) {
+            @Suppress("DEPRECATION")
+            power.newWakeLock(
+                PowerManager.SCREEN_BRIGHT_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP,
+                "$packageName:sender-wake",
+            ).acquire(WAKE_LOCK_MS)
+        }
     }
 
     override fun onStart() {

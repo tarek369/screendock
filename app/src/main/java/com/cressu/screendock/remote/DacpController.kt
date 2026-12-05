@@ -4,6 +4,8 @@ import android.content.Context
 import android.net.nsd.NsdManager
 import android.net.nsd.NsdServiceInfo
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
 import java.io.IOException
 import java.net.Inet4Address
@@ -39,6 +41,8 @@ class DacpController(context: Context) {
     @Volatile private var host = ""
     @Volatile private var port = 0
     @Volatile private var resolving = false
+    @Volatile private var fallbackTries = 0
+    private val main = Handler(Looper.getMainLooper())
 
     private val _ready = MutableStateFlow(false)
     /** True once the sender's control endpoint is known (controls can be shown). */
@@ -52,6 +56,7 @@ class DacpController(context: Context) {
         dacpId = newDacpId
         host = ""
         port = 0
+        fallbackTries = 0
         _ready.value = false
         resolve()
     }
@@ -64,7 +69,8 @@ class DacpController(context: Context) {
 
     private fun sendPath(label: String, path: String) {
         if (host.isEmpty()) {
-            if (!resolving) resolve()
+            // NSD may hang forever: ask ourselves too, so the next press works.
+            if (!resolving) resolve() else { fallbackTries = 0; fallback(dacpId) }
             Log.w(TAG, "DACP $label: sender endpoint not resolved yet")
             return
         }
@@ -94,6 +100,7 @@ class DacpController(context: Context) {
 
     fun release() {
         reset()
+        main.removeCallbacksAndMessages(null)
         exec.shutdownNow()
     }
 
@@ -111,6 +118,7 @@ class DacpController(context: Context) {
                 override fun onResolveFailed(si: NsdServiceInfo, code: Int) {
                     resolving = false
                     Log.w(TAG, "DACP resolve failed: $code")
+                    main.post { fallback(id) }
                 }
 
                 override fun onServiceResolved(si: NsdServiceInfo) {
@@ -123,9 +131,34 @@ class DacpController(context: Context) {
                     Log.i(TAG, "DACP resolved (port ${si.port})")
                 }
             })
+            main.postDelayed({ fallback(id) }, RESOLVE_TIMEOUT_MS)
         } catch (e: Exception) {
             resolving = false
             Log.w(TAG, "DACP resolve error: ${e.javaClass.simpleName}")
+            main.post { fallback(id) }
+        }
+    }
+
+    /** NSD failed or stays silent: one-shot mDNS query of our own, a few tries per session. */
+    private fun fallback(id: String) {
+        if (id.isEmpty() || id != dacpId || host.isNotEmpty() || fallbackTries >= MAX_FALLBACK_TRIES) return
+        fallbackTries++
+        runCatching {
+            exec.execute {
+                val found = runCatching {
+                    DacpMdnsQuery.query("${DacpIds.serviceName(id)}.$SERVICE_TYPE.local", QUERY_TIMEOUT_MS)
+                }.onFailure { Log.w(TAG, "DACP one-shot query error: ${it.javaClass.simpleName}") }.getOrNull()
+                if (found != null && id == dacpId && host.isEmpty()) {
+                    host = found.first
+                    port = found.second
+                    resolving = false
+                    _ready.value = port > 0
+                    Log.i(TAG, "DACP resolved by one-shot query (port $port)")
+                } else if (found == null) {
+                    Log.w(TAG, "DACP one-shot query: no answer")
+                    main.post { fallback(id) }
+                }
+            }
         }
     }
 
@@ -144,6 +177,9 @@ class DacpController(context: Context) {
         const val TAG = "AirplayDacp"
         const val SERVICE_TYPE = "_dacp._tcp"
         const val TIMEOUT_MS = 2000
+        const val QUERY_TIMEOUT_MS = 2000
+        const val RESOLVE_TIMEOUT_MS = 5_000L
+        const val MAX_FALLBACK_TRIES = 3
     }
 }
 

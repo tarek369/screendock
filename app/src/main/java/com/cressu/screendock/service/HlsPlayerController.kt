@@ -42,6 +42,7 @@ class HlsPlayerController(
     private val _player = MutableStateFlow<Player?>(null)
     /** Non-null while a video is loaded; the UI renders it with a PlayerView. */
     val player: StateFlow<Player?> = _player
+    private var volume = 1f // main thread only
 
     // Main-thread only.
     private var exo: ExoPlayer? = null
@@ -105,6 +106,7 @@ class HlsPlayerController(
                 /* handleAudioFocus = */ true,
             )
             p.addListener(listener)
+            p.volume = volume
             exo = p
             p.setMediaItem(MediaItem.fromUri(location), (startPositionSec.coerceAtLeast(0f) * 1000f).toLong())
             p.playWhenReady = true
@@ -116,6 +118,14 @@ class HlsPlayerController(
     }
 
     fun stop() { main.post { releaseOnMain() } }
+
+    /** Sender volume as a linear gain (0..1); remembered for the next video. */
+    fun setVolume(linear: Float) {
+        main.post {
+            volume = linear.coerceIn(0f, 1f)
+            exo?.volume = volume
+        }
+    }
 
     /** Release on the main thread and wait (bounded) so no push can follow. Never call from main. */
     fun stopAndWait(timeoutMs: Long = 2000L) {

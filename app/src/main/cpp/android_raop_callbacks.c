@@ -390,6 +390,7 @@ static void cb_video_reset(void *cls, reset_type_t t)
         case RESET_TYPE_NOHOLD:        /* new sender takes over */
         case RESET_TYPE_HLS_SHUTDOWN:  /* sender closed the HLS connection */
         case RESET_TYPE_HLS_EOS:       /* playback ended */
+        case RESET_TYPE_HLS_CONN_CLOSED: /* sender dropped the /play connection, no stop */
             LOGI("video_reset type=%d -> HLS stop", t);
             hls_mark_stopped(ctx);
             hls_call_void(ctx, ctx->on_hls_stop, "onHlsStop");
@@ -407,7 +408,11 @@ static void cb_on_video_play(void *cls, const char *location, float start_positi
     android_callback_ctx_t *ctx = (android_callback_ctx_t *) cls;
     JNIEnv *env = cb_get_env(ctx);
     if (!env || !location) return;
-    LOGI("on_video_play location=%s start=%.2f", location, start_position);
+    {   /* log the scheme only: the URL says what the user watches (jqssun PR #103) */
+        const char *sep = location ? strstr(location, "://") : NULL;
+        int scheme_len = (sep && sep - location <= 16) ? (int) (sep - location) : 0;
+        LOGI("on_video_play location=%.*s://[REDACTED] start=%.2f", scheme_len, location ? location : "", start_position);
+    }
 
     pthread_mutex_lock(&ctx->hls_mu);
     ctx->hls_active = true;

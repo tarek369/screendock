@@ -488,12 +488,13 @@ raop_handler_pairverify(raop_conn_t *conn,
     raop_t *raop = conn->raop;
     bool register_check = false;  
     if (pairing_session_check_handshake_status(conn->session)) {
-        if (raop->use_pin) {
-            pairing_session_set_setup_status(conn->session);
-            register_check = true;
-        } else {
-            return;
-        }
+        /* No pair-setup on this connection: macOS Safari's AirPlay video (and other
+         * video senders) open a fresh connection and go straight to pair-verify.
+         * Answer it; an empty reply makes the sender fall back to PAIR-PIN-START and
+         * give up. With PIN on, only registered clients pass (check below).
+         */
+        pairing_session_set_setup_status(conn->session);
+        register_check = raop->use_pin;
     }
     unsigned char public_key[X25519_KEY_SIZE];
     unsigned char signature[PAIRING_SIG_SIZE];
@@ -1348,24 +1349,28 @@ raop_handler_set_parameter(raop_conn_t *conn,
     if (!strcmp(content_type, "text/parameters")) {
         char *datastr = NULL;
         datastr = calloc(1, datalen + 1);
-        if (data && datastr && conn->raop_rtp) {
+        /* Volume must reach us even without an RTP session (AirPlay video / HLS):
+         * adapted from jqssun/android-airplay-server patch 0006 (GPL-3.0). */
+        if (data && datastr) {
             memcpy(datastr, data, datalen);
             if ((datalen >= 8) && !strncmp(datastr, "volume: ", 8)) {
                 float vol = 0.0f;
                 sscanf(datastr+8, "%f", &vol);
-                if (raop_rtp_is_running(conn->raop_rtp)) {
+                if (conn->raop_rtp && raop_rtp_is_running(conn->raop_rtp)) {
                     raop_rtp_set_volume(conn->raop_rtp, vol);
                 } else if (raop->callbacks.audio_set_volume) {
-                    /* RTP exists but isn't streaming (e.g. HLS/playbin path) */
+                    /* no RTP stream (HLS / AirPlay video path) */
                     raop->callbacks.audio_set_volume(raop->callbacks.cls, vol);
                 }
             } else if ((datalen >= 10) && !strncmp(datastr, "progress: ", 10)) {
-                uint32_t start = 0, curr = 0, end = 0;
-                sscanf(datastr+10, "%"PRIu32"/%"PRIu32"/%"PRIu32, &start, &curr, &end);
-                raop_rtp_set_progress(conn->raop_rtp, start, curr, end);
+                if (conn->raop_rtp) {
+                    uint32_t start = 0, curr = 0, end = 0;
+                    sscanf(datastr+10, "%"PRIu32"/%"PRIu32"/%"PRIu32, &start, &curr, &end);
+                    raop_rtp_set_progress(conn->raop_rtp, start, curr, end);
+                } else {
+                    logger_log(raop->logger, LOGGER_WARNING, "RAOP not initialized at SET_PARAMETER");
+                }
             }
-        } else if (!conn->raop_rtp) {
-            logger_log(raop->logger, LOGGER_WARNING, "RAOP not initialized at SET_PARAMETER");
         }
         free(datastr);
     } else if (!strcmp(content_type, "image/jpeg") || !strcmp(content_type, "image/png")) {

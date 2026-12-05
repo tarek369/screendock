@@ -845,6 +845,8 @@ class AirPlayService : Service(), RaopCallbackHandler {
     override fun onVolumeChange(volume: Float) {
         Log.i(TAG, "sender volume: $volume dB" + if (settingsNow.syncSenderVolume) "" else " (ignored: sync off)")
         audioRenderer?.setVolume(volume)
+        // AirPlay video (YouTube app, Safari) has no RTP stream: the volume goes to the player.
+        hls.setVolume(com.cressu.screendock.renderer.AudioGain.effectiveGain(volume, settingsNow.syncSenderVolume))
     }
 
     override fun onDisplayPin(pin: String) {
