@@ -10,7 +10,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 
-LOCALES = ["en-US", "de-DE", "fr-FR", "es-ES", "ja-JP", "pt-BR"]
+LOCALES = sorted(p.stem for p in HERE.glob("*.md") if p.stem not in ("keywords", "screenshot_plan"))
 
 TITLE_MAX = 30
 SHORT_MAX = 80
@@ -20,26 +20,22 @@ MAX_AIRPLAY_MENTIONS = 10
 
 REQUIRED_SECTIONS = ("Title", "Short description", "Full description")
 
-# Disclosures every locale must carry in the full description (case-insensitive).
-DISCLOSURES = {
-    "en-US": ["DRM", "not affiliated with Apple", "trademark of Apple Inc."],
-    "de-DE": ["DRM", "nicht mit Apple", "Marke der Apple Inc."],
-    "fr-FR": ["DRM", "non affilié à Apple", "marque d'Apple Inc."],
-    "es-ES": ["DRM", "no está afiliado a Apple", "marca comercial de Apple Inc."],
-    "ja-JP": ["DRM", "提携", "Apple Inc.の商標"],
-    "pt-BR": ["DRM", "não é afiliado à Apple", "marca registrada da Apple Inc."],
-}
+# Disclosures every locale must carry in the full description. The wording is translated, so
+# only the untranslatable anchors are checked: DRM, the GPLv3 licence, and "Apple Inc." twice
+# (not affiliated with Apple Inc.; "AirPlay" is a trademark of Apple Inc.).
+DISCLOSURE_TERMS = ["DRM", "GPLv3"]
+APPLE_INC_MIN = 2
 
 # Claims that must never appear, in any locale.
 FORBIDDEN_PATTERNS = {
     r"\b120\b": "outdated 120 fps claim",
-    r"touch": "touch forwarding claim (feature does not work)",
-    r"\b(tactile|tactil|táctil|tátil|berühr\w*|toque)\b|タッチ": "touch forwarding claim (translated)",
+    r"\btouch\b": "touch forwarding claim (feature does not work)",  # French "touchez" = tap: allowed
+    r"\b(tactile|tactil|táctil|tátil|berühr\w*)\b|タッチ": "touch forwarding claim (translated)",
     r"airscreen|airmirror|airreceiver|air receiver|ionitech|softmedia|jqssun|airplay receiver & server": "competitor name",
 }
 
 EMOJI_RE = re.compile("[\U0001F000-\U0001FAFF☀-➿⬀-⯿️]")
-FPS_RE = re.compile(r"\b60\s?fps\b", re.IGNORECASE)
+FPS_RE = re.compile(r"(?<!\d)60(?!\d)")  # translated: "60 i/s", "60 кадров/с", "60 إطارًا"...
 AIRPLAY_RE = re.compile(r"airplay", re.IGNORECASE)
 HEADING_RE = re.compile(r"^##\s+(.+?)\s*$")
 
@@ -98,11 +94,13 @@ def check_locale(locale, path):
     if len(full) < FULL_MIN:
         errors.append(f"full description {len(full)} chars < {FULL_MIN}")
     if not FPS_RE.search(full):
-        errors.append("full description must state '60 fps'")
+        errors.append("full description must state 60 fps")
 
-    for disclosure in DISCLOSURES[locale]:
-        if disclosure.lower() not in full.lower():
-            errors.append(f"missing disclosure: {disclosure!r}")
+    for term in DISCLOSURE_TERMS:
+        if term not in full:
+            errors.append(f"missing disclosure term: {term!r}")
+    if full.count("Apple Inc") < APPLE_INC_MIN:
+        errors.append(f"'Apple Inc' must appear {APPLE_INC_MIN}x (non-affiliation + trademark notice)")
 
     mentions = len(AIRPLAY_RE.findall(full))
     if mentions > MAX_AIRPLAY_MENTIONS:

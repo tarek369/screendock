@@ -1,0 +1,38 @@
+{
+ "en-US": {
+  "tv_1_idle": ["AirPlay to your Android TV", "Mirror iPhone, iPad or Mac on the big screen"],
+  "tv_2_settings": ["Made for the remote", "Name, picture quality and Pro in one place"],
+  "tv_3_troubleshooting": ["Help when it won't connect", "Network checks and tips built in"],
+  "tv_4_onboarding": ["Ready in a minute", "A short guide on first launch"]
+ },
+ "de-DE": {
+  "tv_1_idle": ["AirPlay auf deinen Android TV", "iPhone, iPad oder Mac auf den großen Bildschirm"],
+  "tv_2_settings": ["Für die Fernbedienung gemacht", "Name, Bildqualität und Pro an einem Ort"],
+  "tv_3_troubleshooting": ["Hilfe, wenn es nicht verbindet", "Netzwerk-Check und Tipps eingebaut"],
+  "tv_4_onboarding": ["In einer Minute startklar", "Kurze Anleitung beim ersten Start"]
+ },
+ "fr-FR": {
+  "tv_1_idle": ["AirPlay sur votre Android TV", "Recopiez iPhone, iPad ou Mac sur grand écran"],
+  "tv_2_settings": ["Pensé pour la télécommande", "Nom, qualité d'image et Pro au même endroit"],
+  "tv_3_troubleshooting": ["De l'aide si ça ne se connecte pas", "Vérifications réseau et conseils intégrés"],
+  "tv_4_onboarding": ["Prêt en une minute", "Un court guide au premier lancement"]
+ },
+ "es-ES": {
+  "tv_1_idle": ["AirPlay en tu Android TV", "Duplica iPhone, iPad o Mac en la pantalla grande"],
+  "tv_2_settings": ["Pensado para el mando", "Nombre, calidad de imagen y Pro en un solo lugar"],
+  "tv_3_troubleshooting": ["Ayuda si no se conecta", "Comprobación de red y consejos integrados"],
+  "tv_4_onboarding": ["Listo en un minuto", "Una guía breve al abrirla por primera vez"]
+ },
+ "pt-BR": {
+  "tv_1_idle": ["AirPlay na sua Android TV", "Espelhe iPhone, iPad ou Mac na tela grande"],
+  "tv_2_settings": ["Feito para o controle remoto", "Nome, qualidade de imagem e Pro em um só lugar"],
+  "tv_3_troubleshooting": ["Ajuda quando não conecta", "Verificação de rede e dicas integradas"],
+  "tv_4_onboarding": ["Pronto em um minuto", "Um guia rápido na primeira abertura"]
+ },
+ "ja-JP": {
+  "tv_1_idle": ["Android TVでAirPlay", "iPhone・iPad・Macを大画面にミラーリング"],
+  "tv_2_settings": ["リモコンで操作しやすい", "名前・画質・Proをひとつの画面で"],
+  "tv_3_troubleshooting": ["つながらないときも安心", "ネットワークの確認とヒントを内蔵"],
+  "tv_4_onboarding": ["1分ですぐに使える", "初回起動時に簡単なガイド"]
+ }
+}

@@ -4,7 +4,7 @@
 ScreenDock: AirPlay Receiver
 
 ## Short description
-AirPlay receiver & screen mirroring: cast Mac, iPhone or iPad to Android & TV
+AirPlay receiver & screen mirroring: mirror iPhone, iPad or Mac to Android TV
 
 ## Full description
 ScreenDock turns your Android phone, tablet or TV into an AirPlay receiver. Mirror your Mac, iPhone or iPad screen over Wi-Fi, stream music from Apple devices, and send videos from supported apps.
@@ -21,6 +21,7 @@ AIRPLAY VIDEO
 Send YouTube and web videos from Apple devices to ScreenDock with the AirPlay button. Playback runs on your Android device.
 
 ANDROID TV AND GOOGLE TV
+AirPlay to TV: mirror your iPhone, iPad or Mac to any Android TV or Google TV.
 Install ScreenDock on Android TV or Google TV and it appears as an AirPlay receiver in the Apple device's menu.
 
 WHAT PEOPLE USE IT FOR

@@ -1,0 +1,3285 @@
+{
+ "af": {
+  "tablet_1": [
+   "Weerspieël jou Mac na Android",
+   "Draadlose tweede skerm oor Wi-Fi"
+  ],
+  "tablet_2": [
+   "AirPlay-ontvanger. Geen ads.",
+   "Werk met Mac, iPhone en iPad"
+  ],
+  "tablet_3": [
+   "Ontsluit Pro eenmalig",
+   "Pas, vul of rek · H.265 · tot 4K"
+  ],
+  "tablet_4": [
+   "Stroom musiek van Mac of iPhone",
+   "Omslagkuns · speel/pouse · slaan oor · soek"
+  ],
+  "phone_1": [
+   "AirPlay-ontvanger. Geen ads.",
+   "Weerspieël jou Mac, iPhone of iPad"
+  ],
+  "phone_2": [
+   "Ontsluit Pro eenmalig",
+   "Geen intekening nie. Tot 4K · 60 fps"
+  ],
+  "phone_3": [
+   "Jou skerm, jou reëls",
+   "Opsionele PIN en toestelgoedkeuring"
+  ],
+  "tv_1_idle": [
+   "AirPlay na jou Android TV",
+   "Weerspieël iPhone, iPad of Mac op die groot skerm"
+  ],
+  "tv_2_settings": [
+   "Gemaak vir die afstandbeheer",
+   "Naam, beeldkwaliteit en Pro op een plek"
+  ],
+  "tv_3_troubleshooting": [
+   "Hulp as dit nie koppel nie",
+   "Netwerktoetse en wenke ingebou"
+  ],
+  "tv_4_onboarding": [
+   "Gereed binne 'n minuut",
+   "'n Kort gids met die eerste begin"
+  ],
+  "feature": [
+   "AirPlay-ontvanger vir Android"
+  ]
+ },
+ "am": {
+  "tablet_1": [
+   "Mac ወደ Android ያንጸባርቁ",
+   "በWi-Fi ገመድ አልባ ሁለተኛ ማያ ገጽ"
+  ],
+  "tablet_2": [
+   "የAirPlay ተቀባይ። ማስታወቂያ የለም።",
+   "ከMac፣ iPhone እና iPad ጋር ይሰራል"
+  ],
+  "tablet_3": [
+   "Proን አንድ ጊዜ ይክፈቱ",
+   "አስማማ፣ ሙላ ወይም ዘርጋ · H.265 · እስከ 4K"
+  ],
+  "tablet_4": [
+   "ሙዚቃ ከMac ወይም iPhone",
+   "የአልበም ምስል · አጫውት/ለአፍታ አቁም · ዝለል · ፈልግ"
+  ],
+  "phone_1": [
+   "የAirPlay ተቀባይ። ማስታወቂያ የለም።",
+   "Mac፣ iPhone ወይም iPad ያንጸባርቁ"
+  ],
+  "phone_2": [
+   "Proን አንድ ጊዜ ይክፈቱ",
+   "ምዝገባ የለም። እስከ 4K · 60 fps"
+  ],
+  "phone_3": [
+   "የእርስዎ ማያ፣ የእርስዎ ደንብ",
+   "አማራጭ PIN እና የመሣሪያ ማጽደቅ"
+  ],
+  "tv_1_idle": [
+   "AirPlay ወደ Android TVዎ",
+   "iPhone፣ iPad ወይም Macን በትልቁ ማያ ያንጸባርቁ"
+  ],
+  "tv_2_settings": [
+   "ለሪሞት የተሰራ",
+   "ስም፣ የምስል ጥራት እና Pro በአንድ ቦታ"
+  ],
+  "tv_3_troubleshooting": [
+   "ካልተገናኘ እገዛ",
+   "የአውታረ መረብ ፍተሻዎች እና ምክሮች አብሮ የተሰሩ"
+  ],
+  "tv_4_onboarding": [
+   "በአንድ ደቂቃ ዝግጁ",
+   "በመጀመሪያ ጅምር ላይ አጭር መመሪያ"
+  ],
+  "feature": [
+   "የAirPlay ተቀባይ ለAndroid"
+  ]
+ },
+ "ar": {
+  "tablet_1": [
+   "اعرض شاشة Mac على Android",
+   "شاشة ثانية لاسلكية عبر Wi-Fi"
+  ],
+  "tablet_2": [
+   "مستقبِل AirPlay. بلا إعلانات.",
+   "يعمل مع Mac وiPhone وiPad"
+  ],
+  "tablet_3": [
+   "افتح Pro بشراء لمرة واحدة",
+   "ملاءمة أو ملء أو تمديد · H.265 · حتى 4K"
+  ],
+  "tablet_4": [
+   "بث الموسيقى من Mac أو iPhone",
+   "غلاف الألبوم · تشغيل/إيقاف · تخطٍّ · تنقّل"
+  ],
+  "phone_1": [
+   "مستقبِل AirPlay. بلا إعلانات.",
+   "اعرض شاشة Mac أو iPhone أو iPad"
+  ],
+  "phone_2": [
+   "افتح Pro بشراء لمرة واحدة",
+   "بلا اشتراك. حتى 4K · 60 fps"
+  ],
+  "phone_3": [
+   "شاشتك، قواعدك",
+   "رمز PIN اختياري والموافقة على الأجهزة"
+  ],
+  "tv_1_idle": [
+   "AirPlay على Android TV",
+   "اعرض iPhone أو iPad أو Mac على الشاشة الكبيرة"
+  ],
+  "tv_2_settings": [
+   "مصمَّم لجهاز التحكم",
+   "الاسم وجودة الصورة وPro في مكان واحد"
+  ],
+  "tv_3_troubleshooting": [
+   "مساعدة عند تعذّر الاتصال",
+   "فحوصات للشبكة ونصائح مدمجة"
+  ],
+  "tv_4_onboarding": [
+   "جاهز خلال دقيقة",
+   "دليل قصير عند أول تشغيل"
+  ],
+  "feature": [
+   "مستقبِل AirPlay لأجهزة Android"
+  ]
+ },
+ "az-AZ": {
+  "tablet_1": [
+   "Mac-i Android-də əks etdirin",
+   "Wi-Fi ilə simsiz ikinci ekran"
+  ],
+  "tablet_2": [
+   "AirPlay qəbuledicisi. Reklamsız.",
+   "Mac, iPhone və iPad ilə işləyir"
+  ],
+  "tablet_3": [
+   "Pro-nu bir dəfə açın",
+   "Sığdır, doldur və ya uzat · H.265 · 4K-yə qədər"
+  ],
+  "tablet_4": [
+   "Mac və ya iPhone-dan musiqi",
+   "Albom qapağı · oynat/pauza · keç · irəli-geri"
+  ],
+  "phone_1": [
+   "AirPlay qəbuledicisi. Reklamsız.",
+   "Mac, iPhone və ya iPad-i əks etdirin"
+  ],
+  "phone_2": [
+   "Pro-nu bir dəfə açın",
+   "Abunəlik yoxdur. 4K · 60 fps-ə qədər"
+  ],
+  "phone_3": [
+   "Sizin ekran, sizin qaydalar",
+   "İstəyə bağlı PIN və cihaz təsdiqi"
+  ],
+  "tv_1_idle": [
+   "Android TV-nizə AirPlay",
+   "iPhone, iPad və ya Mac böyük ekranda"
+  ],
+  "tv_2_settings": [
+   "Pult üçün hazırlanıb",
+   "Ad, şəkil keyfiyyəti və Pro bir yerdə"
+  ],
+  "tv_3_troubleshooting": [
+   "Qoşulmadıqda kömək",
+   "Daxili şəbəkə yoxlamaları və məsləhətlər"
+  ],
+  "tv_4_onboarding": [
+   "Bir dəqiqəyə hazır",
+   "İlk açılışda qısa bələdçi"
+  ],
+  "feature": [
+   "Android üçün AirPlay qəbuledicisi"
+  ]
+ },
+ "be": {
+  "tablet_1": [
+   "Mac на экране Android",
+   "Бесправадны другі экран праз Wi-Fi"
+  ],
+  "tablet_2": [
+   "Прымач AirPlay. Без рэкламы.",
+   "Працуе з Mac, iPhone і iPad"
+  ],
+  "tablet_3": [
+   "Pro — разавая пакупка",
+   "Упісаць, запоўніць, расцягнуць · H.265 · да 4K"
+  ],
+  "tablet_4": [
+   "Музыка з Mac або iPhone",
+   "Вокладка · пуск/паўза · пропуск · перамотка"
+  ],
+  "phone_1": [
+   "Прымач AirPlay. Без рэкламы.",
+   "Дубліруйце экран Mac, iPhone або iPad"
+  ],
+  "phone_2": [
+   "Pro — разавая пакупка",
+   "Без падпіскі. Да 4K · 60 fps"
+  ],
+  "phone_3": [
+   "Ваш экран — вашы правілы",
+   "PIN і ўхваленне прылад па жаданні"
+  ],
+  "tv_1_idle": [
+   "AirPlay на ваш Android TV",
+   "iPhone, iPad або Mac на вялікім экране"
+  ],
+  "tv_2_settings": [
+   "Зручна з пульта",
+   "Назва, якасць выявы і Pro ў адным месцы"
+  ],
+  "tv_3_troubleshooting": [
+   "Дапамога, калі няма злучэння",
+   "Убудаваная праверка сеткі і парады"
+  ],
+  "tv_4_onboarding": [
+   "Гатова за хвіліну",
+   "Кароткі дапаможнік пры першым запуску"
+  ],
+  "feature": [
+   "Прымач AirPlay для Android"
+  ]
+ },
+ "bg": {
+  "tablet_1": [
+   "Дублирайте Mac на Android",
+   "Безжичен втори екран през Wi-Fi"
+  ],
+  "tablet_2": [
+   "AirPlay приемник. Без реклами.",
+   "Работи с Mac, iPhone и iPad"
+  ],
+  "tablet_3": [
+   "Pro с еднократна покупка",
+   "Побиране, запълване, разтягане · H.265 · до 4K"
+  ],
+  "tablet_4": [
+   "Музика от Mac или iPhone",
+   "Обложка · пусни/пауза · пропусни · превърти"
+  ],
+  "phone_1": [
+   "AirPlay приемник. Без реклами.",
+   "Дублирайте Mac, iPhone или iPad"
+  ],
+  "phone_2": [
+   "Pro с еднократна покупка",
+   "Без абонамент. До 4K · 60 fps"
+  ],
+  "phone_3": [
+   "Вашият екран, вашите правила",
+   "PIN и одобрение на устройства по избор"
+  ],
+  "tv_1_idle": [
+   "AirPlay към вашия Android TV",
+   "iPhone, iPad или Mac на големия екран"
+  ],
+  "tv_2_settings": [
+   "Удобно с дистанционното",
+   "Име, качество на картината и Pro на едно място"
+  ],
+  "tv_3_troubleshooting": [
+   "Помощ, когато не се свързва",
+   "Вградени проверки на мрежата и съвети"
+  ],
+  "tv_4_onboarding": [
+   "Готово за минута",
+   "Кратко ръководство при първото стартиране"
+  ],
+  "feature": [
+   "AirPlay приемник за Android"
+  ]
+ },
+ "bn-BD": {
+  "tablet_1": [
+   "Mac মিরর করুন Android-এ",
+   "Wi-Fi দিয়ে ওয়্যারলেস দ্বিতীয় স্ক্রিন"
+  ],
+  "tablet_2": [
+   "AirPlay রিসিভার। বিজ্ঞাপন নেই।",
+   "Mac, iPhone ও iPad-এর সাথে কাজ করে"
+  ],
+  "tablet_3": [
+   "একবারেই Pro আনলক",
+   "ফিট, ফিল বা স্ট্রেচ · H.265 · 4K পর্যন্ত"
+  ],
+  "tablet_4": [
+   "Mac বা iPhone থেকে গান স্ট্রিম",
+   "কভার আর্ট · প্লে/পজ · স্কিপ · সিক"
+  ],
+  "phone_1": [
+   "AirPlay রিসিভার। বিজ্ঞাপন নেই।",
+   "আপনার Mac, iPhone বা iPad মিরর করুন"
+  ],
+  "phone_2": [
+   "একবারেই Pro আনলক",
+   "সাবস্ক্রিপশন নেই। 4K · 60 fps পর্যন্ত"
+  ],
+  "phone_3": [
+   "আপনার স্ক্রিন, আপনার নিয়ম",
+   "ঐচ্ছিক PIN ও ডিভাইস অনুমোদন"
+  ],
+  "tv_1_idle": [
+   "আপনার Android TV-তে AirPlay",
+   "বড় স্ক্রিনে iPhone, iPad বা Mac মিরর করুন"
+  ],
+  "tv_2_settings": [
+   "রিমোটের জন্য তৈরি",
+   "নাম, ছবির মান ও Pro এক জায়গায়"
+  ],
+  "tv_3_troubleshooting": [
+   "সংযোগ না হলে সাহায্য",
+   "নেটওয়ার্ক চেক ও টিপস বিল্ট-ইন"
+  ],
+  "tv_4_onboarding": [
+   "এক মিনিটেই প্রস্তুত",
+   "প্রথম চালুতে ছোট্ট গাইড"
+  ],
+  "feature": [
+   "Android-এর জন্য AirPlay রিসিভার"
+  ]
+ },
+ "ca": {
+  "tablet_1": [
+   "Duplica el Mac a Android",
+   "Segona pantalla sense fils per Wi-Fi"
+  ],
+  "tablet_2": [
+   "Receptor AirPlay. Sense anuncis.",
+   "Funciona amb Mac, iPhone i iPad"
+  ],
+  "tablet_3": [
+   "Pro amb un sol pagament",
+   "Ajusta, omple o estira · H.265 · fins a 4K"
+  ],
+  "tablet_4": [
+   "Música des del Mac o l'iPhone",
+   "Caràtula · reprodueix/pausa · salta · avança"
+  ],
+  "phone_1": [
+   "Receptor AirPlay. Sense anuncis.",
+   "Duplica el Mac, l'iPhone o l'iPad"
+  ],
+  "phone_2": [
+   "Pro amb un sol pagament",
+   "Sense subscripció. Fins a 4K · 60 fps"
+  ],
+  "phone_3": [
+   "Pantalla teva, regles teves",
+   "PIN opcional i aprovació de dispositius"
+  ],
+  "tv_1_idle": [
+   "AirPlay a la teva Android TV",
+   "Duplica l'iPhone, l'iPad o el Mac a la pantalla gran"
+  ],
+  "tv_2_settings": [
+   "Fet per al comandament",
+   "Nom, qualitat d'imatge i Pro en un sol lloc"
+  ],
+  "tv_3_troubleshooting": [
+   "Ajuda si no es connecta",
+   "Comprovacions de xarxa i consells integrats"
+  ],
+  "tv_4_onboarding": [
+   "A punt en un minut",
+   "Una guia breu en el primer inici"
+  ],
+  "feature": [
+   "Receptor AirPlay per a Android"
+  ]
+ },
+ "cs-CZ": {
+  "tablet_1": [
+   "Zrcadlete Mac do Androidu",
+   "Bezdrátový druhý displej přes Wi-Fi"
+  ],
+  "tablet_2": [
+   "Přijímač AirPlay. Bez reklam.",
+   "Funguje s Macem, iPhonem i iPadem"
+  ],
+  "tablet_3": [
+   "Pro jednorázovým nákupem",
+   "Přizpůsobit, vyplnit, roztáhnout · H.265 · až 4K"
+  ],
+  "tablet_4": [
+   "Hudba z Macu nebo iPhonu",
+   "Obal alba · přehrát/pauza · přeskočit · posun"
+  ],
+  "phone_1": [
+   "Přijímač AirPlay. Bez reklam.",
+   "Zrcadlete Mac, iPhone nebo iPad"
+  ],
+  "phone_2": [
+   "Pro jednorázovým nákupem",
+   "Bez předplatného. Až 4K · 60 fps"
+  ],
+  "phone_3": [
+   "Vaše obrazovka, vaše pravidla",
+   "Volitelný PIN a schvalování zařízení"
+  ],
+  "tv_1_idle": [
+   "AirPlay na vaši Android TV",
+   "iPhone, iPad nebo Mac na velké obrazovce"
+  ],
+  "tv_2_settings": [
+   "Stvořeno pro ovladač",
+   "Název, kvalita obrazu a Pro na jednom místě"
+  ],
+  "tv_3_troubleshooting": [
+   "Pomoc, když se nepřipojí",
+   "Vestavěná kontrola sítě a tipy"
+  ],
+  "tv_4_onboarding": [
+   "Připraveno za minutu",
+   "Krátký průvodce při prvním spuštění"
+  ],
+  "feature": [
+   "Přijímač AirPlay pro Android"
+  ]
+ },
+ "da-DK": {
+  "tablet_1": [
+   "Spejl din Mac til Android",
+   "Trådløs ekstra skærm via Wi-Fi"
+  ],
+  "tablet_2": [
+   "AirPlay-modtager. Ingen reklamer.",
+   "Virker med Mac, iPhone og iPad"
+  ],
+  "tablet_3": [
+   "Lås Pro op med ét køb",
+   "Tilpas, udfyld eller stræk · H.265 · op til 4K"
+  ],
+  "tablet_4": [
+   "Stream musik fra Mac eller iPhone",
+   "Albumcover · afspil/pause · spring over · spol"
+  ],
+  "phone_1": [
+   "AirPlay-modtager. Ingen reklamer.",
+   "Spejl din Mac, iPhone eller iPad"
+  ],
+  "phone_2": [
+   "Lås Pro op med ét køb",
+   "Intet abonnement. Op til 4K · 60 fps"
+  ],
+  "phone_3": [
+   "Din skærm, dine regler",
+   "Valgfri PIN og godkendelse af enheder"
+  ],
+  "tv_1_idle": [
+   "AirPlay til dit Android TV",
+   "Spejl iPhone, iPad eller Mac på den store skærm"
+  ],
+  "tv_2_settings": [
+   "Lavet til fjernbetjeningen",
+   "Navn, billedkvalitet og Pro samlet ét sted"
+  ],
+  "tv_3_troubleshooting": [
+   "Hjælp, når den ikke forbinder",
+   "Indbyggede netværkstjek og tips"
+  ],
+  "tv_4_onboarding": [
+   "Klar på et minut",
+   "En kort guide ved første start"
+  ],
+  "feature": [
+   "AirPlay-modtager til Android"
+  ]
+ },
+ "el-GR": {
+  "tablet_1": [
+   "Κατοπτρισμός Mac σε Android",
+   "Ασύρματη δεύτερη οθόνη μέσω Wi-Fi"
+  ],
+  "tablet_2": [
+   "Δέκτης AirPlay. Χωρίς διαφημίσεις.",
+   "Λειτουργεί με Mac, iPhone και iPad"
+  ],
+  "tablet_3": [
+   "Pro με μία μόνο αγορά",
+   "Προσαρμογή, γέμισμα ή τέντωμα · H.265 · έως 4K"
+  ],
+  "tablet_4": [
+   "Μουσική από Mac ή iPhone",
+   "Εξώφυλλο · αναπαραγωγή/παύση · παράλειψη · μετάβαση"
+  ],
+  "phone_1": [
+   "Δέκτης AirPlay. Χωρίς διαφημίσεις.",
+   "Κατοπτρισμός Mac, iPhone ή iPad"
+  ],
+  "phone_2": [
+   "Pro με μία μόνο αγορά",
+   "Χωρίς συνδρομή. Έως 4K · 60 fps"
+  ],
+  "phone_3": [
+   "Η οθόνη σας, οι κανόνες σας",
+   "Προαιρετικό PIN και έγκριση συσκευών"
+  ],
+  "tv_1_idle": [
+   "AirPlay στην Android TV σας",
+   "Κατοπτρισμός iPhone, iPad ή Mac στη μεγάλη οθόνη"
+  ],
+  "tv_2_settings": [
+   "Για το τηλεχειριστήριο",
+   "Όνομα, ποιότητα εικόνας και Pro σε ένα σημείο"
+  ],
+  "tv_3_troubleshooting": [
+   "Βοήθεια αν δεν συνδέεται",
+   "Ενσωματωμένοι έλεγχοι δικτύου και συμβουλές"
+  ],
+  "tv_4_onboarding": [
+   "Έτοιμο σε ένα λεπτό",
+   "Σύντομος οδηγός στην πρώτη εκκίνηση"
+  ],
+  "feature": [
+   "Δέκτης AirPlay για Android"
+  ]
+ },
+ "et": {
+  "tablet_1": [
+   "Peegelda oma Mac Androidile",
+   "Juhtmevaba teine ekraan üle Wi-Fi"
+  ],
+  "tablet_2": [
+   "AirPlay-vastuvõtja. Reklaamivaba.",
+   "Töötab Maci, iPhone'i ja iPadiga"
+  ],
+  "tablet_3": [
+   "Pro ühekordse ostuga",
+   "Sobita, täida või venita · H.265 · kuni 4K"
+  ],
+  "tablet_4": [
+   "Muusika Macist või iPhone'ist",
+   "Kaanepilt · esita/paus · jäta vahele · keri"
+  ],
+  "phone_1": [
+   "AirPlay-vastuvõtja. Reklaamivaba.",
+   "Peegelda Maci, iPhone'i või iPadi"
+  ],
+  "phone_2": [
+   "Pro ühekordse ostuga",
+   "Tellimuseta. Kuni 4K · 60 fps"
+  ],
+  "phone_3": [
+   "Sinu ekraan, sinu reeglid",
+   "Valikuline PIN ja seadmete kinnitamine"
+  ],
+  "tv_1_idle": [
+   "AirPlay sinu Android TV-sse",
+   "Peegelda iPhone, iPad või Mac suurele ekraanile"
+  ],
+  "tv_2_settings": [
+   "Loodud puldi jaoks",
+   "Nimi, pildikvaliteet ja Pro ühes kohas"
+  ],
+  "tv_3_troubleshooting": [
+   "Abi, kui ühendus ei teki",
+   "Sisseehitatud võrgukontroll ja nõuanded"
+  ],
+  "tv_4_onboarding": [
+   "Valmis minutiga",
+   "Lühike juhend esmakäivitusel"
+  ],
+  "feature": [
+   "AirPlay-vastuvõtja Androidile"
+  ]
+ },
+ "eu-ES": {
+  "tablet_1": [
+   "Islatu zure Mac-a Android-en",
+   "Bigarren pantaila haririk gabe, Wi-Fi bidez"
+  ],
+  "tablet_2": [
+   "AirPlay hargailua. Iragarkirik ez.",
+   "Mac, iPhone eta iPad-ekin dabil"
+  ],
+  "tablet_3": [
+   "Desblokeatu Pro behin",
+   "Doitu, bete edo luzatu · H.265 · 4K arte"
+  ],
+  "tablet_4": [
+   "Musika Mac edo iPhone-tik",
+   "Azala · erreproduzitu/pausatu · saltatu · bilatu"
+  ],
+  "phone_1": [
+   "AirPlay hargailua. Iragarkirik ez.",
+   "Islatu Mac, iPhone edo iPad"
+  ],
+  "phone_2": [
+   "Desblokeatu Pro behin",
+   "Harpidetzarik ez. 4K · 60 fps arte"
+  ],
+  "phone_3": [
+   "Zure pantaila, zure arauak",
+   "Aukerako PIN-a eta gailuen onarpena"
+  ],
+  "tv_1_idle": [
+   "AirPlay zure Android TV-ra",
+   "Islatu iPhone, iPad edo Mac pantaila handian"
+  ],
+  "tv_2_settings": [
+   "Urrunekoarekin erraz",
+   "Izena, irudi-kalitatea eta Pro leku bakarrean"
+  ],
+  "tv_3_troubleshooting": [
+   "Laguntza konektatzen ez denean",
+   "Sare-egiaztapenak eta aholkuak barnean"
+  ],
+  "tv_4_onboarding": [
+   "Minutu batean prest",
+   "Gida laburra lehen abiaraztean"
+  ],
+  "feature": [
+   "Android-erako AirPlay hargailua"
+  ]
+ },
+ "fa": {
+  "tablet_1": [
+   "آینه‌کردن Mac روی Android",
+   "صفحهٔ دوم بی‌سیم با Wi-Fi"
+  ],
+  "tablet_2": [
+   "گیرندهٔ AirPlay. بدون تبلیغ.",
+   "سازگار با Mac، iPhone و iPad"
+  ],
+  "tablet_3": [
+   "Pro با یک‌بار پرداخت",
+   "متناسب، پرکردن یا کشیدن · H.265 · تا 4K"
+  ],
+  "tablet_4": [
+   "پخش موسیقی از Mac یا iPhone",
+   "کاور آلبوم · پخش/مکث · رد کردن · جابه‌جایی"
+  ],
+  "phone_1": [
+   "گیرندهٔ AirPlay. بدون تبلیغ.",
+   "آینه‌کردن Mac، iPhone یا iPad شما"
+  ],
+  "phone_2": [
+   "Pro با یک‌بار پرداخت",
+   "بدون اشتراک. تا 4K · 60 fps"
+  ],
+  "phone_3": [
+   "صفحهٔ شما، قوانین شما",
+   "PIN اختیاری و تأیید دستگاه‌ها"
+  ],
+  "tv_1_idle": [
+   "AirPlay روی Android TV شما",
+   "iPhone، iPad یا Mac را روی صفحهٔ بزرگ ببینید"
+  ],
+  "tv_2_settings": [
+   "ساخته‌شده برای ریموت",
+   "نام، کیفیت تصویر و Pro در یک‌جا"
+  ],
+  "tv_3_troubleshooting": [
+   "کمک وقتی وصل نمی‌شود",
+   "بررسی شبکه و نکته‌ها، درون برنامه"
+  ],
+  "tv_4_onboarding": [
+   "آماده در یک دقیقه",
+   "راهنمای کوتاه در اولین اجرا"
+  ],
+  "feature": [
+   "گیرندهٔ AirPlay برای Android"
+  ]
+ },
+ "fi-FI": {
+  "tablet_1": [
+   "Peilaa Mac Androidiin",
+   "Langaton lisänäyttö Wi-Fi-yhteydellä"
+  ],
+  "tablet_2": [
+   "AirPlay-vastaanotin. Ei mainoksia.",
+   "Toimii Macin, iPhonen ja iPadin kanssa"
+  ],
+  "tablet_3": [
+   "Pro yhdellä ostolla",
+   "Sovita, täytä tai venytä · H.265 · jopa 4K"
+  ],
+  "tablet_4": [
+   "Musiikkia Macista tai iPhonesta",
+   "Kansikuva · toista/tauko · ohita · kelaa"
+  ],
+  "phone_1": [
+   "AirPlay-vastaanotin. Ei mainoksia.",
+   "Peilaa Mac, iPhone tai iPad"
+  ],
+  "phone_2": [
+   "Pro yhdellä ostolla",
+   "Ei tilausta. Jopa 4K · 60 fps"
+  ],
+  "phone_3": [
+   "Sinun näyttösi, sinun sääntösi",
+   "Valinnainen PIN ja laitteiden hyväksyntä"
+  ],
+  "tv_1_idle": [
+   "AirPlay Android TV:hen",
+   "Peilaa iPhone, iPad tai Mac isolle näytölle"
+  ],
+  "tv_2_settings": [
+   "Tehty kaukosäätimelle",
+   "Nimi, kuvanlaatu ja Pro yhdessä paikassa"
+  ],
+  "tv_3_troubleshooting": [
+   "Apua, kun yhteys ei toimi",
+   "Sisäänrakennetut verkkotestit ja vinkit"
+  ],
+  "tv_4_onboarding": [
+   "Valmis minuutissa",
+   "Lyhyt opas ensimmäisellä käynnistyksellä"
+  ],
+  "feature": [
+   "AirPlay-vastaanotin Androidille"
+  ]
+ },
+ "fil": {
+  "tablet_1": [
+   "I-mirror ang Mac sa Android",
+   "Wireless na second screen sa Wi-Fi"
+  ],
+  "tablet_2": [
+   "AirPlay receiver. Walang ads.",
+   "Gumagana sa Mac, iPhone at iPad"
+  ],
+  "tablet_3": [
+   "Pro sa isang bayad lang",
+   "Fit, fill o stretch · H.265 · hanggang 4K"
+  ],
+  "tablet_4": [
+   "Mag-stream ng music mula Mac o iPhone",
+   "Cover art · play/pause · skip · seek"
+  ],
+  "phone_1": [
+   "AirPlay receiver. Walang ads.",
+   "I-mirror ang Mac, iPhone o iPad"
+  ],
+  "phone_2": [
+   "Pro sa isang bayad lang",
+   "Walang subscription. Hanggang 4K · 60 fps"
+  ],
+  "phone_3": [
+   "Screen mo, rules mo",
+   "Opsyonal na PIN at pag-apruba ng device"
+  ],
+  "tv_1_idle": [
+   "AirPlay sa iyong Android TV",
+   "I-mirror ang iPhone, iPad o Mac sa malaking screen"
+  ],
+  "tv_2_settings": [
+   "Ginawa para sa remote",
+   "Pangalan, kalidad ng larawan at Pro sa iisang lugar"
+  ],
+  "tv_3_troubleshooting": [
+   "Tulong kapag ayaw kumonekta",
+   "May built-in na network check at tips"
+  ],
+  "tv_4_onboarding": [
+   "Handa sa isang minuto",
+   "Maikling gabay sa unang pagbukas"
+  ],
+  "feature": [
+   "AirPlay receiver para sa Android"
+  ]
+ },
+ "gl-ES": {
+  "tablet_1": [
+   "Reflicte o teu Mac en Android",
+   "Segunda pantalla sen fíos por Wi-Fi"
+  ],
+  "tablet_2": [
+   "Receptor AirPlay. Sen anuncios.",
+   "Funciona con Mac, iPhone e iPad"
+  ],
+  "tablet_3": [
+   "Desbloquea Pro dunha vez",
+   "Axustar, encher ou estirar · H.265 · ata 4K"
+  ],
+  "tablet_4": [
+   "Música desde Mac ou iPhone",
+   "Portada · reproducir/pausa · saltar · avanzar"
+  ],
+  "phone_1": [
+   "Receptor AirPlay. Sen anuncios.",
+   "Reflicte o teu Mac, iPhone ou iPad"
+  ],
+  "phone_2": [
+   "Desbloquea Pro dunha vez",
+   "Sen subscrición. Ata 4K · 60 fps"
+  ],
+  "phone_3": [
+   "A túa pantalla, as túas regras",
+   "PIN opcional e aprobación de dispositivos"
+  ],
+  "tv_1_idle": [
+   "AirPlay na túa Android TV",
+   "Reflicte iPhone, iPad ou Mac na pantalla grande"
+  ],
+  "tv_2_settings": [
+   "Feito para o mando",
+   "Nome, calidade de imaxe e Pro nun só lugar"
+  ],
+  "tv_3_troubleshooting": [
+   "Axuda cando non conecta",
+   "Comprobacións de rede e consellos integrados"
+  ],
+  "tv_4_onboarding": [
+   "Listo nun minuto",
+   "Unha guía breve no primeiro inicio"
+  ],
+  "feature": [
+   "Receptor AirPlay para Android"
+  ]
+ },
+ "gu": {
+  "tablet_1": [
+   "Mac ને Android પર મિરર કરો",
+   "Wi-Fi પર વાયરલેસ બીજી સ્ક્રીન"
+  ],
+  "tablet_2": [
+   "AirPlay રિસીવર. જાહેરાતો નહીં.",
+   "Mac, iPhone અને iPad સાથે કામ કરે છે"
+  ],
+  "tablet_3": [
+   "Pro એક જ વાર અનલૉક કરો",
+   "ફિટ, ફિલ અથવા સ્ટ્રેચ · H.265 · 4K સુધી"
+  ],
+  "tablet_4": [
+   "Mac કે iPhone પરથી સંગીત સ્ટ્રીમ કરો",
+   "કવર આર્ટ · પ્લે/પૉઝ · સ્કિપ · સીક"
+  ],
+  "phone_1": [
+   "AirPlay રિસીવર. જાહેરાતો નહીં.",
+   "તમારા Mac, iPhone કે iPad ને મિરર કરો"
+  ],
+  "phone_2": [
+   "Pro એક જ વાર અનલૉક કરો",
+   "કોઈ સબ્સ્ક્રિપ્શન નહીં. 4K · 60 fps સુધી"
+  ],
+  "phone_3": [
+   "તમારી સ્ક્રીન, તમારા નિયમો",
+   "વૈકલ્પિક PIN અને ડિવાઇસ મંજૂરી"
+  ],
+  "tv_1_idle": [
+   "તમારા Android TV પર AirPlay",
+   "iPhone, iPad કે Mac ને મોટી સ્ક્રીન પર મિરર કરો"
+  ],
+  "tv_2_settings": [
+   "રિમોટ માટે બનાવેલ",
+   "નામ, ચિત્ર ગુણવત્તા અને Pro એક જ જગ્યાએ"
+  ],
+  "tv_3_troubleshooting": [
+   "કનેક્ટ ન થાય ત્યારે મદદ",
+   "નેટવર્ક ચેક અને ટિપ્સ અંદર જ"
+  ],
+  "tv_4_onboarding": [
+   "એક મિનિટમાં તૈયાર",
+   "પહેલી વાર ખોલતાં ટૂંકી માર્ગદર્શિકા"
+  ],
+  "feature": [
+   "Android માટે AirPlay રિસીવર"
+  ]
+ },
+ "hi-IN": {
+  "tablet_1": [
+   "Mac को Android पर मिरर करें",
+   "Wi-Fi पर वायरलेस दूसरी स्क्रीन"
+  ],
+  "tablet_2": [
+   "AirPlay रिसीवर। कोई विज्ञापन नहीं।",
+   "Mac, iPhone और iPad के साथ काम करता है"
+  ],
+  "tablet_3": [
+   "एक बार खरीदें, Pro पाएं",
+   "फ़िट, फ़िल या स्ट्रेच · H.265 · 4K तक"
+  ],
+  "tablet_4": [
+   "Mac या iPhone से म्यूज़िक स्ट्रीम करें",
+   "कवर आर्ट · चलाएं/रोकें · स्किप · सीक"
+  ],
+  "phone_1": [
+   "AirPlay रिसीवर। कोई विज्ञापन नहीं।",
+   "Mac, iPhone या iPad मिरर करें"
+  ],
+  "phone_2": [
+   "एक बार खरीदें, Pro पाएं",
+   "कोई सब्सक्रिप्शन नहीं। 4K · 60 fps तक"
+  ],
+  "phone_3": [
+   "आपकी स्क्रीन, आपके नियम",
+   "वैकल्पिक PIN और डिवाइस मंज़ूरी"
+  ],
+  "tv_1_idle": [
+   "आपके Android TV पर AirPlay",
+   "iPhone, iPad या Mac को बड़ी स्क्रीन पर मिरर करें"
+  ],
+  "tv_2_settings": [
+   "रिमोट के लिए बना",
+   "नाम, पिक्चर क्वालिटी और Pro एक ही जगह"
+  ],
+  "tv_3_troubleshooting": [
+   "कनेक्ट न हो तो मदद",
+   "बिल्ट-इन नेटवर्क जांच और सुझाव"
+  ],
+  "tv_4_onboarding": [
+   "एक मिनट में तैयार",
+   "पहली बार खोलने पर छोटी गाइड"
+  ],
+  "feature": [
+   "Android के लिए AirPlay रिसीवर"
+  ]
+ },
+ "hr": {
+  "tablet_1": [
+   "Zrcalite Mac na Android",
+   "Bežični drugi zaslon preko Wi-Fija"
+  ],
+  "tablet_2": [
+   "AirPlay prijamnik. Bez oglasa.",
+   "Radi s Macom, iPhoneom i iPadom"
+  ],
+  "tablet_3": [
+   "Pro jednokratnom kupnjom",
+   "Prilagodi, ispuni ili rastegni · H.265 · do 4K"
+  ],
+  "tablet_4": [
+   "Glazba s Maca ili iPhonea",
+   "Omot albuma · reprodukcija/pauza · preskoči · premotaj"
+  ],
+  "phone_1": [
+   "AirPlay prijamnik. Bez oglasa.",
+   "Zrcalite Mac, iPhone ili iPad"
+  ],
+  "phone_2": [
+   "Pro jednokratnom kupnjom",
+   "Bez pretplate. Do 4K · 60 fps"
+  ],
+  "phone_3": [
+   "Vaš zaslon, vaša pravila",
+   "Neobavezni PIN i odobravanje uređaja"
+  ],
+  "tv_1_idle": [
+   "AirPlay na vaš Android TV",
+   "iPhone, iPad ili Mac na velikom zaslonu"
+  ],
+  "tv_2_settings": [
+   "Stvoreno za daljinski",
+   "Naziv, kvaliteta slike i Pro na jednom mjestu"
+  ],
+  "tv_3_troubleshooting": [
+   "Pomoć kad se ne povezuje",
+   "Ugrađene provjere mreže i savjeti"
+  ],
+  "tv_4_onboarding": [
+   "Spremno za minutu",
+   "Kratki vodič pri prvom pokretanju"
+  ],
+  "feature": [
+   "AirPlay prijamnik za Android"
+  ]
+ },
+ "hu-HU": {
+  "tablet_1": [
+   "Mac tükrözése Androidra",
+   "Vezeték nélküli második kijelző Wi-Fi-n"
+  ],
+  "tablet_2": [
+   "AirPlay-vevő. Reklámok nélkül.",
+   "Működik Mac, iPhone és iPad eszközökkel"
+  ],
+  "tablet_3": [
+   "Pro egyszeri vásárlással",
+   "Igazítás, kitöltés, nyújtás · H.265 · akár 4K"
+  ],
+  "tablet_4": [
+   "Zene Macről vagy iPhone-ról",
+   "Borító · lejátszás/szünet · léptetés · tekerés"
+  ],
+  "phone_1": [
+   "AirPlay-vevő. Reklámok nélkül.",
+   "Mac, iPhone vagy iPad tükrözése"
+  ],
+  "phone_2": [
+   "Pro egyszeri vásárlással",
+   "Nincs előfizetés. Akár 4K · 60 fps"
+  ],
+  "phone_3": [
+   "Saját képernyő, saját szabályok",
+   "Opcionális PIN és eszközjóváhagyás"
+  ],
+  "tv_1_idle": [
+   "AirPlay az Android TV-re",
+   "iPhone, iPad vagy Mac a nagy képernyőn"
+  ],
+  "tv_2_settings": [
+   "Távirányítóra tervezve",
+   "Név, képminőség és Pro egy helyen"
+  ],
+  "tv_3_troubleshooting": [
+   "Segítség, ha nem csatlakozik",
+   "Beépített hálózati ellenőrzés és tippek"
+  ],
+  "tv_4_onboarding": [
+   "Egy perc alatt kész",
+   "Rövid útmutató az első indításkor"
+  ],
+  "feature": [
+   "AirPlay-vevő Androidra"
+  ]
+ },
+ "hy-AM": {
+  "tablet_1": [
+   "Mac-ի էկրանը Android-ում",
+   "Անլար երկրորդ էկրան Wi-Fi-ով"
+  ],
+  "tablet_2": [
+   "AirPlay ընդունիչ։ Առանց գովազդի։",
+   "Աշխատում է Mac, iPhone և iPad սարքերի հետ"
+  ],
+  "tablet_3": [
+   "Pro՝ մեկանգամյա գնումով",
+   "Տեղավորել, լցնել կամ ձգել · H.265 · մինչև 4K"
+  ],
+  "tablet_4": [
+   "Երաժշտություն Mac-ից կամ iPhone-ից",
+   "Շապիկ · նվագել/դադար · բաց թողնել · փնտրել"
+  ],
+  "phone_1": [
+   "AirPlay ընդունիչ։ Առանց գովազդի։",
+   "Արտացոլեք Mac, iPhone կամ iPad"
+  ],
+  "phone_2": [
+   "Pro՝ մեկանգամյա գնումով",
+   "Առանց բաժանորդագրության։ Մինչև 4K · 60 fps"
+  ],
+  "phone_3": [
+   "Ձեր էկրանը, ձեր կանոնները",
+   "Ընտրովի PIN և սարքերի հաստատում"
+  ],
+  "tv_1_idle": [
+   "AirPlay ձեր Android TV-ին",
+   "iPhone, iPad կամ Mac մեծ էկրանին"
+  ],
+  "tv_2_settings": [
+   "Հարմար է հեռակառավարմամբ",
+   "Անուն, պատկերի որակ և Pro մեկ տեղում"
+  ],
+  "tv_3_troubleshooting": [
+   "Օգնություն, երբ չի միանում",
+   "Ներկառուցված ցանցի ստուգումներ և խորհուրդներ"
+  ],
+  "tv_4_onboarding": [
+   "Պատրաստ է մեկ րոպեում",
+   "Կարճ ուղեցույց առաջին գործարկման ժամանակ"
+  ],
+  "feature": [
+   "AirPlay ընդունիչ Android-ի համար"
+  ]
+ },
+ "id": {
+  "tablet_1": [
+   "Mirror Mac ke Android",
+   "Layar kedua nirkabel lewat Wi-Fi"
+  ],
+  "tablet_2": [
+   "Penerima AirPlay. Tanpa iklan.",
+   "Bisa untuk Mac, iPhone, dan iPad"
+  ],
+  "tablet_3": [
+   "Buka Pro sekali bayar",
+   "Pas, isi, atau regangkan · H.265 · hingga 4K"
+  ],
+  "tablet_4": [
+   "Streaming musik dari Mac atau iPhone",
+   "Sampul album · putar/jeda · lewati · geser"
+  ],
+  "phone_1": [
+   "Penerima AirPlay. Tanpa iklan.",
+   "Mirror Mac, iPhone, atau iPad"
+  ],
+  "phone_2": [
+   "Buka Pro sekali bayar",
+   "Tanpa langganan. Hingga 4K · 60 fps"
+  ],
+  "phone_3": [
+   "Layar Anda, aturan Anda",
+   "PIN opsional dan persetujuan perangkat"
+  ],
+  "tv_1_idle": [
+   "AirPlay ke Android TV Anda",
+   "Mirror iPhone, iPad, atau Mac di layar besar"
+  ],
+  "tv_2_settings": [
+   "Dibuat untuk remote",
+   "Nama, kualitas gambar, dan Pro di satu tempat"
+  ],
+  "tv_3_troubleshooting": [
+   "Bantuan saat tak bisa terhubung",
+   "Cek jaringan dan tips bawaan"
+  ],
+  "tv_4_onboarding": [
+   "Siap dalam semenit",
+   "Panduan singkat saat pertama dibuka"
+  ],
+  "feature": [
+   "Penerima AirPlay untuk Android"
+  ]
+ },
+ "is-IS": {
+  "tablet_1": [
+   "Speglaðu Mac á Android",
+   "Þráðlaus aukaskjár yfir Wi-Fi"
+  ],
+  "tablet_2": [
+   "AirPlay-móttakari. Án auglýsinga.",
+   "Virkar með Mac, iPhone og iPad"
+  ],
+  "tablet_3": [
+   "Opnaðu Pro í eitt skipti",
+   "Passa, fylla eða teygja · H.265 · allt að 4K"
+  ],
+  "tablet_4": [
+   "Streymdu tónlist frá Mac eða iPhone",
+   "Plötuumslag · spila/hlé · sleppa · spóla"
+  ],
+  "phone_1": [
+   "AirPlay-móttakari. Án auglýsinga.",
+   "Speglaðu Mac, iPhone eða iPad"
+  ],
+  "phone_2": [
+   "Opnaðu Pro í eitt skipti",
+   "Engin áskrift. Allt að 4K · 60 fps"
+  ],
+  "phone_3": [
+   "Þinn skjár, þínar reglur",
+   "Valfrjálst PIN og samþykki tækja"
+  ],
+  "tv_1_idle": [
+   "AirPlay í Android TV",
+   "Speglaðu iPhone, iPad eða Mac á stóra skjáinn"
+  ],
+  "tv_2_settings": [
+   "Gert fyrir fjarstýringu",
+   "Nafn, myndgæði og Pro á einum stað"
+  ],
+  "tv_3_troubleshooting": [
+   "Hjálp ef tenging bregst",
+   "Netprófanir og ábendingar innbyggðar"
+  ],
+  "tv_4_onboarding": [
+   "Tilbúið á einni mínútu",
+   "Stuttar leiðbeiningar við fyrstu ræsingu"
+  ],
+  "feature": [
+   "AirPlay-móttakari fyrir Android"
+  ]
+ },
+ "it-IT": {
+  "tablet_1": [
+   "Duplica il Mac su Android",
+   "Secondo schermo senza fili via Wi-Fi"
+  ],
+  "tablet_2": [
+   "Ricevitore AirPlay. Zero pubblicità.",
+   "Funziona con Mac, iPhone e iPad"
+  ],
+  "tablet_3": [
+   "Pro con un solo acquisto",
+   "Adatta, riempi o allunga · H.265 · fino a 4K"
+  ],
+  "tablet_4": [
+   "Ascolta musica da Mac o iPhone",
+   "Copertina · play/pausa · salta · scorri"
+  ],
+  "phone_1": [
+   "Ricevitore AirPlay. Zero pubblicità.",
+   "Duplica Mac, iPhone o iPad"
+  ],
+  "phone_2": [
+   "Pro con un solo acquisto",
+   "Nessun abbonamento. Fino a 4K · 60 fps"
+  ],
+  "phone_3": [
+   "Il tuo schermo, le tue regole",
+   "PIN opzionale e approvazione dei dispositivi"
+  ],
+  "tv_1_idle": [
+   "AirPlay sulla tua Android TV",
+   "Duplica iPhone, iPad o Mac sul grande schermo"
+  ],
+  "tv_2_settings": [
+   "Fatto per il telecomando",
+   "Nome, qualità video e Pro in un unico posto"
+  ],
+  "tv_3_troubleshooting": [
+   "Aiuto se non si connette",
+   "Controlli di rete e consigli integrati"
+  ],
+  "tv_4_onboarding": [
+   "Pronto in un minuto",
+   "Una breve guida al primo avvio"
+  ],
+  "feature": [
+   "Ricevitore AirPlay per Android"
+  ]
+ },
+ "iw-IL": {
+  "tablet_1": [
+   "שיקוף ה-Mac ל-Android",
+   "מסך שני אלחוטי דרך Wi-Fi"
+  ],
+  "tablet_2": [
+   "מקלט AirPlay. בלי פרסומות.",
+   "עובד עם Mac, iPhone ו-iPad"
+  ],
+  "tablet_3": [
+   "Pro ברכישה חד-פעמית",
+   "התאמה, מילוי או מתיחה · H.265 · עד 4K"
+  ],
+  "tablet_4": [
+   "הזרמת מוזיקה מ-Mac או iPhone",
+   "עטיפת אלבום · הפעלה/השהיה · דילוג · קפיצה בזמן"
+  ],
+  "phone_1": [
+   "מקלט AirPlay. בלי פרסומות.",
+   "שיקוף Mac, iPhone או iPad"
+  ],
+  "phone_2": [
+   "Pro ברכישה חד-פעמית",
+   "בלי מנוי. עד 4K · 60 fps"
+  ],
+  "phone_3": [
+   "המסך שלך, החוקים שלך",
+   "PIN אופציונלי ואישור מכשירים"
+  ],
+  "tv_1_idle": [
+   "AirPlay ל-Android TV שלך",
+   "שיקוף iPhone, iPad או Mac על המסך הגדול"
+  ],
+  "tv_2_settings": [
+   "מותאם לשלט",
+   "שם, איכות תמונה ו-Pro במקום אחד"
+  ],
+  "tv_3_troubleshooting": [
+   "עזרה כשהחיבור לא מצליח",
+   "בדיקות רשת וטיפים מובנים"
+  ],
+  "tv_4_onboarding": [
+   "מוכן תוך דקה",
+   "מדריך קצר בהפעלה הראשונה"
+  ],
+  "feature": [
+   "מקלט AirPlay ל-Android"
+  ]
+ },
+ "ka-GE": {
+  "tablet_1": [
+   "Mac-ის ეკრანი Android-ზე",
+   "უსადენო მეორე ეკრანი Wi-Fi-ით"
+  ],
+  "tablet_2": [
+   "AirPlay მიმღები. რეკლამის გარეშე.",
+   "მუშაობს Mac-თან, iPhone-თან და iPad-თან"
+  ],
+  "tablet_3": [
+   "Pro ერთჯერადი შეძენით",
+   "მორგება, შევსება ან გაჭიმვა · H.265 · 4K-მდე"
+  ],
+  "tablet_4": [
+   "მუსიკა Mac-იდან ან iPhone-იდან",
+   "ყდა · დაკვრა/პაუზა · გამოტოვება · გადახვევა"
+  ],
+  "phone_1": [
+   "AirPlay მიმღები. რეკლამის გარეშე.",
+   "Mac-ის, iPhone-ის ან iPad-ის ეკრანის ასახვა"
+  ],
+  "phone_2": [
+   "Pro ერთჯერადი შეძენით",
+   "გამოწერის გარეშე. 4K · 60 fps-მდე"
+  ],
+  "phone_3": [
+   "თქვენი ეკრანი, თქვენი წესები",
+   "არჩევითი PIN და მოწყობილობების დადასტურება"
+  ],
+  "tv_1_idle": [
+   "AirPlay თქვენს Android TV-ზე",
+   "iPhone, iPad ან Mac დიდ ეკრანზე"
+  ],
+  "tv_2_settings": [
+   "შექმნილია პულტისთვის",
+   "სახელი, გამოსახულების ხარისხი და Pro ერთ ადგილას"
+  ],
+  "tv_3_troubleshooting": [
+   "დახმარება, თუ არ უკავშირდება",
+   "ქსელის შემოწმება და რჩევები ჩაშენებულია"
+  ],
+  "tv_4_onboarding": [
+   "მზადაა ერთ წუთში",
+   "მოკლე გზამკვლევი პირველი გაშვებისას"
+  ],
+  "feature": [
+   "AirPlay მიმღები Android-ისთვის"
+  ]
+ },
+ "kk": {
+  "tablet_1": [
+   "Mac экранын Android-ке шығарыңыз",
+   "Wi-Fi арқылы сымсыз екінші экран"
+  ],
+  "tablet_2": [
+   "AirPlay қабылдағышы. Жарнамасыз.",
+   "Mac, iPhone және iPad-пен жұмыс істейді"
+  ],
+  "tablet_3": [
+   "Pro: бір реттік төлем",
+   "Сыйдыру, толтыру не созу · H.265 · 4K-ға дейін"
+  ],
+  "tablet_4": [
+   "Mac не iPhone-нан музыка тыңдаңыз",
+   "Мұқаба · ойнату/кідірту · өткізу · айналдыру"
+  ],
+  "phone_1": [
+   "AirPlay қабылдағышы. Жарнамасыз.",
+   "Mac, iPhone не iPad экранын шығарыңыз"
+  ],
+  "phone_2": [
+   "Pro: бір реттік төлем",
+   "Жазылымсыз. 4K · 60 fps-ке дейін"
+  ],
+  "phone_3": [
+   "Сіздің экран, сіздің ереже",
+   "Қалауыңызша PIN және құрылғыны растау"
+  ],
+  "tv_1_idle": [
+   "Android TV-ге AirPlay",
+   "iPhone, iPad не Mac экранын үлкен экранға шығарыңыз"
+  ],
+  "tv_2_settings": [
+   "Пультке арналған",
+   "Атау, сурет сапасы және Pro бір жерде"
+  ],
+  "tv_3_troubleshooting": [
+   "Қосылмаса, көмек бар",
+   "Желіні тексеру мен кеңестер ішінде"
+  ],
+  "tv_4_onboarding": [
+   "Бір минутта дайын",
+   "Алғаш іске қосқанда қысқа нұсқаулық"
+  ],
+  "feature": [
+   "Android үшін AirPlay қабылдағышы"
+  ]
+ },
+ "km-KH": {
+  "tablet_1": [
+   "បញ្ចាំង Mac ទៅ Android",
+   "អេក្រង់ទីពីរឥតខ្សែតាម Wi-Fi"
+  ],
+  "tablet_2": [
+   "ទទួល AirPlay។ គ្មានពាណិជ្ជកម្ម។",
+   "ដំណើរការជាមួយ Mac, iPhone និង iPad"
+  ],
+  "tablet_3": [
+   "ដោះសោ Pro តែម្តង",
+   "សមល្មម បំពេញ ឬពង្រីក · H.265 · រហូតដល់ 4K"
+  ],
+  "tablet_4": [
+   "ចាក់តន្ត្រីពី Mac ឬ iPhone",
+   "រូបក្រប · ចាក់/ផ្អាក · រំលង · រំកិល"
+  ],
+  "phone_1": [
+   "ទទួល AirPlay។ គ្មានពាណិជ្ជកម្ម។",
+   "បញ្ចាំង Mac, iPhone ឬ iPad របស់អ្នក"
+  ],
+  "phone_2": [
+   "ដោះសោ Pro តែម្តង",
+   "គ្មានការជាវ។ រហូតដល់ 4K · 60 fps"
+  ],
+  "phone_3": [
+   "អេក្រង់អ្នក ច្បាប់អ្នក",
+   "PIN និងការអនុម័តឧបករណ៍ (ស្រេចចិត្ត)"
+  ],
+  "tv_1_idle": [
+   "AirPlay ទៅ Android TV របស់អ្នក",
+   "បញ្ចាំង iPhone, iPad ឬ Mac លើអេក្រង់ធំ"
+  ],
+  "tv_2_settings": [
+   "រចនាសម្រាប់តេឡេបញ្ជា",
+   "ឈ្មោះ គុណភាពរូបភាព និង Pro នៅកន្លែងតែមួយ"
+  ],
+  "tv_3_troubleshooting": [
+   "ជំនួយពេលភ្ជាប់មិនបាន",
+   "ការពិនិត្យបណ្តាញ និងគន្លឹះមានស្រាប់"
+  ],
+  "tv_4_onboarding": [
+   "រួចរាល់ក្នុងមួយនាទី",
+   "មគ្គុទ្ទេសក៍ខ្លីពេលបើកដំបូង"
+  ],
+  "feature": [
+   "កម្មវិធីទទួល AirPlay សម្រាប់ Android"
+  ]
+ },
+ "kn-IN": {
+  "tablet_1": [
+   "Mac ಅನ್ನು Android ಗೆ ಮಿರರ್ ಮಾಡಿ",
+   "Wi-Fi ಮೂಲಕ ವೈರ್‌ಲೆಸ್ ಎರಡನೇ ಸ್ಕ್ರೀನ್"
+  ],
+  "tablet_2": [
+   "AirPlay ರಿಸೀವರ್. ಜಾಹೀರಾತುಗಳಿಲ್ಲ.",
+   "Mac, iPhone ಮತ್ತು iPad ಜೊತೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ"
+  ],
+  "tablet_3": [
+   "Pro ಒಮ್ಮೆ ಅನ್‌ಲಾಕ್ ಮಾಡಿ",
+   "ಫಿಟ್, ಫಿಲ್ ಅಥವಾ ಸ್ಟ್ರೆಚ್ · H.265 · 4K ವರೆಗೆ"
+  ],
+  "tablet_4": [
+   "Mac ಅಥವಾ iPhone ನಿಂದ ಸಂಗೀತ ಸ್ಟ್ರೀಮ್",
+   "ಕವರ್ ಆರ್ಟ್ · ಪ್ಲೇ/ಪಾಸ್ · ಸ್ಕಿಪ್ · ಸೀಕ್"
+  ],
+  "phone_1": [
+   "AirPlay ರಿಸೀವರ್. ಜಾಹೀರಾತುಗಳಿಲ್ಲ.",
+   "ನಿಮ್ಮ Mac, iPhone ಅಥವಾ iPad ಮಿರರ್ ಮಾಡಿ"
+  ],
+  "phone_2": [
+   "Pro ಒಮ್ಮೆ ಅನ್‌ಲಾಕ್ ಮಾಡಿ",
+   "ಚಂದಾದಾರಿಕೆ ಇಲ್ಲ. 4K · 60 fps ವರೆಗೆ"
+  ],
+  "phone_3": [
+   "ನಿಮ್ಮ ಸ್ಕ್ರೀನ್, ನಿಮ್ಮ ನಿಯಮಗಳು",
+   "ಐಚ್ಛಿಕ PIN ಮತ್ತು ಸಾಧನ ಅನುಮೋದನೆ"
+  ],
+  "tv_1_idle": [
+   "ನಿಮ್ಮ Android TV ಗೆ AirPlay",
+   "iPhone, iPad ಅಥವಾ Mac ಅನ್ನು ದೊಡ್ಡ ಸ್ಕ್ರೀನ್‌ನಲ್ಲಿ ಮಿರರ್ ಮಾಡಿ"
+  ],
+  "tv_2_settings": [
+   "ರಿಮೋಟ್‌ಗಾಗಿ ತಯಾರಿಸಲಾಗಿದೆ",
+   "ಹೆಸರು, ಚಿತ್ರದ ಗುಣಮಟ್ಟ ಮತ್ತು Pro ಒಂದೇ ಕಡೆ"
+  ],
+  "tv_3_troubleshooting": [
+   "ಸಂಪರ್ಕವಾಗದಿದ್ದಾಗ ಸಹಾಯ",
+   "ನೆಟ್‌ವರ್ಕ್ ಪರಿಶೀಲನೆ ಮತ್ತು ಸಲಹೆಗಳು ಒಳಗೇ"
+  ],
+  "tv_4_onboarding": [
+   "ಒಂದು ನಿಮಿಷದಲ್ಲಿ ಸಿದ್ಧ",
+   "ಮೊದಲ ಬಾರಿ ತೆರೆದಾಗ ಚಿಕ್ಕ ಮಾರ್ಗದರ್ಶಿ"
+  ],
+  "feature": [
+   "Android ಗಾಗಿ AirPlay ರಿಸೀವರ್"
+  ]
+ },
+ "ko-KR": {
+  "tablet_1": [
+   "Mac 화면을 Android로 미러링",
+   "Wi-Fi로 연결하는 무선 보조 화면"
+  ],
+  "tablet_2": [
+   "AirPlay 리시버. 광고 없음.",
+   "Mac, iPhone, iPad 지원"
+  ],
+  "tablet_3": [
+   "한 번 구매로 Pro 잠금 해제",
+   "맞춤, 채우기, 늘리기 · H.265 · 최대 4K"
+  ],
+  "tablet_4": [
+   "Mac 또는 iPhone 음악 스트리밍",
+   "앨범 아트 · 재생/일시정지 · 건너뛰기 · 탐색"
+  ],
+  "phone_1": [
+   "AirPlay 리시버. 광고 없음.",
+   "Mac, iPhone, iPad 화면 미러링"
+  ],
+  "phone_2": [
+   "한 번 구매로 Pro 잠금 해제",
+   "구독 없음. 최대 4K · 60 fps"
+  ],
+  "phone_3": [
+   "내 화면, 내 규칙",
+   "선택형 PIN 및 기기 승인"
+  ],
+  "tv_1_idle": [
+   "Android TV로 AirPlay",
+   "iPhone, iPad, Mac을 큰 화면으로 미러링"
+  ],
+  "tv_2_settings": [
+   "리모컨에 맞춘 디자인",
+   "이름, 화질, Pro를 한곳에서"
+  ],
+  "tv_3_troubleshooting": [
+   "연결이 안 될 때 도움말",
+   "네트워크 점검과 팁 내장"
+  ],
+  "tv_4_onboarding": [
+   "1분이면 준비 완료",
+   "첫 실행 시 짧은 가이드"
+  ],
+  "feature": [
+   "Android용 AirPlay 리시버"
+  ]
+ },
+ "ky-KG": {
+  "tablet_1": [
+   "Mac экранын Android'ге чыгарыңыз",
+   "Wi-Fi аркылуу зымсыз экинчи экран"
+  ],
+  "tablet_2": [
+   "AirPlay кабыл алгыч. Жарнамасыз.",
+   "Mac, iPhone жана iPad менен иштейт"
+  ],
+  "tablet_3": [
+   "Pro: бир жолку төлөм",
+   "Батыруу, толтуруу же созуу · H.265 · 4K чейин"
+  ],
+  "tablet_4": [
+   "Mac же iPhone'дон музыка угуңуз",
+   "Мукаба · ойнотуу/тыным · өткөрүү · жылдыруу"
+  ],
+  "phone_1": [
+   "AirPlay кабыл алгыч. Жарнамасыз.",
+   "Mac, iPhone же iPad экранын чыгарыңыз"
+  ],
+  "phone_2": [
+   "Pro: бир жолку төлөм",
+   "Жазылуусуз. 4K · 60 fps чейин"
+  ],
+  "phone_3": [
+   "Сиздин экран, сиздин эреже",
+   "Каалоо боюнча PIN жана түзмөктү ырастоо"
+  ],
+  "tv_1_idle": [
+   "Android TV'ге AirPlay",
+   "iPhone, iPad же Mac экранын чоң экранга чыгарыңыз"
+  ],
+  "tv_2_settings": [
+   "Пульт үчүн жасалган",
+   "Аты, сүрөт сапаты жана Pro бир жерде"
+  ],
+  "tv_3_troubleshooting": [
+   "Туташпаса, жардам бар",
+   "Тармакты текшерүү жана кеңештер ичинде"
+  ],
+  "tv_4_onboarding": [
+   "Бир мүнөттө даяр",
+   "Биринчи ачканда кыска колдонмо"
+  ],
+  "feature": [
+   "Android үчүн AirPlay кабыл алгыч"
+  ]
+ },
+ "lo-LA": {
+  "tablet_1": [
+   "ສະທ້ອນ Mac ໄປ Android",
+   "ຈໍທີສອງໄຮ້ສາຍຜ່ານ Wi-Fi"
+  ],
+  "tablet_2": [
+   "ຕົວຮັບ AirPlay. ບໍ່ມີໂຄສະນາ.",
+   "ໃຊ້ໄດ້ກັບ Mac, iPhone ແລະ iPad"
+  ],
+  "tablet_3": [
+   "ປົດລັອກ Pro ຄັ້ງດຽວ",
+   "ພໍດີ, ເຕັມ ຫຼື ຢືດ · H.265 · ສູງສຸດ 4K"
+  ],
+  "tablet_4": [
+   "ຟັງເພງຈາກ Mac ຫຼື iPhone",
+   "ໜ້າປົກ · ຫຼິ້ນ/ຢຸດ · ຂ້າມ · ເລື່ອນ"
+  ],
+  "phone_1": [
+   "ຕົວຮັບ AirPlay. ບໍ່ມີໂຄສະນາ.",
+   "ສະທ້ອນ Mac, iPhone ຫຼື iPad ຂອງທ່ານ"
+  ],
+  "phone_2": [
+   "ປົດລັອກ Pro ຄັ້ງດຽວ",
+   "ບໍ່ມີການສະໝັກສະມາຊິກ. ສູງສຸດ 4K · 60 fps"
+  ],
+  "phone_3": [
+   "ໜ້າຈໍຂອງທ່ານ, ກົດຂອງທ່ານ",
+   "PIN ແລະ ການອະນຸມັດອຸປະກອນ (ທາງເລືອກ)"
+  ],
+  "tv_1_idle": [
+   "AirPlay ໄປ Android TV ຂອງທ່ານ",
+   "ສະທ້ອນ iPhone, iPad ຫຼື Mac ເທິງຈໍໃຫຍ່"
+  ],
+  "tv_2_settings": [
+   "ອອກແບບມາສຳລັບຣີໂໝດ",
+   "ຊື່, ຄຸນນະພາບພາບ ແລະ Pro ໃນບ່ອນດຽວ"
+  ],
+  "tv_3_troubleshooting": [
+   "ຊ່ວຍເຫຼືອເມື່ອເຊື່ອມຕໍ່ບໍ່ໄດ້",
+   "ມີການກວດເຄືອຂ່າຍ ແລະ ຄຳແນະນຳໃນຕົວ"
+  ],
+  "tv_4_onboarding": [
+   "ພ້ອມໃນໜຶ່ງນາທີ",
+   "ຄູ່ມືສັ້ນໆເມື່ອເປີດຄັ້ງທຳອິດ"
+  ],
+  "feature": [
+   "ຕົວຮັບ AirPlay ສຳລັບ Android"
+  ]
+ },
+ "lt": {
+  "tablet_1": [
+   "Rodykite Mac ekraną Android",
+   "Belaidis antras ekranas per Wi-Fi"
+  ],
+  "tablet_2": [
+   "AirPlay imtuvas. Be reklamų.",
+   "Veikia su Mac, iPhone ir iPad"
+  ],
+  "tablet_3": [
+   "Vienkartinis Pro",
+   "Talpinti, užpildyti ar ištempti · H.265 · iki 4K"
+  ],
+  "tablet_4": [
+   "Muzika iš Mac ar iPhone",
+   "Viršelis · groti/pauzė · praleisti · pervynioti"
+  ],
+  "phone_1": [
+   "AirPlay imtuvas. Be reklamų.",
+   "Rodykite Mac, iPhone ar iPad ekraną"
+  ],
+  "phone_2": [
+   "Vienkartinis Pro",
+   "Jokios prenumeratos. Iki 4K · 60 fps"
+  ],
+  "phone_3": [
+   "Jūsų ekranas, jūsų taisyklės",
+   "Pasirenkamas PIN ir įrenginių patvirtinimas"
+  ],
+  "tv_1_idle": [
+   "AirPlay į jūsų Android TV",
+   "iPhone, iPad ar Mac vaizdas dideliame ekrane"
+  ],
+  "tv_2_settings": [
+   "Sukurta pulteliui",
+   "Pavadinimas, vaizdo kokybė ir Pro vienoje vietoje"
+  ],
+  "tv_3_troubleshooting": [
+   "Pagalba, kai neprisijungia",
+   "Integruoti tinklo patikrinimai ir patarimai"
+  ],
+  "tv_4_onboarding": [
+   "Paruošta per minutę",
+   "Trumpas gidas paleidus pirmą kartą"
+  ],
+  "feature": [
+   "AirPlay imtuvas Android įrenginiams"
+  ]
+ },
+ "lv": {
+  "tablet_1": [
+   "Spoguļo Mac uz Android",
+   "Bezvadu otrais ekrāns caur Wi-Fi"
+  ],
+  "tablet_2": [
+   "AirPlay uztvērējs. Bez reklāmām.",
+   "Darbojas ar Mac, iPhone un iPad"
+  ],
+  "tablet_3": [
+   "Atbloķē Pro vienreiz",
+   "Ietilpināt, aizpildīt vai izstiept · H.265 · līdz 4K"
+  ],
+  "tablet_4": [
+   "Straumē mūziku no Mac vai iPhone",
+   "Vāciņš · atskaņot/pauze · izlaist · pārtīt"
+  ],
+  "phone_1": [
+   "AirPlay uztvērējs. Bez reklāmām.",
+   "Spoguļo savu Mac, iPhone vai iPad"
+  ],
+  "phone_2": [
+   "Atbloķē Pro vienreiz",
+   "Bez abonementa. Līdz 4K · 60 fps"
+  ],
+  "phone_3": [
+   "Tavs ekrāns, tavi noteikumi",
+   "Izvēles PIN un ierīču apstiprināšana"
+  ],
+  "tv_1_idle": [
+   "AirPlay uz tavu Android TV",
+   "Spoguļo iPhone, iPad vai Mac uz lielā ekrāna"
+  ],
+  "tv_2_settings": [
+   "Radīts tālvadības pultij",
+   "Nosaukums, attēla kvalitāte un Pro vienuviet"
+  ],
+  "tv_3_troubleshooting": [
+   "Palīdzība, ja nesavienojas",
+   "Iebūvētas tīkla pārbaudes un padomi"
+  ],
+  "tv_4_onboarding": [
+   "Gatavs vienā minūtē",
+   "Īss ceļvedis pirmajā palaišanā"
+  ],
+  "feature": [
+   "AirPlay uztvērējs Android ierīcēm"
+  ]
+ },
+ "mk-MK": {
+  "tablet_1": [
+   "Пресликај го Mac на Android",
+   "Безжичен втор екран преку Wi-Fi"
+  ],
+  "tablet_2": [
+   "AirPlay приемник. Без реклами.",
+   "Работи со Mac, iPhone и iPad"
+  ],
+  "tablet_3": [
+   "Pro со еднократна уплата",
+   "Вклопи, пополни или растегни · H.265 · до 4K"
+  ],
+  "tablet_4": [
+   "Музика од Mac или iPhone",
+   "Обвивка · пушти/пауза · прескокни · премотај"
+  ],
+  "phone_1": [
+   "AirPlay приемник. Без реклами.",
+   "Пресликај го Mac, iPhone или iPad"
+  ],
+  "phone_2": [
+   "Pro со еднократна уплата",
+   "Без претплата. До 4K · 60 fps"
+  ],
+  "phone_3": [
+   "Твој екран, твои правила",
+   "Опционален PIN и одобрување уреди"
+  ],
+  "tv_1_idle": [
+   "AirPlay на твојот Android TV",
+   "Пресликај iPhone, iPad или Mac на голем екран"
+  ],
+  "tv_2_settings": [
+   "Создадено за далечинскиот",
+   "Име, квалитет на слика и Pro на едно место"
+  ],
+  "tv_3_troubleshooting": [
+   "Помош кога не се поврзува",
+   "Вградени мрежни проверки и совети"
+  ],
+  "tv_4_onboarding": [
+   "Подготвено за минута",
+   "Краток водич при првото стартување"
+  ],
+  "feature": [
+   "AirPlay приемник за Android"
+  ]
+ },
+ "ml-IN": {
+  "tablet_1": [
+   "Mac, Android-ലേക്ക് മിറർ ചെയ്യൂ",
+   "Wi-Fi വഴി വയർലെസ് രണ്ടാം സ്ക്രീൻ"
+  ],
+  "tablet_2": [
+   "AirPlay റിസീവർ. പരസ്യങ്ങളില്ല.",
+   "Mac, iPhone, iPad എന്നിവയിൽ പ്രവർത്തിക്കും"
+  ],
+  "tablet_3": [
+   "Pro ഒറ്റത്തവണ അൺലോക്ക്",
+   "ഫിറ്റ്, ഫിൽ അല്ലെങ്കിൽ സ്ട്രെച്ച് · H.265 · 4K വരെ"
+  ],
+  "tablet_4": [
+   "Mac, iPhone-ൽ നിന്ന് സംഗീതം",
+   "കവർ ആർട്ട് · പ്ലേ/പോസ് · സ്കിപ്പ് · സീക്ക്"
+  ],
+  "phone_1": [
+   "AirPlay റിസീവർ. പരസ്യങ്ങളില്ല.",
+   "നിങ്ങളുടെ Mac, iPhone, iPad മിറർ ചെയ്യൂ"
+  ],
+  "phone_2": [
+   "Pro ഒറ്റത്തവണ അൺലോക്ക്",
+   "സബ്സ്ക്രിപ്ഷൻ ഇല്ല. 4K · 60 fps വരെ"
+  ],
+  "phone_3": [
+   "നിങ്ങളുടെ സ്ക്രീൻ, നിങ്ങളുടെ നിയമം",
+   "ഓപ്ഷണൽ PIN, ഉപകരണ അംഗീകാരം"
+  ],
+  "tv_1_idle": [
+   "നിങ്ങളുടെ Android TV-യിൽ AirPlay",
+   "iPhone, iPad, Mac വലിയ സ്ക്രീനിൽ മിറർ ചെയ്യൂ"
+  ],
+  "tv_2_settings": [
+   "റിമോട്ടിനായി നിർമ്മിച്ചത്",
+   "പേര്, ചിത്ര നിലവാരം, Pro ഒരിടത്ത്"
+  ],
+  "tv_3_troubleshooting": [
+   "കണക്റ്റ് ആകാത്തപ്പോൾ സഹായം",
+   "നെറ്റ്‌വർക്ക് പരിശോധനകളും ടിപ്പുകളും ഉള്ളിൽ"
+  ],
+  "tv_4_onboarding": [
+   "ഒരു മിനിറ്റിൽ തയ്യാർ",
+   "ആദ്യം തുറക്കുമ്പോൾ ചെറിയ ഗൈഡ്"
+  ],
+  "feature": [
+   "Android-നുള്ള AirPlay റിസീവർ"
+  ]
+ },
+ "mn-MN": {
+  "tablet_1": [
+   "Mac-аа Android-д толин тусга",
+   "Wi-Fi-аар утасгүй хоёр дахь дэлгэц"
+  ],
+  "tablet_2": [
+   "AirPlay хүлээн авагч. Зар үгүй.",
+   "Mac, iPhone, iPad-тай ажиллана"
+  ],
+  "tablet_3": [
+   "Pro-г нэг удаа нээнэ",
+   "Тааруулах, дүүргэх, сунгах · H.265 · 4K хүртэл"
+  ],
+  "tablet_4": [
+   "Mac, iPhone-оос хөгжим сонс",
+   "Цомгийн зураг · тоглуулах/зогсоох · алгасах · гүйлгэх"
+  ],
+  "phone_1": [
+   "AirPlay хүлээн авагч. Зар үгүй.",
+   "Mac, iPhone, iPad-аа толин тусга"
+  ],
+  "phone_2": [
+   "Pro-г нэг удаа нээнэ",
+   "Захиалгагүй. 4K · 60 fps хүртэл"
+  ],
+  "phone_3": [
+   "Таны дэлгэц, таны дүрэм",
+   "Сонголтоор PIN ба төхөөрөмж зөвшөөрөх"
+  ],
+  "tv_1_idle": [
+   "Android TV руу AirPlay",
+   "iPhone, iPad, Mac-аа том дэлгэцэнд толин тусга"
+  ],
+  "tv_2_settings": [
+   "Пультад зориулсан",
+   "Нэр, зургийн чанар, Pro нэг дор"
+  ],
+  "tv_3_troubleshooting": [
+   "Холбогдохгүй бол тусламж",
+   "Сүлжээ шалгах, зөвлөгөө багтсан"
+  ],
+  "tv_4_onboarding": [
+   "Нэг минутад бэлэн",
+   "Анх нээхэд богино заавар"
+  ],
+  "feature": [
+   "Android-д зориулсан AirPlay хүлээн авагч"
+  ]
+ },
+ "mr-IN": {
+  "tablet_1": [
+   "Mac ला Android वर मिरर करा",
+   "Wi-Fi वरून वायरलेस दुसरी स्क्रीन"
+  ],
+  "tablet_2": [
+   "AirPlay रिसीव्हर. जाहिराती नाहीत.",
+   "Mac, iPhone आणि iPad सोबत चालते"
+  ],
+  "tablet_3": [
+   "Pro एकदाच अनलॉक करा",
+   "फिट, फिल किंवा स्ट्रेच · H.265 · 4K पर्यंत"
+  ],
+  "tablet_4": [
+   "Mac किंवा iPhone वरून संगीत",
+   "कव्हर आर्ट · प्ले/पॉज · स्किप · सीक"
+  ],
+  "phone_1": [
+   "AirPlay रिसीव्हर. जाहिराती नाहीत.",
+   "तुमचा Mac, iPhone किंवा iPad मिरर करा"
+  ],
+  "phone_2": [
+   "Pro एकदाच अनलॉक करा",
+   "सबस्क्रिप्शन नाही. 4K · 60 fps पर्यंत"
+  ],
+  "phone_3": [
+   "तुमची स्क्रीन, तुमचे नियम",
+   "पर्यायी PIN आणि डिव्हाइस मंजुरी"
+  ],
+  "tv_1_idle": [
+   "तुमच्या Android TV वर AirPlay",
+   "iPhone, iPad किंवा Mac मोठ्या स्क्रीनवर मिरर करा"
+  ],
+  "tv_2_settings": [
+   "रिमोटसाठी बनवलेले",
+   "नाव, चित्र गुणवत्ता आणि Pro एकाच ठिकाणी"
+  ],
+  "tv_3_troubleshooting": [
+   "कनेक्ट होत नसल्यास मदत",
+   "नेटवर्क तपासणी आणि टिप्स अंगभूत"
+  ],
+  "tv_4_onboarding": [
+   "एका मिनिटात तयार",
+   "पहिल्यांदा उघडताना छोटे मार्गदर्शन"
+  ],
+  "feature": [
+   "Android साठी AirPlay रिसीव्हर"
+  ]
+ },
+ "ms": {
+  "tablet_1": [
+   "Cerminkan Mac ke Android",
+   "Skrin kedua tanpa wayar melalui Wi-Fi"
+  ],
+  "tablet_2": [
+   "Penerima AirPlay. Tiada iklan.",
+   "Berfungsi dengan Mac, iPhone dan iPad"
+  ],
+  "tablet_3": [
+   "Pro dengan sekali bayar",
+   "Muat, isi atau regang · H.265 · hingga 4K"
+  ],
+  "tablet_4": [
+   "Strim muzik dari Mac atau iPhone",
+   "Kulit album · main/jeda · langkau · anjak"
+  ],
+  "phone_1": [
+   "Penerima AirPlay. Tiada iklan.",
+   "Cerminkan Mac, iPhone atau iPad"
+  ],
+  "phone_2": [
+   "Pro dengan sekali bayar",
+   "Tiada langganan. Hingga 4K · 60 fps"
+  ],
+  "phone_3": [
+   "Skrin anda, peraturan anda",
+   "PIN pilihan dan kelulusan peranti"
+  ],
+  "tv_1_idle": [
+   "AirPlay ke Android TV anda",
+   "Cerminkan iPhone, iPad atau Mac pada skrin besar"
+  ],
+  "tv_2_settings": [
+   "Sesuai untuk alat kawalan",
+   "Nama, kualiti gambar dan Pro di satu tempat"
+  ],
+  "tv_3_troubleshooting": [
+   "Bantuan jika tidak bersambung",
+   "Semakan rangkaian dan petua terbina dalam"
+  ],
+  "tv_4_onboarding": [
+   "Sedia dalam seminit",
+   "Panduan ringkas semasa pelancaran pertama"
+  ],
+  "feature": [
+   "Penerima AirPlay untuk Android"
+  ]
+ },
+ "my-MM": {
+  "tablet_1": [
+   "Mac ကို Android တွင် ပြသပါ",
+   "Wi-Fi ဖြင့် ကြိုးမဲ့ ဒုတိယဖန်သားပြင်"
+  ],
+  "tablet_2": [
+   "AirPlay လက်ခံကိရိယာ။ ကြော်ငြာမရှိ။",
+   "Mac၊ iPhone နှင့် iPad တို့ဖြင့် အသုံးပြုနိုင်"
+  ],
+  "tablet_3": [
+   "Pro တစ်ကြိမ်တည်း ဝယ်ပါ",
+   "အံကိုက်၊ ဖြည့်၊ ဆွဲဆန့် · H.265 · 4K အထိ"
+  ],
+  "tablet_4": [
+   "Mac သို့ iPhone မှ သီချင်း",
+   "အယ်လ်ဘမ်ပုံ · ဖွင့်/ခဏရပ် · ကျော် · ရှာ"
+  ],
+  "phone_1": [
+   "AirPlay လက်ခံကိရိယာ။ ကြော်ငြာမရှိ။",
+   "Mac၊ iPhone သို့မဟုတ် iPad ကို ပြသပါ"
+  ],
+  "phone_2": [
+   "Pro တစ်ကြိမ်တည်း ဝယ်ပါ",
+   "လစဉ်ကြေး မလို။ 4K · 60 fps အထိ"
+  ],
+  "phone_3": [
+   "သင့်ဖန်သားပြင်၊ သင့်စည်းမျဉ်း",
+   "ရွေးချယ်နိုင်သော PIN နှင့် စက်ခွင့်ပြုချက်"
+  ],
+  "tv_1_idle": [
+   "သင့် Android TV သို့ AirPlay",
+   "iPhone၊ iPad သို့မဟုတ် Mac ကို ဖန်သားပြင်ကြီးပေါ်တွင်"
+  ],
+  "tv_2_settings": [
+   "အဝေးထိန်းအတွက် ပြုလုပ်ထား",
+   "အမည်၊ ပုံအရည်အသွေးနှင့် Pro တစ်နေရာတည်း"
+  ],
+  "tv_3_troubleshooting": [
+   "ချိတ်ဆက်မရလျှင် အကူအညီ",
+   "ကွန်ရက်စစ်ဆေးမှုနှင့် အကြံပြုချက်များ ပါဝင်"
+  ],
+  "tv_4_onboarding": [
+   "တစ်မိနစ်အတွင်း အသင့်",
+   "ပထမဆုံးဖွင့်ချိန်တွင် လမ်းညွှန်တို"
+  ],
+  "feature": [
+   "Android အတွက် AirPlay လက်ခံကိရိယာ"
+  ]
+ },
+ "ne-NP": {
+  "tablet_1": [
+   "Mac लाई Android मा मिरर गर्नुहोस्",
+   "Wi-Fi मार्फत वायरलेस दोस्रो स्क्रिन"
+  ],
+  "tablet_2": [
+   "AirPlay रिसिभर। विज्ञापन छैन।",
+   "Mac, iPhone र iPad सँग चल्छ"
+  ],
+  "tablet_3": [
+   "Pro एक पटक अनलक गर्नुहोस्",
+   "फिट, फिल वा स्ट्रेच · H.265 · 4K सम्म"
+  ],
+  "tablet_4": [
+   "Mac वा iPhone बाट संगीत",
+   "कभर आर्ट · प्ले/पज · स्किप · सिक"
+  ],
+  "phone_1": [
+   "AirPlay रिसिभर। विज्ञापन छैन।",
+   "आफ्नो Mac, iPhone वा iPad मिरर गर्नुहोस्"
+  ],
+  "phone_2": [
+   "Pro एक पटक अनलक गर्नुहोस्",
+   "सदस्यता शुल्क छैन। 4K · 60 fps सम्म"
+  ],
+  "phone_3": [
+   "तपाईंको स्क्रिन, तपाईंकै नियम",
+   "वैकल्पिक PIN र डिभाइस स्वीकृति"
+  ],
+  "tv_1_idle": [
+   "तपाईंको Android TV मा AirPlay",
+   "iPhone, iPad वा Mac ठूलो स्क्रिनमा मिरर गर्नुहोस्"
+  ],
+  "tv_2_settings": [
+   "रिमोटका लागि बनाइएको",
+   "नाम, तस्बिर गुणस्तर र Pro एकै ठाउँमा"
+  ],
+  "tv_3_troubleshooting": [
+   "जडान नहुँदा सहायता",
+   "नेटवर्क जाँच र सुझावहरू भित्रै"
+  ],
+  "tv_4_onboarding": [
+   "एक मिनेटमै तयार",
+   "पहिलो पटक खोल्दा छोटो गाइड"
+  ],
+  "feature": [
+   "Android का लागि AirPlay रिसिभर"
+  ]
+ },
+ "nl-NL": {
+  "tablet_1": [
+   "Spiegel je Mac naar Android",
+   "Draadloos tweede scherm via wifi"
+  ],
+  "tablet_2": [
+   "AirPlay-ontvanger. Geen reclame.",
+   "Werkt met Mac, iPhone en iPad"
+  ],
+  "tablet_3": [
+   "Pro eenmalig ontgrendelen",
+   "Passend, vullend of uitgerekt · H.265 · tot 4K"
+  ],
+  "tablet_4": [
+   "Muziek streamen van Mac of iPhone",
+   "Albumhoes · afspelen/pauze · overslaan · spoelen"
+  ],
+  "phone_1": [
+   "AirPlay-ontvanger. Geen reclame.",
+   "Spiegel je Mac, iPhone of iPad"
+  ],
+  "phone_2": [
+   "Pro eenmalig ontgrendelen",
+   "Geen abonnement. Tot 4K · 60 fps"
+  ],
+  "phone_3": [
+   "Jouw scherm, jouw regels",
+   "Optionele PIN en goedkeuring van apparaten"
+  ],
+  "tv_1_idle": [
+   "AirPlay naar je Android TV",
+   "Spiegel iPhone, iPad of Mac op het grote scherm"
+  ],
+  "tv_2_settings": [
+   "Voor de afstandsbediening",
+   "Naam, beeldkwaliteit en Pro op één plek"
+  ],
+  "tv_3_troubleshooting": [
+   "Hulp als verbinden niet lukt",
+   "Ingebouwde netwerkchecks en tips"
+  ],
+  "tv_4_onboarding": [
+   "Klaar in een minuut",
+   "Korte uitleg bij de eerste start"
+  ],
+  "feature": [
+   "AirPlay-ontvanger voor Android"
+  ]
+ },
+ "no-NO": {
+  "tablet_1": [
+   "Speil Mac-en til Android",
+   "Trådløs ekstraskjerm via Wi-Fi"
+  ],
+  "tablet_2": [
+   "AirPlay-mottaker. Ingen reklame.",
+   "Fungerer med Mac, iPhone og iPad"
+  ],
+  "tablet_3": [
+   "Lås opp Pro med ett kjøp",
+   "Tilpass, fyll eller strekk · H.265 · opptil 4K"
+  ],
+  "tablet_4": [
+   "Strøm musikk fra Mac eller iPhone",
+   "Albumomslag · spill av/pause · hopp over · spol"
+  ],
+  "phone_1": [
+   "AirPlay-mottaker. Ingen reklame.",
+   "Speil Mac, iPhone eller iPad"
+  ],
+  "phone_2": [
+   "Lås opp Pro med ett kjøp",
+   "Ingen abonnement. Opptil 4K · 60 fps"
+  ],
+  "phone_3": [
+   "Din skjerm, dine regler",
+   "Valgfri PIN og godkjenning av enheter"
+  ],
+  "tv_1_idle": [
+   "AirPlay til Android TV-en din",
+   "Speil iPhone, iPad eller Mac på storskjermen"
+  ],
+  "tv_2_settings": [
+   "Laget for fjernkontrollen",
+   "Navn, bildekvalitet og Pro samlet på ett sted"
+  ],
+  "tv_3_troubleshooting": [
+   "Hjelp når den ikke kobler til",
+   "Innebygde nettverkssjekker og tips"
+  ],
+  "tv_4_onboarding": [
+   "Klar på et minutt",
+   "En kort guide ved første oppstart"
+  ],
+  "feature": [
+   "AirPlay-mottaker for Android"
+  ]
+ },
+ "pa": {
+  "tablet_1": [
+   "Mac ਨੂੰ Android 'ਤੇ ਮਿਰਰ ਕਰੋ",
+   "Wi-Fi ਰਾਹੀਂ ਵਾਇਰਲੈੱਸ ਦੂਜੀ ਸਕ੍ਰੀਨ"
+  ],
+  "tablet_2": [
+   "AirPlay ਰਿਸੀਵਰ। ਕੋਈ ਇਸ਼ਤਿਹਾਰ ਨਹੀਂ।",
+   "Mac, iPhone ਅਤੇ iPad ਨਾਲ ਚੱਲਦਾ ਹੈ"
+  ],
+  "tablet_3": [
+   "Pro ਇੱਕ ਵਾਰ ਅਨਲੌਕ ਕਰੋ",
+   "ਫਿੱਟ, ਫਿੱਲ ਜਾਂ ਸਟ੍ਰੈੱਚ · H.265 · 4K ਤੱਕ"
+  ],
+  "tablet_4": [
+   "Mac ਜਾਂ iPhone ਤੋਂ ਸੰਗੀਤ",
+   "ਕਵਰ ਆਰਟ · ਪਲੇ/ਪੌਜ਼ · ਸਕਿੱਪ · ਸੀਕ"
+  ],
+  "phone_1": [
+   "AirPlay ਰਿਸੀਵਰ। ਕੋਈ ਇਸ਼ਤਿਹਾਰ ਨਹੀਂ।",
+   "ਆਪਣਾ Mac, iPhone ਜਾਂ iPad ਮਿਰਰ ਕਰੋ"
+  ],
+  "phone_2": [
+   "Pro ਇੱਕ ਵਾਰ ਅਨਲੌਕ ਕਰੋ",
+   "ਕੋਈ ਸਬਸਕ੍ਰਿਪਸ਼ਨ ਨਹੀਂ। 4K · 60 fps ਤੱਕ"
+  ],
+  "phone_3": [
+   "ਤੁਹਾਡੀ ਸਕ੍ਰੀਨ, ਤੁਹਾਡੇ ਨਿਯਮ",
+   "ਵਿਕਲਪਿਕ PIN ਅਤੇ ਡਿਵਾਈਸ ਮਨਜ਼ੂਰੀ"
+  ],
+  "tv_1_idle": [
+   "ਤੁਹਾਡੇ Android TV 'ਤੇ AirPlay",
+   "iPhone, iPad ਜਾਂ Mac ਵੱਡੀ ਸਕ੍ਰੀਨ 'ਤੇ ਮਿਰਰ ਕਰੋ"
+  ],
+  "tv_2_settings": [
+   "ਰਿਮੋਟ ਲਈ ਬਣਾਇਆ",
+   "ਨਾਮ, ਤਸਵੀਰ ਦੀ ਕੁਆਲਿਟੀ ਅਤੇ Pro ਇੱਕੋ ਥਾਂ"
+  ],
+  "tv_3_troubleshooting": [
+   "ਕਨੈਕਟ ਨਾ ਹੋਵੇ ਤਾਂ ਮਦਦ",
+   "ਨੈੱਟਵਰਕ ਜਾਂਚ ਅਤੇ ਸੁਝਾਅ ਅੰਦਰ ਹੀ"
+  ],
+  "tv_4_onboarding": [
+   "ਇੱਕ ਮਿੰਟ ਵਿੱਚ ਤਿਆਰ",
+   "ਪਹਿਲੀ ਵਾਰ ਖੋਲ੍ਹਣ 'ਤੇ ਛੋਟੀ ਗਾਈਡ"
+  ],
+  "feature": [
+   "Android ਲਈ AirPlay ਰਿਸੀਵਰ"
+  ]
+ },
+ "pl-PL": {
+  "tablet_1": [
+   "Ekran Maca na Androidzie",
+   "Bezprzewodowy drugi ekran przez Wi-Fi"
+  ],
+  "tablet_2": [
+   "Odbiornik AirPlay. Bez reklam.",
+   "Działa z Makiem, iPhone'em i iPadem"
+  ],
+  "tablet_3": [
+   "Jednorazowy zakup Pro",
+   "Dopasuj, wypełnij lub rozciągnij · H.265 · do 4K"
+  ],
+  "tablet_4": [
+   "Muzyka z Maca lub iPhone'a",
+   "Okładka · odtwarzaj/pauza · pomiń · przewijaj"
+  ],
+  "phone_1": [
+   "Odbiornik AirPlay. Bez reklam.",
+   "Ekran Maca, iPhone'a lub iPada"
+  ],
+  "phone_2": [
+   "Jednorazowy zakup Pro",
+   "Bez subskrypcji. Do 4K · 60 fps"
+  ],
+  "phone_3": [
+   "Twój ekran, twoje zasady",
+   "Opcjonalny PIN i akceptacja urządzeń"
+  ],
+  "tv_1_idle": [
+   "AirPlay na Twoim Android TV",
+   "iPhone, iPad lub Mac na dużym ekranie"
+  ],
+  "tv_2_settings": [
+   "Stworzony do pilota",
+   "Nazwa, jakość obrazu i Pro w jednym miejscu"
+  ],
+  "tv_3_troubleshooting": [
+   "Pomoc, gdy nie ma połączenia",
+   "Wbudowane testy sieci i wskazówki"
+  ],
+  "tv_4_onboarding": [
+   "Gotowe w minutę",
+   "Krótki przewodnik przy pierwszym uruchomieniu"
+  ],
+  "feature": [
+   "Odbiornik AirPlay dla Androida"
+  ]
+ },
+ "pt-PT": {
+  "tablet_1": [
+   "Espelhe o Mac no Android",
+   "Segundo ecrã sem fios por Wi-Fi"
+  ],
+  "tablet_2": [
+   "Recetor AirPlay. Sem anúncios.",
+   "Funciona com Mac, iPhone e iPad"
+  ],
+  "tablet_3": [
+   "Pro com uma só compra",
+   "Ajustar, preencher ou esticar · H.265 · até 4K"
+  ],
+  "tablet_4": [
+   "Música do Mac ou do iPhone",
+   "Capa · reproduzir/pausa · saltar · percorrer"
+  ],
+  "phone_1": [
+   "Recetor AirPlay. Sem anúncios.",
+   "Espelhe o Mac, iPhone ou iPad"
+  ],
+  "phone_2": [
+   "Pro com uma só compra",
+   "Sem subscrição. Até 4K · 60 fps"
+  ],
+  "phone_3": [
+   "O seu ecrã, as suas regras",
+   "PIN opcional e aprovação de dispositivos"
+  ],
+  "tv_1_idle": [
+   "AirPlay para a sua Android TV",
+   "Espelhe iPhone, iPad ou Mac no ecrã grande"
+  ],
+  "tv_2_settings": [
+   "Feito para o comando",
+   "Nome, qualidade de imagem e Pro num só lugar"
+  ],
+  "tv_3_troubleshooting": [
+   "Ajuda se a ligação falhar",
+   "Verificações de rede e dicas integradas"
+  ],
+  "tv_4_onboarding": [
+   "Pronto num minuto",
+   "Um guia curto no primeiro arranque"
+  ],
+  "feature": [
+   "Recetor AirPlay para Android"
+  ]
+ },
+ "rm": {
+  "tablet_1": [
+   "Spievlar il Mac sin Android",
+   "Segund visur senza fil via Wi-Fi"
+  ],
+  "tablet_2": [
+   "Retschavider AirPlay. Senza reclama.",
+   "Funcziuna cun Mac, iPhone ed iPad"
+  ],
+  "tablet_3": [
+   "Activar Pro ina giada",
+   "Adattar, emplenir u stender · H.265 · fin 4K"
+  ],
+  "tablet_4": [
+   "Musica dal Mac u da l'iPhone",
+   "Cuverta · play/pausa · sursiglir · avanzar"
+  ],
+  "phone_1": [
+   "Retschavider AirPlay. Senza reclama.",
+   "Spievlar tes Mac, iPhone u iPad"
+  ],
+  "phone_2": [
+   "Activar Pro ina giada",
+   "Nagin abunament. Fin 4K · 60 fps"
+  ],
+  "phone_3": [
+   "Tes visur, tias reglas",
+   "PIN facultativ ed approvaziun d'apparats"
+  ],
+  "tv_1_idle": [
+   "AirPlay sin tes Android TV",
+   "Spievlar iPhone, iPad u Mac sin il grond visur"
+  ],
+  "tv_2_settings": [
+   "Fatg per la telecumonda",
+   "Num, qualitad dal maletg e Pro en in lieu"
+  ],
+  "tv_3_troubleshooting": [
+   "Agid tar problems da connexiun",
+   "Controllas da la rait e cussegls integrads"
+  ],
+  "tv_4_onboarding": [
+   "Pront en ina minuta",
+   "In curt guid a l'emprima aviada"
+  ],
+  "feature": [
+   "Retschavider AirPlay per Android"
+  ]
+ },
+ "ro": {
+  "tablet_1": [
+   "Oglindește Mac-ul pe Android",
+   "Al doilea ecran wireless prin Wi-Fi"
+  ],
+  "tablet_2": [
+   "Receptor AirPlay. Fără reclame.",
+   "Merge cu Mac, iPhone și iPad"
+  ],
+  "tablet_3": [
+   "Pro, deblocare unică",
+   "Potrivire, umplere sau întindere · H.265 · până la 4K"
+  ],
+  "tablet_4": [
+   "Muzică de pe Mac sau iPhone",
+   "Copertă · redare/pauză · salt · derulare"
+  ],
+  "phone_1": [
+   "Receptor AirPlay. Fără reclame.",
+   "Oglindește Mac, iPhone sau iPad"
+  ],
+  "phone_2": [
+   "Pro, deblocare unică",
+   "Fără abonament. Până la 4K · 60 fps"
+  ],
+  "phone_3": [
+   "Ecranul tău, regulile tale",
+   "PIN opțional și aprobarea dispozitivelor"
+  ],
+  "tv_1_idle": [
+   "AirPlay pe Android TV-ul tău",
+   "Oglindește iPhone, iPad sau Mac pe ecranul mare"
+  ],
+  "tv_2_settings": [
+   "Făcut pentru telecomandă",
+   "Nume, calitatea imaginii și Pro într-un singur loc"
+  ],
+  "tv_3_troubleshooting": [
+   "Ajutor când nu se conectează",
+   "Verificări de rețea și sfaturi incluse"
+  ],
+  "tv_4_onboarding": [
+   "Gata într-un minut",
+   "Un scurt ghid la prima pornire"
+  ],
+  "feature": [
+   "Receptor AirPlay pentru Android"
+  ]
+ },
+ "ru-RU": {
+  "tablet_1": [
+   "Mac на экране Android",
+   "Беспроводной второй экран по Wi-Fi"
+  ],
+  "tablet_2": [
+   "Приёмник AirPlay. Без рекламы.",
+   "Работает с Mac, iPhone и iPad"
+  ],
+  "tablet_3": [
+   "Pro — разовая покупка",
+   "Вписать, заполнить, растянуть · H.265 · до 4K"
+  ],
+  "tablet_4": [
+   "Музыка с Mac или iPhone",
+   "Обложка · пуск/пауза · пропуск · перемотка"
+  ],
+  "phone_1": [
+   "Приёмник AirPlay. Без рекламы.",
+   "Дублируйте экран Mac, iPhone или iPad"
+  ],
+  "phone_2": [
+   "Pro — разовая покупка",
+   "Без подписки. До 4K · 60 fps"
+  ],
+  "phone_3": [
+   "Ваш экран — ваши правила",
+   "PIN-код и одобрение устройств по желанию"
+  ],
+  "tv_1_idle": [
+   "AirPlay на ваш Android TV",
+   "iPhone, iPad или Mac на большом экране"
+  ],
+  "tv_2_settings": [
+   "Удобно с пульта",
+   "Имя, качество изображения и Pro в одном месте"
+  ],
+  "tv_3_troubleshooting": [
+   "Помощь, если нет подключения",
+   "Встроенная проверка сети и подсказки"
+  ],
+  "tv_4_onboarding": [
+   "Готово за минуту",
+   "Краткое руководство при первом запуске"
+  ],
+  "feature": [
+   "Приёмник AirPlay для Android"
+  ]
+ },
+ "si-LK": {
+  "tablet_1": [
+   "Mac එක Android වෙත මිරර් කරන්න",
+   "Wi-Fi හරහා රැහැන් රහිත දෙවන තිරය"
+  ],
+  "tablet_2": [
+   "AirPlay ග්‍රාහකය. දැන්වීම් නැත.",
+   "Mac, iPhone සහ iPad සමඟ ක්‍රියා කරයි"
+  ],
+  "tablet_3": [
+   "Pro එක් වරක් අගුළු හරින්න",
+   "ගැළපීම, පිරවීම හෝ දිගු කිරීම · H.265 · 4K දක්වා"
+  ],
+  "tablet_4": [
+   "Mac හෝ iPhone වෙතින් සංගීතය",
+   "කවර් රූපය · වාදනය/විරාමය · මඟහරින්න · ඉදිරියට"
+  ],
+  "phone_1": [
+   "AirPlay ග්‍රාහකය. දැන්වීම් නැත.",
+   "ඔබේ Mac, iPhone හෝ iPad මිරර් කරන්න"
+  ],
+  "phone_2": [
+   "Pro එක් වරක් අගුළු හරින්න",
+   "දායකත්වයක් නැත. 4K · 60 fps දක්වා"
+  ],
+  "phone_3": [
+   "ඔබේ තිරය, ඔබේ නීති",
+   "විකල්ප PIN සහ උපාංග අනුමැතිය"
+  ],
+  "tv_1_idle": [
+   "ඔබේ Android TV වෙත AirPlay",
+   "iPhone, iPad හෝ Mac විශාල තිරයේ මිරර් කරන්න"
+  ],
+  "tv_2_settings": [
+   "දුරස්ථ පාලකය සඳහා සැදූ",
+   "නම, පින්තූර ගුණත්වය සහ Pro එකම තැනක"
+  ],
+  "tv_3_troubleshooting": [
+   "සම්බන්ධ නොවන විට උදව්",
+   "ජාල පරීක්ෂා සහ ඉඟි ඇතුළත්"
+  ],
+  "tv_4_onboarding": [
+   "මිනිත්තුවකින් සූදානම්",
+   "පළමු වරට විවෘත කළ විට කෙටි මඟපෙන්වීමක්"
+  ],
+  "feature": [
+   "Android සඳහා AirPlay ග්‍රාහකය"
+  ]
+ },
+ "sk": {
+  "tablet_1": [
+   "Zrkadlite Mac na Android",
+   "Bezdrôtová druhá obrazovka cez Wi-Fi"
+  ],
+  "tablet_2": [
+   "Prijímač AirPlay. Bez reklám.",
+   "Funguje s Mac, iPhone a iPad"
+  ],
+  "tablet_3": [
+   "Pro odomknete jednorazovo",
+   "Prispôsobiť, vyplniť, roztiahnuť · H.265 · až 4K"
+  ],
+  "tablet_4": [
+   "Hudba z Macu alebo iPhonu",
+   "Obal albumu · prehrať/pauza · preskočiť · posun"
+  ],
+  "phone_1": [
+   "Prijímač AirPlay. Bez reklám.",
+   "Zrkadlite Mac, iPhone alebo iPad"
+  ],
+  "phone_2": [
+   "Pro odomknete jednorazovo",
+   "Žiadne predplatné. Až 4K · 60 fps"
+  ],
+  "phone_3": [
+   "Vaša obrazovka, vaše pravidlá",
+   "Voliteľný PIN a schvaľovanie zariadení"
+  ],
+  "tv_1_idle": [
+   "AirPlay na váš Android TV",
+   "Zrkadlite iPhone, iPad alebo Mac na veľkú obrazovku"
+  ],
+  "tv_2_settings": [
+   "Stvorené pre ovládač",
+   "Názov, kvalita obrazu a Pro na jednom mieste"
+  ],
+  "tv_3_troubleshooting": [
+   "Pomoc, keď sa nedá pripojiť",
+   "Kontrola siete a tipy priamo v aplikácii"
+  ],
+  "tv_4_onboarding": [
+   "Pripravené za minútu",
+   "Krátky návod pri prvom spustení"
+  ],
+  "feature": [
+   "Prijímač AirPlay pre Android"
+  ]
+ },
+ "sl": {
+  "tablet_1": [
+   "Zrcalite Mac v Android",
+   "Brezžični drugi zaslon prek Wi-Fi"
+  ],
+  "tablet_2": [
+   "Sprejemnik AirPlay. Brez oglasov.",
+   "Deluje z Mac, iPhone in iPad"
+  ],
+  "tablet_3": [
+   "Pro z enkratnim nakupom",
+   "Prilagodi, zapolni ali raztegni · H.265 · do 4K"
+  ],
+  "tablet_4": [
+   "Glasba z Maca ali iPhona",
+   "Naslovnica · predvajaj/premor · preskoči · previj"
+  ],
+  "phone_1": [
+   "Sprejemnik AirPlay. Brez oglasov.",
+   "Zrcalite Mac, iPhone ali iPad"
+  ],
+  "phone_2": [
+   "Pro z enkratnim nakupom",
+   "Brez naročnine. Do 4K · 60 fps"
+  ],
+  "phone_3": [
+   "Vaš zaslon, vaša pravila",
+   "Izbirni PIN in odobritev naprav"
+  ],
+  "tv_1_idle": [
+   "AirPlay na vaš Android TV",
+   "Zrcalite iPhone, iPad ali Mac na velik zaslon"
+  ],
+  "tv_2_settings": [
+   "Narejeno za daljinec",
+   "Ime, kakovost slike in Pro na enem mestu"
+  ],
+  "tv_3_troubleshooting": [
+   "Pomoč, ko se ne poveže",
+   "Vgrajeno preverjanje omrežja in nasveti"
+  ],
+  "tv_4_onboarding": [
+   "Pripravljeno v minuti",
+   "Kratek vodnik ob prvem zagonu"
+  ],
+  "feature": [
+   "Sprejemnik AirPlay za Android"
+  ]
+ },
+ "sq": {
+  "tablet_1": [
+   "Pasqyro Mac-un në Android",
+   "Ekran i dytë pa kabllo përmes Wi-Fi"
+  ],
+  "tablet_2": [
+   "Marrës AirPlay. Pa reklama.",
+   "Punon me Mac, iPhone dhe iPad"
+  ],
+  "tablet_3": [
+   "Zhblloko Pro një herë",
+   "Përshtat, mbush ose shtrij · H.265 · deri në 4K"
+  ],
+  "tablet_4": [
+   "Muzikë nga Mac ose iPhone",
+   "Kopertina · luaj/pauzë · kalo · lëviz"
+  ],
+  "phone_1": [
+   "Marrës AirPlay. Pa reklama.",
+   "Pasqyro Mac, iPhone ose iPad"
+  ],
+  "phone_2": [
+   "Zhblloko Pro një herë",
+   "Pa abonim. Deri në 4K · 60 fps"
+  ],
+  "phone_3": [
+   "Ekrani yt, rregullat e tua",
+   "PIN opsional dhe miratim i pajisjeve"
+  ],
+  "tv_1_idle": [
+   "AirPlay në Android TV-në tënde",
+   "Pasqyro iPhone, iPad ose Mac në ekranin e madh"
+  ],
+  "tv_2_settings": [
+   "Krijuar për telekomandën",
+   "Emri, cilësia e figurës dhe Pro në një vend"
+  ],
+  "tv_3_troubleshooting": [
+   "Ndihmë kur nuk lidhet",
+   "Kontrolle rrjeti dhe këshilla të integruara"
+  ],
+  "tv_4_onboarding": [
+   "Gati brenda një minute",
+   "Udhëzues i shkurtër në nisjen e parë"
+  ],
+  "feature": [
+   "Marrës AirPlay për Android"
+  ]
+ },
+ "sr": {
+  "tablet_1": [
+   "Пресликајте Mac на Android",
+   "Бежични други екран преко Wi-Fi мреже"
+  ],
+  "tablet_2": [
+   "AirPlay пријемник. Без реклама.",
+   "Ради са Mac, iPhone и iPad уређајима"
+  ],
+  "tablet_3": [
+   "Pro уз једнократну уплату",
+   "Уклопи, попуни или развуци · H.265 · до 4K"
+  ],
+  "tablet_4": [
+   "Музика са Mac-а или iPhone-а",
+   "Омот · пусти/пауза · прескочи · премотај"
+  ],
+  "phone_1": [
+   "AirPlay пријемник. Без реклама.",
+   "Пресликајте Mac, iPhone или iPad"
+  ],
+  "phone_2": [
+   "Pro уз једнократну уплату",
+   "Без претплате. До 4K · 60 fps"
+  ],
+  "phone_3": [
+   "Ваш екран, ваша правила",
+   "Опциони PIN и одобравање уређаја"
+  ],
+  "tv_1_idle": [
+   "AirPlay на ваш Android TV",
+   "Пресликајте iPhone, iPad или Mac на велики екран"
+  ],
+  "tv_2_settings": [
+   "Направљено за даљински",
+   "Назив, квалитет слике и Pro на једном месту"
+  ],
+  "tv_3_troubleshooting": [
+   "Помоћ кад веза не ради",
+   "Уграђене провере мреже и савети"
+  ],
+  "tv_4_onboarding": [
+   "Спремно за минут",
+   "Кратак водич при првом покретању"
+  ],
+  "feature": [
+   "AirPlay пријемник за Android"
+  ]
+ },
+ "sv-SE": {
+  "tablet_1": [
+   "Spegla din Mac till Android",
+   "Trådlös andraskärm via Wi-Fi"
+  ],
+  "tablet_2": [
+   "AirPlay-mottagare. Utan reklam.",
+   "Fungerar med Mac, iPhone och iPad"
+  ],
+  "tablet_3": [
+   "Lås upp Pro en gång",
+   "Anpassa, fyll eller sträck · H.265 · upp till 4K"
+  ],
+  "tablet_4": [
+   "Musik från Mac eller iPhone",
+   "Omslag · spela/pausa · hoppa · spola"
+  ],
+  "phone_1": [
+   "AirPlay-mottagare. Utan reklam.",
+   "Spegla din Mac, iPhone eller iPad"
+  ],
+  "phone_2": [
+   "Lås upp Pro en gång",
+   "Ingen prenumeration. Upp till 4K · 60 fps"
+  ],
+  "phone_3": [
+   "Din skärm, dina regler",
+   "Valfri PIN och godkännande av enheter"
+  ],
+  "tv_1_idle": [
+   "AirPlay till din Android TV",
+   "Spegla iPhone, iPad eller Mac på storskärmen"
+  ],
+  "tv_2_settings": [
+   "Gjord för fjärrkontrollen",
+   "Namn, bildkvalitet och Pro på ett ställe"
+  ],
+  "tv_3_troubleshooting": [
+   "Hjälp när den inte ansluter",
+   "Inbyggda nätverkskontroller och tips"
+  ],
+  "tv_4_onboarding": [
+   "Klar på en minut",
+   "En kort guide vid första start"
+  ],
+  "feature": [
+   "AirPlay-mottagare för Android"
+  ]
+ },
+ "sw": {
+  "tablet_1": [
+   "Akisi Mac yako kwenye Android",
+   "Skrini ya pili bila waya kupitia Wi-Fi"
+  ],
+  "tablet_2": [
+   "Kipokezi cha AirPlay. Bila matangazo.",
+   "Inafanya kazi na Mac, iPhone na iPad"
+  ],
+  "tablet_3": [
+   "Fungua Pro mara moja tu",
+   "Tosheleza, jaza au nyoosha · H.265 · hadi 4K"
+  ],
+  "tablet_4": [
+   "Sikiliza muziki kutoka Mac au iPhone",
+   "Picha ya albamu · cheza/sitisha · ruka · sogeza"
+  ],
+  "phone_1": [
+   "Kipokezi cha AirPlay. Bila matangazo.",
+   "Akisi Mac, iPhone au iPad yako"
+  ],
+  "phone_2": [
+   "Fungua Pro mara moja tu",
+   "Hakuna usajili wa kulipia. Hadi 4K · 60 fps"
+  ],
+  "phone_3": [
+   "Skrini yako, sheria zako",
+   "PIN ya hiari na kuidhinisha vifaa"
+  ],
+  "tv_1_idle": [
+   "AirPlay kwenye Android TV yako",
+   "Akisi iPhone, iPad au Mac kwenye skrini kubwa"
+  ],
+  "tv_2_settings": [
+   "Imeundwa kwa rimoti",
+   "Jina, ubora wa picha na Pro mahali pamoja"
+  ],
+  "tv_3_troubleshooting": [
+   "Msaada isipounganika",
+   "Ukaguzi wa mtandao na vidokezo vimejumuishwa"
+  ],
+  "tv_4_onboarding": [
+   "Tayari kwa dakika moja",
+   "Mwongozo mfupi unapofungua mara ya kwanza"
+  ],
+  "feature": [
+   "Kipokezi cha AirPlay kwa Android"
+  ]
+ },
+ "ta-IN": {
+  "tablet_1": [
+   "Mac-ஐ Android-இல் மிரர் செய்யுங்கள்",
+   "Wi-Fi வழியே வயர்லெஸ் இரண்டாம் திரை"
+  ],
+  "tablet_2": [
+   "AirPlay ரிசீவர். விளம்பரம் இல்லை.",
+   "Mac, iPhone, iPad உடன் வேலை செய்யும்"
+  ],
+  "tablet_3": [
+   "Pro ஒருமுறை அன்லாக்",
+   "ஃபிட், ஃபில் அல்லது ஸ்ட்ரெட்ச் · H.265 · 4K வரை"
+  ],
+  "tablet_4": [
+   "Mac, iPhone-இலிருந்து இசை",
+   "கவர் ஆர்ட் · ப்ளே/பாஸ் · ஸ்கிப் · சீக்"
+  ],
+  "phone_1": [
+   "AirPlay ரிசீவர். விளம்பரம் இல்லை.",
+   "உங்கள் Mac, iPhone அல்லது iPad-ஐ மிரர் செய்யுங்கள்"
+  ],
+  "phone_2": [
+   "Pro ஒருமுறை அன்லாக்",
+   "சந்தா இல்லை. 4K · 60 fps வரை"
+  ],
+  "phone_3": [
+   "உங்கள் திரை, உங்கள் விதிகள்",
+   "விருப்ப PIN மற்றும் சாதன ஒப்புதல்"
+  ],
+  "tv_1_idle": [
+   "உங்கள் Android TV-க்கு AirPlay",
+   "iPhone, iPad அல்லது Mac-ஐ பெரிய திரையில் மிரர் செய்யுங்கள்"
+  ],
+  "tv_2_settings": [
+   "ரிமோட்டுக்கு ஏற்றது",
+   "பெயர், படத் தரம், Pro ஒரே இடத்தில்"
+  ],
+  "tv_3_troubleshooting": [
+   "இணைக்க முடியாதபோது உதவி",
+   "நெட்வொர்க் சோதனைகளும் குறிப்புகளும் உள்ளே"
+  ],
+  "tv_4_onboarding": [
+   "ஒரு நிமிடத்தில் தயார்",
+   "முதல் முறை திறக்கும்போது சிறு வழிகாட்டி"
+  ],
+  "feature": [
+   "Android-க்கான AirPlay ரிசீவர்"
+  ]
+ },
+ "te-IN": {
+  "tablet_1": [
+   "Mac ను Android కు మిర్రర్ చేయండి",
+   "Wi-Fi ద్వారా వైర్‌లెస్ రెండో స్క్రీన్"
+  ],
+  "tablet_2": [
+   "AirPlay రిసీవర్. ప్రకటనలు లేవు.",
+   "Mac, iPhone, iPad తో పనిచేస్తుంది"
+  ],
+  "tablet_3": [
+   "Pro ఒకేసారి అన్‌లాక్ చేయండి",
+   "ఫిట్, ఫిల్ లేదా స్ట్రెచ్ · H.265 · 4K వరకు"
+  ],
+  "tablet_4": [
+   "Mac లేదా iPhone నుండి సంగీతం",
+   "కవర్ ఆర్ట్ · ప్లే/పాజ్ · స్కిప్ · సీక్"
+  ],
+  "phone_1": [
+   "AirPlay రిసీవర్. ప్రకటనలు లేవు.",
+   "మీ Mac, iPhone లేదా iPad ను మిర్రర్ చేయండి"
+  ],
+  "phone_2": [
+   "Pro ఒకేసారి అన్‌లాక్ చేయండి",
+   "సబ్‌స్క్రిప్షన్ లేదు. 4K · 60 fps వరకు"
+  ],
+  "phone_3": [
+   "మీ స్క్రీన్, మీ నియమాలు",
+   "ఐచ్ఛిక PIN మరియు పరికర ఆమోదం"
+  ],
+  "tv_1_idle": [
+   "మీ Android TV కి AirPlay",
+   "iPhone, iPad లేదా Mac ను పెద్ద స్క్రీన్‌పై మిర్రర్ చేయండి"
+  ],
+  "tv_2_settings": [
+   "రిమోట్ కోసం తయారైంది",
+   "పేరు, చిత్ర నాణ్యత, Pro ఒకే చోట"
+  ],
+  "tv_3_troubleshooting": [
+   "కనెక్ట్ కానప్పుడు సహాయం",
+   "నెట్‌వర్క్ తనిఖీలు, చిట్కాలు లోపలే"
+  ],
+  "tv_4_onboarding": [
+   "ఒక నిమిషంలో సిద్ధం",
+   "మొదటిసారి తెరిచినప్పుడు చిన్న గైడ్"
+  ],
+  "feature": [
+   "Android కోసం AirPlay రిసీవర్"
+  ]
+ },
+ "th": {
+  "tablet_1": [
+   "มิเรอร์ Mac ไปยัง Android",
+   "จอที่สองไร้สายผ่าน Wi-Fi"
+  ],
+  "tablet_2": [
+   "ตัวรับ AirPlay ไม่มีโฆษณา",
+   "ใช้ได้กับ Mac, iPhone และ iPad"
+  ],
+  "tablet_3": [
+   "ปลดล็อก Pro ครั้งเดียว",
+   "พอดีจอ เต็มจอ หรือยืด · H.265 · สูงสุด 4K"
+  ],
+  "tablet_4": [
+   "สตรีมเพลงจาก Mac หรือ iPhone",
+   "ปกอัลบั้ม · เล่น/หยุด · ข้าม · เลื่อน"
+  ],
+  "phone_1": [
+   "ตัวรับ AirPlay ไม่มีโฆษณา",
+   "มิเรอร์ Mac, iPhone หรือ iPad"
+  ],
+  "phone_2": [
+   "ปลดล็อก Pro ครั้งเดียว",
+   "ไม่ต้องสมัครสมาชิก สูงสุด 4K · 60 fps"
+  ],
+  "phone_3": [
+   "หน้าจอของคุณ กฎของคุณ",
+   "PIN และการอนุมัติอุปกรณ์ (ไม่บังคับ)"
+  ],
+  "tv_1_idle": [
+   "AirPlay ไปยัง Android TV",
+   "มิเรอร์ iPhone, iPad หรือ Mac บนจอใหญ่"
+  ],
+  "tv_2_settings": [
+   "ออกแบบมาเพื่อรีโมท",
+   "ชื่อ คุณภาพภาพ และ Pro ในที่เดียว"
+  ],
+  "tv_3_troubleshooting": [
+   "ช่วยเหลือเมื่อเชื่อมต่อไม่ได้",
+   "มีการตรวจเครือข่ายและคำแนะนำในตัว"
+  ],
+  "tv_4_onboarding": [
+   "พร้อมใช้ในหนึ่งนาที",
+   "คู่มือสั้นๆ เมื่อเปิดครั้งแรก"
+  ],
+  "feature": [
+   "ตัวรับ AirPlay สำหรับ Android"
+  ]
+ },
+ "tr-TR": {
+  "tablet_1": [
+   "Mac'inizi Android'e yansıtın",
+   "Wi-Fi üzerinden kablosuz ikinci ekran"
+  ],
+  "tablet_2": [
+   "AirPlay alıcısı. Reklamsız.",
+   "Mac, iPhone ve iPad ile çalışır"
+  ],
+  "tablet_3": [
+   "Tek ödemeyle Pro'ya geçin",
+   "Sığdır, doldur veya uzat · H.265 · 4K'ya kadar"
+  ],
+  "tablet_4": [
+   "Mac veya iPhone'dan müzik akışı",
+   "Albüm kapağı · oynat/duraklat · atla · sar"
+  ],
+  "phone_1": [
+   "AirPlay alıcısı. Reklamsız.",
+   "Mac, iPhone veya iPad'inizi yansıtın"
+  ],
+  "phone_2": [
+   "Tek ödemeyle Pro'ya geçin",
+   "Abonelik yok. 4K · 60 fps'ye kadar"
+  ],
+  "phone_3": [
+   "Ekranınız, kurallarınız",
+   "İsteğe bağlı PIN ve cihaz onayı"
+  ],
+  "tv_1_idle": [
+   "Android TV'nize AirPlay",
+   "iPhone, iPad veya Mac'i büyük ekrana yansıtın"
+  ],
+  "tv_2_settings": [
+   "Kumanda için tasarlandı",
+   "Ad, görüntü kalitesi ve Pro tek yerde"
+  ],
+  "tv_3_troubleshooting": [
+   "Bağlanmazsa yardım hazır",
+   "Yerleşik ağ kontrolleri ve ipuçları"
+  ],
+  "tv_4_onboarding": [
+   "Bir dakikada hazır",
+   "İlk açılışta kısa bir rehber"
+  ],
+  "feature": [
+   "Android için AirPlay alıcısı"
+  ]
+ },
+ "uk": {
+  "tablet_1": [
+   "Mac на екрані Android",
+   "Бездротовий другий екран через Wi-Fi"
+  ],
+  "tablet_2": [
+   "Приймач AirPlay. Без реклами.",
+   "Працює з Mac, iPhone та iPad"
+  ],
+  "tablet_3": [
+   "Pro — разова покупка",
+   "Вписати, заповнити, розтягнути · H.265 · до 4K"
+  ],
+  "tablet_4": [
+   "Музика з Mac або iPhone",
+   "Обкладинка · пуск/пауза · пропуск · перемотка"
+  ],
+  "phone_1": [
+   "Приймач AirPlay. Без реклами.",
+   "Дублюйте екран Mac, iPhone або iPad"
+  ],
+  "phone_2": [
+   "Pro — разова покупка",
+   "Без підписки. До 4K · 60 fps"
+  ],
+  "phone_3": [
+   "Ваш екран — ваші правила",
+   "PIN і схвалення пристроїв за бажанням"
+  ],
+  "tv_1_idle": [
+   "AirPlay на ваш Android TV",
+   "iPhone, iPad або Mac на великому екрані"
+  ],
+  "tv_2_settings": [
+   "Зручно з пульта",
+   "Назва, якість зображення та Pro в одному місці"
+  ],
+  "tv_3_troubleshooting": [
+   "Допомога, якщо немає з'єднання",
+   "Вбудована перевірка мережі та поради"
+  ],
+  "tv_4_onboarding": [
+   "Готово за хвилину",
+   "Короткий посібник під час першого запуску"
+  ],
+  "feature": [
+   "Приймач AirPlay для Android"
+  ]
+ },
+ "ur": {
+  "tablet_1": [
+   "Mac کی اسکرین Android پر",
+   "Wi-Fi پر وائرلیس دوسری اسکرین"
+  ],
+  "tablet_2": [
+   "AirPlay ریسیور۔ کوئی اشتہار نہیں۔",
+   "Mac، iPhone اور iPad کے ساتھ کام کرتا ہے"
+  ],
+  "tablet_3": [
+   "Pro ایک بار ان لاک کریں",
+   "فٹ، فل یا اسٹریچ · H.265 · 4K تک"
+  ],
+  "tablet_4": [
+   "Mac یا iPhone سے موسیقی",
+   "کور آرٹ · چلائیں/روکیں · اگلا · آگے پیچھے"
+  ],
+  "phone_1": [
+   "AirPlay ریسیور۔ کوئی اشتہار نہیں۔",
+   "اپنا Mac، iPhone یا iPad مرر کریں"
+  ],
+  "phone_2": [
+   "Pro ایک بار ان لاک کریں",
+   "کوئی سبسکرپشن نہیں۔ 4K · 60 fps تک"
+  ],
+  "phone_3": [
+   "آپ کی اسکرین، آپ کے اصول",
+   "اختیاری PIN اور ڈیوائس کی منظوری"
+  ],
+  "tv_1_idle": [
+   "اپنے Android TV پر AirPlay",
+   "iPhone، iPad یا Mac بڑی اسکرین پر"
+  ],
+  "tv_2_settings": [
+   "ریموٹ کے لیے بنایا گیا",
+   "نام، تصویر کا معیار اور Pro ایک ہی جگہ"
+  ],
+  "tv_3_troubleshooting": [
+   "کنکشن نہ ہو تو مدد",
+   "نیٹ ورک چیکس اور تجاویز شامل ہیں"
+  ],
+  "tv_4_onboarding": [
+   "ایک منٹ میں تیار",
+   "پہلی بار کھولنے پر مختصر گائیڈ"
+  ],
+  "feature": [
+   "Android کے لیے AirPlay ریسیور"
+  ]
+ },
+ "vi": {
+  "tablet_1": [
+   "Phản chiếu Mac lên Android",
+   "Màn hình thứ hai không dây qua Wi-Fi"
+  ],
+  "tablet_2": [
+   "Bộ thu AirPlay. Không quảng cáo.",
+   "Dùng với Mac, iPhone và iPad"
+  ],
+  "tablet_3": [
+   "Mở khóa Pro một lần",
+   "Vừa, lấp đầy hoặc kéo giãn · H.265 · đến 4K"
+  ],
+  "tablet_4": [
+   "Phát nhạc từ Mac hoặc iPhone",
+   "Ảnh bìa · phát/dừng · chuyển bài · tua"
+  ],
+  "phone_1": [
+   "Bộ thu AirPlay. Không quảng cáo.",
+   "Phản chiếu Mac, iPhone hoặc iPad"
+  ],
+  "phone_2": [
+   "Mở khóa Pro một lần",
+   "Không thuê bao. Đến 4K · 60 fps"
+  ],
+  "phone_3": [
+   "Màn hình của bạn, luật của bạn",
+   "PIN và phê duyệt thiết bị tùy chọn"
+  ],
+  "tv_1_idle": [
+   "AirPlay lên Android TV",
+   "Phản chiếu iPhone, iPad hoặc Mac lên màn hình lớn"
+  ],
+  "tv_2_settings": [
+   "Thiết kế cho điều khiển",
+   "Tên, chất lượng hình ảnh và Pro ở một nơi"
+  ],
+  "tv_3_troubleshooting": [
+   "Trợ giúp khi không kết nối",
+   "Tích hợp kiểm tra mạng và mẹo"
+  ],
+  "tv_4_onboarding": [
+   "Sẵn sàng trong một phút",
+   "Hướng dẫn ngắn khi mở lần đầu"
+  ],
+  "feature": [
+   "Bộ thu AirPlay cho Android"
+  ]
+ },
+ "zh-CN": {
+  "tablet_1": [
+   "将 Mac 镜像到 Android",
+   "通过 Wi-Fi 的无线副屏"
+  ],
+  "tablet_2": [
+   "AirPlay 接收器，无广告",
+   "支持 Mac、iPhone 和 iPad"
+  ],
+  "tablet_3": [
+   "Pro 一次购买永久解锁",
+   "适应、填充或拉伸 · H.265 · 最高 4K"
+  ],
+  "tablet_4": [
+   "从 Mac 或 iPhone 串流音乐",
+   "专辑封面 · 播放/暂停 · 跳过 · 拖动进度"
+  ],
+  "phone_1": [
+   "AirPlay 接收器，无广告",
+   "镜像 Mac、iPhone 或 iPad"
+  ],
+  "phone_2": [
+   "Pro 一次购买永久解锁",
+   "无需订阅。最高 4K · 60 fps"
+  ],
+  "phone_3": [
+   "你的屏幕，你做主",
+   "可选 PIN 码与设备批准"
+  ],
+  "tv_1_idle": [
+   "AirPlay 到你的 Android TV",
+   "在大屏上镜像 iPhone、iPad 或 Mac"
+  ],
+  "tv_2_settings": [
+   "专为遥控器设计",
+   "名称、画质和 Pro 集中一处"
+  ],
+  "tv_3_troubleshooting": [
+   "连不上时帮你排查",
+   "内置网络检查与提示"
+  ],
+  "tv_4_onboarding": [
+   "一分钟即可就绪",
+   "首次启动的简短引导"
+  ],
+  "feature": [
+   "Android 版 AirPlay 接收器"
+  ]
+ },
+ "zh-TW": {
+  "tablet_1": [
+   "將 Mac 鏡像到 Android",
+   "透過 Wi-Fi 的無線第二螢幕"
+  ],
+  "tablet_2": [
+   "AirPlay 接收器，無廣告",
+   "支援 Mac、iPhone 和 iPad"
+  ],
+  "tablet_3": [
+   "Pro 一次購買永久解鎖",
+   "符合、填滿或延展 · H.265 · 最高 4K"
+  ],
+  "tablet_4": [
+   "從 Mac 或 iPhone 串流音樂",
+   "專輯封面 · 播放/暫停 · 跳過 · 拖曳進度"
+  ],
+  "phone_1": [
+   "AirPlay 接收器，無廣告",
+   "鏡像 Mac、iPhone 或 iPad"
+  ],
+  "phone_2": [
+   "Pro 一次購買永久解鎖",
+   "免訂閱。最高 4K · 60 fps"
+  ],
+  "phone_3": [
+   "你的螢幕，你作主",
+   "可選 PIN 碼與裝置核准"
+  ],
+  "tv_1_idle": [
+   "AirPlay 到你的 Android TV",
+   "在大螢幕上鏡像 iPhone、iPad 或 Mac"
+  ],
+  "tv_2_settings": [
+   "專為遙控器設計",
+   "名稱、畫質與 Pro 集中一處"
+  ],
+  "tv_3_troubleshooting": [
+   "連不上時有幫手",
+   "內建網路檢查與提示"
+  ],
+  "tv_4_onboarding": [
+   "一分鐘即可就緒",
+   "首次啟動的簡短導覽"
+  ],
+  "feature": [
+   "Android 專用 AirPlay 接收器"
+  ]
+ },
+ "zu": {
+  "tablet_1": [
+   "Bonisa i-Mac yakho ku-Android",
+   "Isikrini sesibili esingenantambo nge-Wi-Fi"
+  ],
+  "tablet_2": [
+   "Isamukeli se-AirPlay. Azikho izikhangiso.",
+   "Isebenza ne-Mac, iPhone ne-iPad"
+  ],
+  "tablet_3": [
+   "Vula i-Pro kanye kuphela",
+   "Lingana, gcwalisa noma yelula · H.265 · kufika ku-4K"
+  ],
+  "tablet_4": [
+   "Umculo usuka ku-Mac noma ku-iPhone",
+   "Isithombe sekhava · dlala/misa · yeqa · funa"
+  ],
+  "phone_1": [
+   "Isamukeli se-AirPlay. Azikho izikhangiso.",
+   "Bonisa i-Mac, iPhone noma iPad yakho"
+  ],
+  "phone_2": [
+   "Vula i-Pro kanye kuphela",
+   "Akukho kubhalisela kokukhokha. Kufika ku-4K · 60 fps"
+  ],
+  "phone_3": [
+   "Isikrini sakho, imithetho yakho",
+   "I-PIN ongayikhetha nokugunyaza amadivayisi"
+  ],
+  "tv_1_idle": [
+   "I-AirPlay ku-Android TV yakho",
+   "Bonisa i-iPhone, iPad noma Mac esikrinini esikhulu"
+  ],
+  "tv_2_settings": [
+   "Kwenzelwe irimothi",
+   "Igama, ikhwalithi yesithombe ne-Pro ndawonye"
+  ],
+  "tv_3_troubleshooting": [
+   "Usizo uma ingaxhumi",
+   "Ukuhlola inethiwekhi namathiphu kwakhelwe ngaphakathi"
+  ],
+  "tv_4_onboarding": [
+   "Ilungile ngomzuzu",
+   "Umhlahlandlela omfushane lapho uqala ukuvula"
+  ],
+  "feature": [
+   "Isamukeli se-AirPlay se-Android"
+  ]
+ }
+}
