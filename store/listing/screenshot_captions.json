@@ -1,0 +1,42 @@
+{
+ "de-DE": {
+  "tablet_1": ["Mac auf Android spiegeln", "Kabelloser Zweitbildschirm über WLAN"],
+  "tablet_2": ["AirPlay-Empfänger. Ohne Werbung.", "Für Mac, iPhone und iPad"],
+  "tablet_3": ["Pro einmalig freischalten", "Einpassen, füllen, strecken · H.265 · bis 4K"],
+  "phone_1": ["AirPlay-Empfänger. Ohne Werbung.", "Mac, iPhone oder iPad spiegeln"],
+  "phone_2": ["Pro einmalig freischalten", "Kein Abo. Bis 4K · 60 fps"],
+  "phone_3": ["Dein Bildschirm, deine Regeln", "Optionale PIN und Gerätefreigabe"]
+ },
+ "fr-FR": {
+  "tablet_1": ["Recopiez votre Mac sur Android", "Second écran sans fil en Wi-Fi"],
+  "tablet_2": ["Récepteur AirPlay sans pub", "Compatible Mac, iPhone et iPad"],
+  "tablet_3": ["Pro en achat unique", "Ajuster, remplir, étirer · H.265 · jusqu'à 4K"],
+  "phone_1": ["Récepteur AirPlay sans pub", "Recopiez votre Mac, iPhone ou iPad"],
+  "phone_2": ["Pro en achat unique", "Sans abonnement. Jusqu'à 4K · 60 i/s"],
+  "phone_3": ["Votre écran, vos règles", "Code PIN et validation des appareils"]
+ },
+ "es-ES": {
+  "tablet_1": ["Duplica tu Mac en Android", "Segunda pantalla inalámbrica por Wi-Fi"],
+  "tablet_2": ["Receptor AirPlay sin anuncios", "Funciona con Mac, iPhone y iPad"],
+  "tablet_3": ["Pro con pago único", "Ajustar, rellenar o estirar · H.265 · hasta 4K"],
+  "phone_1": ["Receptor AirPlay sin anuncios", "Duplica tu Mac, iPhone o iPad"],
+  "phone_2": ["Pro con pago único", "Sin suscripción. Hasta 4K · 60 fps"],
+  "phone_3": ["Tu pantalla, tus reglas", "PIN opcional y aprobación de dispositivos"]
+ },
+ "pt-BR": {
+  "tablet_1": ["Espelhe seu Mac no Android", "Segunda tela sem fio pelo Wi-Fi"],
+  "tablet_2": ["Receptor AirPlay sem anúncios", "Funciona com Mac, iPhone e iPad"],
+  "tablet_3": ["Pro com compra única", "Ajustar, preencher ou esticar · H.265 · até 4K"],
+  "phone_1": ["Receptor AirPlay sem anúncios", "Espelhe seu Mac, iPhone ou iPad"],
+  "phone_2": ["Pro com compra única", "Sem assinatura. Até 4K · 60 fps"],
+  "phone_3": ["Sua tela, suas regras", "PIN opcional e aprovação de aparelhos"]
+ },
+ "ja-JP": {
+  "tablet_1": ["MacをAndroidにミラーリング", "Wi-Fiでワイヤレスのセカンドスクリーン"],
+  "tablet_2": ["広告なしのAirPlayレシーバー", "Mac・iPhone・iPadに対応"],
+  "tablet_3": ["Proは買い切り", "フィット・フィル・ストレッチ・H.265・最大4K"],
+  "phone_1": ["広告なしのAirPlayレシーバー", "Mac・iPhone・iPadをミラーリング"],
+  "phone_2": ["Proは買い切り", "サブスクなし・最大4K・60fps"],
+  "phone_3": ["画面の主導権はあなたに", "PINと接続の許可（オプション）"]
+ }
+}

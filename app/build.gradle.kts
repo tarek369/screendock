@@ -29,6 +29,9 @@ android {
         // Test builds only: `./gradlew assembleRelease -PtouchDevUnlock=true` lets touch control
         // run without Pro (for testing on a device without a purchase). Always false otherwise.
         buildConfigField("boolean", "TOUCH_DEV_UNLOCK", (project.findProperty("touchDevUnlock") == "true").toString())
+        // Test builds only: `-PfreeLimitTestSeconds=90` shortens the free session to 90 s (2-min
+        // break) and ignores a Pro purchase, to test the limit and the "ends soon" warning. 0 otherwise.
+        buildConfigField("long", "FREE_LIMIT_TEST_SECONDS", "${(project.findProperty("freeLimitTestSeconds") ?: "0")}L")
 
         // NFR-5: ABIs — arm64-v8a + armeabi-v7a for devices; x86_64 (emulator) is
         // added for debug builds only, keeping the release bundle small.

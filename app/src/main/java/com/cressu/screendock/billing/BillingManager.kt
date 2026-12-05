@@ -401,7 +401,7 @@ class BillingManager(
     }
 
     private fun setEntitlement(owned: Boolean) {
-        AirPlayService.proUnlocked.value = owned
+        AirPlayService.proUnlocked.value = com.cressu.screendock.service.FreeLimitTest.pro(owned)
         scope.launch {
             runCatching { repository.updateProUnlocked(owned) }
                 .onFailure { Log.w(TAG, "persist entitlement failed: ${it.message}") }

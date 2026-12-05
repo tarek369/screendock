@@ -20,6 +20,7 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -32,7 +33,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.platform.LocalView
@@ -362,6 +365,7 @@ private fun MediaContent(
     onBuyPro: () -> Unit,
 ) {
     val remoteControlsReady by AirPlayService.remoteControlsReady.collectAsState()
+    Box(Modifier.fillMaxSize()) {
     AnimatedContent(
         targetState = mode,
         transitionSpec = {
@@ -382,6 +386,14 @@ private fun MediaContent(
             MediaMode.VIDEO -> VideoScreen(player = hlsPlayer)
             MediaMode.NONE -> IdleScreen(ui = idle, actions = idleActions)
         }
+    }
+    if (mode == MediaMode.MIRROR || mode == MediaMode.VIDEO) {
+        FreeTimeWarning(
+            pro = idle.pro,
+            onBuyPro = onBuyPro,
+            modifier = Modifier.align(Alignment.BottomCenter).padding(24.dp),
+        )
+    }
     }
 }
 

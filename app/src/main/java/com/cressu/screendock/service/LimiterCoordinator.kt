@@ -30,10 +30,13 @@ class LimiterCoordinator(
     private val onCooldownChanged: (Long) -> Unit,
     /** Budget used up: end the active session now. */
     private val onExhausted: () -> Unit,
+    /** Free time ends soon: wall-clock ms the session will end at (0 = no warning). */
+    private val onEndingSoon: (Long) -> Unit = {},
 ) {
     private val lock = Any()
     private var state = LimiterState()
     private var lastAccrueElapsed = 0L
+    private var warned = false
     private var job: Job? = null
     private var expiryJob: Job? = null
     private val saveMutex = Mutex()
@@ -54,6 +57,7 @@ class LimiterCoordinator(
         synchronized(lock) {
             if (count && job == null) {
                 lastAccrueElapsed = elapsedClock()
+                warned = false
                 job = scope.launch { countLoop() }
             } else if (!count && job != null) {
                 accrueLocked()
@@ -61,7 +65,7 @@ class LimiterCoordinator(
                 persist()
             }
         }
-        if (!count) publishCooldown()
+        if (!count) { onEndingSoon(0L); publishCooldown() }
     }
 
     /** Pro user: drop any enforcement signal (state is kept for if the entitlement lapses). */
@@ -81,7 +85,8 @@ class LimiterCoordinator(
         while (scope.isActive) {
             val remaining = synchronized(lock) { limiter.budgetRemainingMs(state, wallClock(), elapsedClock()) }
             if (remaining <= 0L) { exhaust(); return }
-            delay(remaining.coerceIn(250L, TICK_MS))
+            warnIfEndingSoon(remaining)
+            delay(EndingSoonPolicy.nextCheckDelayMs(remaining, synchronized(lock) { warned }, TICK_MS))
             val exhausted = synchronized(lock) {
                 accrueLocked()
                 limiter.budgetRemainingMs(state, wallClock(), elapsedClock()) <= 0L
@@ -91,10 +96,21 @@ class LimiterCoordinator(
         }
     }
 
+    private fun warnIfEndingSoon(remainingMs: Long) {
+        val fire = synchronized(lock) {
+            EndingSoonPolicy.shouldWarn(remainingMs, warned).also { if (it) warned = true }
+        }
+        if (fire) {
+            Log.i(TAG, "free time ends soon: ${remainingMs / 1000}s left")
+            onEndingSoon(wallClock() + remainingMs)
+        }
+    }
+
     private suspend fun exhaust() {
         Log.i(TAG, "free-tier budget exhausted")
         synchronized(lock) { accrueLocked(); job = null }
         persistNow()
+        onEndingSoon(0L)
         publishCooldown()
         onExhausted()
     }

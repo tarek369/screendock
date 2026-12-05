@@ -31,12 +31,14 @@
     <string name="pro_purchase_pending">Kauf ausstehend…</string>
     <string name="pro_purchase_pending_hint">Google Play verarbeitet deine Zahlung noch. Pro wird automatisch freigeschaltet, sobald sie abgeschlossen ist.</string>
     <string name="pro_card_title">ScreenDock Pro</string>
-    <string name="pro_card_body">Unbegrenzte Spiegelung und AirPlay-Videos. Gratis: %1$d Minuten, dann %2$d Minuten Pause. Musik ist immer gratis.</string>
+    <string name="pro_card_body">Unbegrenzte Spiegelung und AirPlay-Videos auf allen Geräten mit deinem Google-Konto. Einmaliger Kauf, kein Abo. Gratis: %1$d Minuten, dann %2$d Minuten Pause. Musik ist immer gratis.</string>
     <string name="pro_unlocked">Freigeschaltet – danke, dass du ScreenDock unterstützt!</string>
-    <string name="nudge_title">Sitzungslimit erreicht</string>
-    <string name="nudge_body">Gratis-Sitzungen dauern %1$d Minuten. ScreenDock Pro schaltet unbegrenzte Spiegelung frei – einmaliger Kauf, kein Abo.</string>
-    <string name="cooldown_title">Limit der Gratis-Sitzung erreicht</string>
-    <string name="cooldown_body">Die nächste Gratis-Sitzung ist in %1$s möglich. Mit Pro spiegelst du ohne Limit.</string>
+    <string name="nudge_title">Ohne Limit weiterschauen</string>
+    <string name="nudge_body">Gratis-Sitzungen dauern %1$d Minuten. ScreenDock Pro schaltet unbegrenzte Spiegelung und AirPlay-Videos auf allen Geräten mit deinem Google-Konto frei. Einmaliger Kauf, kein Abo.</string>
+    <string name="free_ending_title">Gratis-Spiegelung endet in %1$s</string>
+    <string name="free_ending_body">Mit Pro ohne Limit weiterschauen. Einmaliger Kauf, kein Abo, auf allen Geräten mit deinem Google-Konto.</string>
+    <string name="cooldown_title">Gratis-Zeit vorbei – mit Pro weiterschauen</string>
+    <string name="cooldown_body">Nächste Gratis-Sitzung in %1$s. Pro schaltet unbegrenzte Spiegelung und AirPlay-Videos auf allen Geräten mit deinem Google-Konto frei. Einmaliger Kauf, kein Abo.</string>
 
     <!-- Scale mode -->
     <string name="scale_fit">Einpassen</string>

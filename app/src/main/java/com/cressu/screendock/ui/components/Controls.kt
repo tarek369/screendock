@@ -40,13 +40,14 @@ fun SwitchRow(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
-    val shape = RoundedCornerShape(14.dp)
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .focusGlow(shape, focusedScale = 1.02f)
+            .focusHighlight()
             .toggleable(
                 value = checked,
+                interactionSource = null,
+                indication = null, // focus is shown by focusHighlight; the default grey box looks broken on TV
                 enabled = enabled,
                 role = Role.Switch,
                 onValueChange = onCheckedChange,

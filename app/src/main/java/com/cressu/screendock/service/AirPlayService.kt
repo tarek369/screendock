@@ -139,9 +139,10 @@ class AirPlayService : Service(), RaopCallbackHandler {
         audioFocus = AudioFocusController(applicationContext)
         hls = HlsPlayerController(applicationContext, { activeHandle }, { onHlsFinished() })
         limiter = LimiterCoordinator(
-            scope = scope, repo = settingsRepo,
+            scope = scope, repo = settingsRepo, limiter = FreeLimitTest.limiter(),
             onCooldownChanged = { until -> _cooldownUntilMs.value = if (proUnlocked.value) 0L else until },
             onExhausted = ::onLimitExhausted,
+            onEndingSoon = { endsAt -> _freeEndsAtMs.value = if (proUnlocked.value) 0L else endsAt },
         )
         scope.launch { hls.player.collect { _hlsPlayer.value = it } }
         scope.launch {
@@ -304,7 +305,7 @@ class AirPlayService : Service(), RaopCallbackHandler {
         }
         val settings = settingsRepo.current()
         settingsNow = settings
-        proUnlocked.value = proUnlocked.value || settings.proUnlocked
+        proUnlocked.value = FreeLimitTest.pro(proUnlocked.value || settings.proUnlocked)
         limiter.load()
         allowedDevices = settingsRepo.allowedDevices()
 
@@ -1009,6 +1010,10 @@ class AirPlayService : Service(), RaopCallbackHandler {
         /** True right after a session is ended by the free-tier limit. */
         val sessionLimitHit: StateFlow<Boolean> = _sessionLimitHit
         fun clearSessionLimitHit() { _sessionLimitHit.value = false }
+
+        private val _freeEndsAtMs = MutableStateFlow(0L)
+        /** Wall-clock ms the current free session ends at, set in its last minute (0 = no warning). */
+        val freeEndsAtMs: StateFlow<Long> = _freeEndsAtMs
 
         /** Exposed for the Activity to forward the display Surface to the decoder pipeline. */
         @Volatile var videoRenderer: VideoRenderer? = null
