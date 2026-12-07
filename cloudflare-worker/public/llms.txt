@@ -12,6 +12,7 @@
 - [AirPlay music to Android](https://screendock.cressu.com/airplay-audio/): audio streaming including Apple Lossless
 - [AirPlay to an Android classroom display](https://screendock.cressu.com/classroom/): iPad, iPhone and Mac to Android interactive panels and classroom TVs; room naming, PIN, school Wi-Fi (mDNS) requirements
 - [Not showing in Screen Mirroring](https://screendock.cressu.com/help/not-showing/): troubleshooting steps
+- [AirPlay not working with a VPN](https://screendock.cressu.com/help/vpn/): why VPNs hide the receiver and how to fix it
 - [AirScreen alternative](https://screendock.cressu.com/alternatives/airscreen/) and [Mirroring360 alternative](https://screendock.cressu.com/alternatives/mirroring360/)
 - [Google Play](https://play.google.com/store/apps/details?id=com.cressu.screendock): install the app
 - [Source code](https://github.com/tarek369/screendock): GPLv3 repository

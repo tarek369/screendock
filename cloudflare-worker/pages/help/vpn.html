@@ -1,0 +1,44 @@
+<!--meta {"path": "/help/vpn/", "title": "AirPlay Not Working With a VPN? Why, and How to Fix It | ScreenDock", "description": "A VPN on your iPhone, Mac or Android hides the devices from each other, so AirPlay and Screen Mirroring can't find the receiver. Here is why, and four ways to fix it.", "crumb": "AirPlay and VPNs", "published": "2026-12-07", "modified": "2026-12-07"} -->
+  <h1>AirPlay not working with a VPN: why, and how to fix it</h1>
+  <p class="lede">If AirPlay or Screen Mirroring can't find your TV, tablet or speaker while a VPN is on, the VPN is almost always the cause. AirPlay only works between devices on the same local network, and a VPN can take your device off it. Turning the VPN off fixes it at once; the steps below let you keep it on.</p>
+
+  <h2>Why a VPN breaks AirPlay</h2>
+  <p>Before anything is mirrored, the iPhone, iPad or Mac looks for receivers on your home network using a small local service called Bonjour (mDNS). Then it connects to the receiver's local IP address directly. A VPN that sends <i>all</i> traffic through its tunnel also sends those local requests away from your home network, so:</p>
+  <ul>
+    <li>the receiver never appears in the Screen Mirroring or AirPlay list, or</li>
+    <li>it appears, but connecting fails or stops after a few seconds.</li>
+  </ul>
+  <p>This happens whichever device runs the VPN: the Apple sender, or the Android TV, phone or tablet that receives.</p>
+
+  <h2>How to fix it</h2>
+  <ol class="fix-list">
+    <li>
+      <h2>Turn the VPN off while you mirror</h2>
+      <p>The quickest test. On iPhone or iPad: Settings → VPN, or turn it off in the VPN app. On a Mac: System Settings → VPN, or the VPN app's menu bar icon. On Android: Settings → Network &amp; internet → VPN. If the receiver shows up right away, the VPN was the cause.</p>
+    </li>
+    <li>
+      <h2>Allow local network access in the VPN app</h2>
+      <p>Many VPN apps have a setting that keeps local traffic on your home network. It is usually called <i>Allow LAN access</i>, <i>Local network sharing</i>, <i>Bypass local network</i> or <i>Allow local network</i>. Turn it on, reconnect the VPN, then open Screen Mirroring again.</p>
+    </li>
+    <li>
+      <h2>Exclude the receiver app with split tunneling</h2>
+      <p>On the Android side, most VPN apps let you choose apps that skip the VPN (often called <i>split tunneling</i> or <i>app exclusions</i>). Add your AirPlay receiver app, such as ScreenDock, to that list.</p>
+    </li>
+    <li>
+      <h2>Check for apps that act as a VPN</h2>
+      <p>On Android, some ad blockers, firewalls and private DNS apps use the VPN slot without being a VPN service. If Android shows a key icon in the status bar, one of them is active. Turn it off or exclude the receiver app. Work and school phones may have a VPN set up by the organization that you can't change; use a different device or ask your IT team.</p>
+    </li>
+  </ol>
+
+  <h2>A VPN on the router is fine</h2>
+  <p>If the VPN runs on your router instead of on each device, the iPhone and the receiver are still on the same local network and AirPlay works normally.</p>
+
+  <h2>Using ScreenDock?</h2>
+  <p>ScreenDock checks for a VPN on the Android device. If nothing has connected after two minutes, its help card says when a VPN is on and what to change. If you've turned VPNs off and the receiver still doesn't show up, work through <a href="/help/not-showing/">the other fixes</a>: same Wi-Fi network, router isolation and battery settings.</p>
+
+  <h2>Related guides</h2>
+  <ul class="related">
+    <li><a href="/help/not-showing/">AirPlay not showing on Android TV or tablet: fixes</a></li>
+    <li><a href="/android-tv/">AirPlay to Android TV and Google TV</a></li>
+    <li><a href="/iphone-to-android/">Mirror an iPhone or iPad to Android</a></li>
+  </ul>

@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AirPlay Not Working With a VPN? Why, and How to Fix It | ScreenDock</title>
+<meta name="description" content="A VPN on your iPhone, Mac or Android hides the devices from each other, so AirPlay and Screen Mirroring can't find the receiver. Here is why, and four ways to fix it.">
+<link rel="canonical" href="https://screendock.cressu.com/help/vpn/">
+<meta name="theme-color" content="#F3F4F6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E0F12" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:title" content="AirPlay Not Working With a VPN? Why, and How to Fix It | ScreenDock">
+<meta property="og:description" content="A VPN on your iPhone, Mac or Android hides the devices from each other, so AirPlay and Screen Mirroring can't find the receiver. Here is why, and four ways to fix it.">
+<meta property="og:url" content="https://screendock.cressu.com/help/vpn/">
+<meta property="og:image" content="https://screendock.cressu.com/assets/og.png">
+<meta property="og:image:width" content="1024">
+<meta property="og:image:height" content="500">
+<meta property="og:image:alt" content="ScreenDock, the AirPlay receiver for Android">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/icon.webp" type="image/webp">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="preload" href="/assets/fonts/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "TechArticle",
+   "@id": "https://screendock.cressu.com/help/vpn/#article",
+   "headline": "AirPlay not working with a VPN: why, and how to fix it",
+   "description": "A VPN on your iPhone, Mac or Android hides the devices from each other, so AirPlay and Screen Mirroring can't find the receiver. Here is why, and four ways to fix it.",
+   "url": "https://screendock.cressu.com/help/vpn/",
+   "inLanguage": "en",
+   "datePublished": "2026-12-07",
+   "dateModified": "2026-12-07",
+   "author": {
+    "@id": "https://screendock.cressu.com/#org"
+   },
+   "publisher": {
+    "@id": "https://screendock.cressu.com/#org"
+   },
+   "about": {
+    "@id": "https://screendock.cressu.com/#app"
+   },
+   "isPartOf": {
+    "@id": "https://screendock.cressu.com/#site"
+   },
+   "image": "https://screendock.cressu.com/assets/og.png",
+   "mainEntityOfPage": "https://screendock.cressu.com/help/vpn/",
+   "breadcrumb": {
+    "@id": "https://screendock.cressu.com/help/vpn/#breadcrumb"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "@id": "https://screendock.cressu.com/help/vpn/#breadcrumb",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "ScreenDock",
+     "item": "https://screendock.cressu.com/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "AirPlay and VPNs",
+     "item": "https://screendock.cressu.com/help/vpn/"
+    }
+   ]
+  }
+ ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="wrap nav">
+  <a class="brand" href="/" aria-label="ScreenDock home"><img src="/assets/icon.webp" alt="" width="34" height="34">ScreenDock</a>
+  <nav class="nav-links" aria-label="Main">
+    <a class="hide-sm" href="/#guides">Guides</a>
+    <a class="hide-sm" href="/compare/">Compare</a>
+    <a class="hide-sm" href="/mac/">Touch for Mac</a>
+    <a class="btn-small" href="https://play.google.com/store/apps/details?id=com.cressu.screendock&amp;referrer=utm_source%3Dwebsite%26utm_medium%3Dhelp_vpn_nav" data-play>Get the app</a>
+  </nav>
+</header>
+
+<main id="main" class="wrap guide">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">ScreenDock</a> <span aria-hidden="true">/</span> <span aria-current="page">AirPlay and VPNs</span></nav>
+  <h1>AirPlay not working with a VPN: why, and how to fix it</h1>
+  <p class="byline">By Cressu, makers of ScreenDock · Updated <time datetime="2026-12-07">December 7, 2026</time></p>
+  <p class="lede">If AirPlay or Screen Mirroring can't find your TV, tablet or speaker while a VPN is on, the VPN is almost always the cause. AirPlay only works between devices on the same local network, and a VPN can take your device off it. Turning the VPN off fixes it at once; the steps below let you keep it on.</p>
+
+  <h2>Why a VPN breaks AirPlay</h2>
+  <p>Before anything is mirrored, the iPhone, iPad or Mac looks for receivers on your home network using a small local service called Bonjour (mDNS). Then it connects to the receiver's local IP address directly. A VPN that sends <i>all</i> traffic through its tunnel also sends those local requests away from your home network, so:</p>
+  <ul>
+    <li>the receiver never appears in the Screen Mirroring or AirPlay list, or</li>
+    <li>it appears, but connecting fails or stops after a few seconds.</li>
+  </ul>
+  <p>This happens whichever device runs the VPN: the Apple sender, or the Android TV, phone or tablet that receives.</p>
+
+  <h2>How to fix it</h2>
+  <ol class="fix-list">
+    <li>
+      <h2>Turn the VPN off while you mirror</h2>
+      <p>The quickest test. On iPhone or iPad: Settings → VPN, or turn it off in the VPN app. On a Mac: System Settings → VPN, or the VPN app's menu bar icon. On Android: Settings → Network &amp; internet → VPN. If the receiver shows up right away, the VPN was the cause.</p>
+    </li>
+    <li>
+      <h2>Allow local network access in the VPN app</h2>
+      <p>Many VPN apps have a setting that keeps local traffic on your home network. It is usually called <i>Allow LAN access</i>, <i>Local network sharing</i>, <i>Bypass local network</i> or <i>Allow local network</i>. Turn it on, reconnect the VPN, then open Screen Mirroring again.</p>
+    </li>
+    <li>
+      <h2>Exclude the receiver app with split tunneling</h2>
+      <p>On the Android side, most VPN apps let you choose apps that skip the VPN (often called <i>split tunneling</i> or <i>app exclusions</i>). Add your AirPlay receiver app, such as ScreenDock, to that list.</p>
+    </li>
+    <li>
+      <h2>Check for apps that act as a VPN</h2>
+      <p>On Android, some ad blockers, firewalls and private DNS apps use the VPN slot without being a VPN service. If Android shows a key icon in the status bar, one of them is active. Turn it off or exclude the receiver app. Work and school phones may have a VPN set up by the organization that you can't change; use a different device or ask your IT team.</p>
+    </li>
+  </ol>
+
+  <h2>A VPN on the router is fine</h2>
+  <p>If the VPN runs on your router instead of on each device, the iPhone and the receiver are still on the same local network and AirPlay works normally.</p>
+
+  <h2>Using ScreenDock?</h2>
+  <p>ScreenDock checks for a VPN on the Android device. If nothing has connected after two minutes, its help card says when a VPN is on and what to change. If you've turned VPNs off and the receiver still doesn't show up, work through <a href="/help/not-showing/">the other fixes</a>: same Wi-Fi network, router isolation and battery settings.</p>
+
+  <h2>Related guides</h2>
+  <ul class="related">
+    <li><a href="/help/not-showing/">AirPlay not showing on Android TV or tablet: fixes</a></li>
+    <li><a href="/android-tv/">AirPlay to Android TV and Google TV</a></li>
+    <li><a href="/iphone-to-android/">Mirror an iPhone or iPad to Android</a></li>
+  </ul>
+
+  <aside class="guide-cta" aria-label="Get ScreenDock">
+    <a class="play-badge" href="https://play.google.com/store/apps/details?id=com.cressu.screendock&amp;referrer=utm_source%3Dwebsite%26utm_medium%3Dhelp_vpn_footer" data-play>
+      <img src="/assets/google-play-badge.png" alt="Get ScreenDock on Google Play" width="646" height="250" loading="lazy">
+    </a>
+    <p class="cta-note"><b>Free to install.</b><br>No ads, no account, no subscription.</p>
+  </aside>
+  <p class="updated">Updated <time datetime="2026-12-07">December 7, 2026</time></p>
+</main>
+
+<footer>
+  <div class="wrap">
+    <nav aria-label="Footer">
+      <a href="/">Home</a>
+      <a href="/android-tv/">Android TV</a>
+      <a href="/iphone-to-android/">iPhone &amp; iPad</a>
+      <a href="/mac-to-android-tablet/">Mac second screen</a>
+      <a href="/airplay-audio/">Music</a>
+      <a href="/classroom/">Classrooms</a>
+      <a href="/help/not-showing/">Not showing up?</a>
+      <a href="/mac/">Touch for Mac</a>
+      <a href="/compare/">Compare apps</a>
+      <a href="/privacy">Privacy</a>
+      <a href="mailto:tarek@cressu.com">Contact</a>
+    </nav>
+    <div class="featured-on">
+    <a href="https://launchdog.dev/p/screendock?ref=badge"><img loading="lazy" decoding="async" src="https://launchdog.dev/badges/screendock.svg" alt="Launching on Launchdog" width="200" height="54"></a>
+    <a href="https://www.tinyshelf.co/?ref=screendock.cressu.com" title="Featured on TinyShelf"><img loading="lazy" decoding="async" src="https://www.tinyshelf.co/badge/tinyshelf-badge-dark-f4d1216a.svg" alt="Featured on TinyShelf" width="216" height="64"/></a>
+    <a href="https://twelve.tools" target="_blank"><img loading="lazy" decoding="async" src="https://twelve.tools/badge2-dark.svg" alt="Featured on Twelve Tools" width="148" height="40"></a>
+    <a href="https://must.tools" target="_blank"><img loading="lazy" decoding="async" src="https://must.tools/badge/badge_dark.svg" alt="Featured on must.tools" width="200" height="54" /></a>
+    <a href="https://openhunts.com" target="_blank" title="OpenHunts Club"><img alt="OpenHunts Club Member" src="https://cdn.openhunts.com/badges/club.webp" width="195" height="105" loading="lazy" decoding="async"></a>
+    <a href="https://openlaunch.co"><img loading="lazy" decoding="async" src="https://openlaunch.co/badge.webp" alt="Featured on OpenLaunch" title="Featured on OpenLaunch — weekly product launches" width="160" height="45"></a>
+    <a href="https://startupfa.me/s/screendock-1?utm_source=screendock.cressu.com" target="_blank"><img loading="lazy" decoding="async" src="https://startupfa.me/badges/featured-badge-small.webp" alt="ScreenDock - Featured on Startup Fame" width="224" height="36" /></a>
+    <a href="https://spotstartups.com" target="_blank"><img loading="lazy" decoding="async" src="https://spotstartups.com/assets/badges/spotstartups.com_badge_light.svg" width="175" height="55" alt="Featured on Spot Startups - A Free Product Hunt Alternative" /></a>
+    <a href="https://smollaunch.com" target="_blank" rel="noopener"><img src="https://smollaunch.com/badges/featured.svg" alt="ScreenDock — Featured on Smol Launch" loading="lazy" decoding="async" width="250" height="60" /></a>
+    <a href="https://findly.tools/screendock?utm_source=screendock" target="_blank" rel="noopener noreferrer"><img loading="lazy" decoding="async" src="https://findly.tools/badges/findly-tools-badge-light.svg" alt="Featured on Findly.tools" width="175" height="55" /></a>
+    <a href="https://huzzler.so/products/hFQkaO9WMF/screendock-cressu-com?utm_source=huzzler_product_website&amp;utm_medium=badge&amp;utm_campaign=free_listing" target="_blank" rel="noopener noreferrer"><img loading="lazy" decoding="async" alt="Huzzler Embed Badge" src="https://huzzler.so/assets/images/embeddable-badges/featured.png" width="159" height="55" /></a>
+    <a href="https://ideakiln.com/ideas/screendock" target="_blank" rel="noopener"><img loading="lazy" decoding="async" src="https://ideakiln.com/light.svg" alt="Featured on Idea Kiln" width="200" height="54" /></a>
+    <a class="hypestar-badge hypestar-badge--auto" data-hypestar-theme="auto" href="https://hypestar.org/?utm_source=supporter_badge&amp;utm_medium=referral&amp;utm_campaign=hype_star_badge" target="_blank" rel="noopener nofollow"><img class="hypestar-badge__image" src="https://hypestar.org/badges/support-hype-star-auto-v2.svg" alt="Verified" width="140" height="24" loading="lazy" decoding="async"></a>
+    <a href="https://launchator.com" target="_blank">Launchator</a>
+    </div>
+    <p>© 2026 Cressu. ScreenDock is an independent open-source project (GPLv3) and is not affiliated with Apple Inc. AirPlay, Mac, iPhone and iPad are trademarks of Apple Inc. Other product names are trademarks of their owners and are used here only to identify their products.</p>
+  </div>
+</footer>
+</body>
+</html>
