@@ -32,7 +32,7 @@ const PRIVACY = `<!DOCTYPE html>
 <body>
 <main>
   <h1>Privacy Policy</h1>
-  <p class="muted">Effective date: September 19, 2026 · Last updated: November 17, 2026 · Applies to the ScreenDock Android application</p>
+  <p class="muted">Effective date: September 19, 2026 · Last updated: December 7, 2026 · Applies to the ScreenDock Android application</p>
 
   <h2>1. Who we are</h2>
   <p>ScreenDock ("the app") is developed and operated by Cressu ("we", "us"). It turns an Android device into an AirPlay receiver so that Apple devices can mirror their screen or stream audio to it.</p>
@@ -64,6 +64,7 @@ const PRIVACY = `<!DOCTYPE html>
 
   <h2>7. Third parties</h2>
   <p>The app contains no third-party analytics, advertising, or tracking SDKs. The only third-party service involved is Google Play, which handles distribution and payment. The Google Play Billing library built into the app (used for the optional Pro purchase) sends its own diagnostic data to Google; that data is handled under <a href="https://policies.google.com/privacy">Google's privacy policy</a>, and we do not receive it.</p>
+  <p>Our website, screendock.cressu.com, uses Cloudflare Web Analytics to count page views. It sets no cookies, does not track you across sites and does not store your IP address. The app itself contains none of this.</p>
 
   <h2>8. Open source</h2>
   <p>ScreenDock is open source under GPLv3. You can inspect exactly how it handles data by reading the source code.</p>
@@ -74,6 +75,7 @@ const PRIVACY = `<!DOCTYPE html>
   <h2>10. Contact</h2>
   <p>Questions or requests: <a href="mailto:tarek@cressu.com">tarek@cressu.com</a></p>
 </main>
+<script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "07e1a1632ef74a67ad11c9a2372bad27"}'></script>
 </body>
 </html>`;
 

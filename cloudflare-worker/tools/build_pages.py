@@ -108,6 +108,7 @@ LAYOUT = """<!doctype html>
     <p>© 2026 Cressu. ScreenDock is an independent open-source project (GPLv3) and is not affiliated with Apple Inc. AirPlay, Mac, iPhone and iPad are trademarks of Apple Inc. Other product names are trademarks of their owners and are used here only to identify their products.</p>
   </div>
 </footer>
+<script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{{"token": "07e1a1632ef74a67ad11c9a2372bad27"}}'></script>
 </body>
 </html>
 """
