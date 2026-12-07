@@ -1,0 +1,57 @@
+<!--meta {"path": "/classroom/", "title": "AirPlay to an Android classroom display | ScreenDock", "description": "Mirror an iPad, iPhone or Mac to an Android interactive display or classroom TV with an AirPlay receiver app. No PC, no Apple TV, no cables.", "crumb": "Classroom displays", "published": "2026-12-07", "modified": "2026-12-07"} -->
+  <h1>AirPlay to an Android classroom display</h1>
+  <p class="lede">Most interactive displays and classroom TVs run Android, but iPads and Macs can't AirPlay to them out of the box. Install ScreenDock on the display and it appears in Screen Mirroring like an Apple TV would. No PC next to the board, no Apple TV, no HDMI cable across the room.</p>
+
+  <figure>
+    <div class="device tv"><div class="screen"><img src="/assets/tv-idle-v2.webp" alt="ScreenDock ready to receive on a large Android display" width="1200" height="675"></div></div>
+    <figcaption>Name each display after its room, so teachers pick the right one.</figcaption>
+  </figure>
+
+  <h2>Which displays work</h2>
+  <p>Any display or box that runs Android 7.0 or newer and has the Google Play Store:</p>
+  <ul>
+    <li>Interactive flat panels with Google Play. Newer panels are often sold as Google-certified (look for "EDLA" or "Google Play" in the specs).</li>
+    <li>Classroom TVs running Android TV or Google TV.</li>
+    <li>An Android TV box, such as a Chromecast with Google TV, plugged into a projector or an older board.</li>
+  </ul>
+  <p>Panels without Google Play can't install ScreenDock from the store. If your panel already has a built-in screen sharing app that handles AirPlay well, you don't need ScreenDock on it.</p>
+
+  <h2>Set it up once per room</h2>
+  <ol class="steps-list">
+    <li><b>Install ScreenDock on the display</b> from the Google Play Store, or from <a href="https://play.google.com/store/apps/details?id=com.cressu.screendock">Google Play on the web</a> by choosing the display as the device.</li>
+    <li><b>Name it after the room.</b> In Settings, rename the receiver, for example "Room 204". That name is what teachers see in Screen Mirroring.</li>
+    <li><b>Turn on start at boot</b> so the display is ready when it's switched on. On Android 15 and newer, Android asks for one tap on a notification before the receiver starts.</li>
+    <li><b>Choose who can connect.</b> With a random PIN, a new code appears on the display and only people in the room can read it. Or have the display ask before allowing each new device.</li>
+  </ol>
+
+  <h2>What teachers can show</h2>
+  <ul>
+    <li><b>An iPad or iPhone screen.</b> Open Control Center, tap Screen Mirroring and pick the room. Good for apps, worksheets, photos and the camera as a document camera.</li>
+    <li><b>A Mac screen.</b> Mirror it, or use the display as a second screen and keep notes on the laptop. With the free <a href="/mac/">ScreenDock Touch</a> app on the Mac, teachers can tap and scroll the Mac from the touch panel (needs ScreenDock Pro).</li>
+    <li><b>Videos and sound.</b> YouTube and web videos sent with the AirPlay button play on the display while the teacher's device stays free. Sound plays through the display's speakers.</li>
+  </ul>
+
+  <h2>School Wi-Fi: what IT needs to allow</h2>
+  <p>AirPlay finds receivers with Bonjour (mDNS). The teacher's device and the display must be on the same network segment, and the network must let devices see each other. If the display doesn't appear:</p>
+  <ul>
+    <li>Turn off client isolation (also called AP isolation) on the classroom Wi-Fi.</li>
+    <li>Put the displays and teacher devices on the same VLAN, or set up a Bonjour gateway between them.</li>
+    <li>Guest networks almost always block this.</li>
+  </ul>
+  <p>Everything stays on the local network. ScreenDock has no accounts, no ads and no analytics, and nothing is sent to the internet. Read the <a href="/privacy">privacy policy</a>.</p>
+
+  <h2>Free and Pro</h2>
+  <p>The free version mirrors for 10 minutes, then takes a 30-minute break, which is too short for a lesson. ScreenDock Pro is a one-time purchase with no subscription and removes the limit. Pro belongs to the Google account that bought it, so every display signed in to that account gets it. Setting up several classrooms or a whole school? Write to <a href="mailto:tarek@cressu.com">tarek@cressu.com</a>.</p>
+
+  <h2>What won't work</h2>
+  <ul>
+    <li><b>Netflix, Disney+ and the Apple TV app.</b> They protect their video with DRM and only send it to Apple-certified receivers.</li>
+    <li><b>Chromebooks and Windows laptops.</b> They don't use AirPlay. ScreenDock receives from iPhone, iPad and Mac.</li>
+  </ul>
+
+  <h2>Related guides</h2>
+  <ul class="related">
+    <li><a href="/android-tv/">AirPlay to Android TV and Google TV</a></li>
+    <li><a href="/help/not-showing/">AirPlay not showing up</a></li>
+    <li><a href="/mac-to-android-tablet/">Use an Android screen as a Mac second display</a></li>
+  </ul>

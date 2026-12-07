@@ -153,6 +153,8 @@ PAIRS = [
      '<p class="more"><a href="/airplay-audio/" hreflang="en">Anleitung: AirPlay-Musik auf Android</a> (auf Englisch)</p>'),
     ('<h2 id="guides-title">Guides</h2>', '<h2 id="guides-title">Anleitungen</h2>'),
     ('<p class="lede">Step-by-step help for the most common setups.</p>', '<p class="lede">Schritt-für-Schritt-Hilfe für die häufigsten Einrichtungen. Die Anleitungen sind derzeit auf Englisch.</p>'),
+    ('<li><a href="/classroom/">AirPlay to a classroom display</a><p>iPad and Mac to Android interactive panels and classroom TVs.</p></li>',
+     '<li><a href="/classroom/" hreflang="en">AirPlay im Klassenzimmer</a><p>iPad und Mac auf interaktive Android-Displays und Klassenzimmer-TVs.</p></li>'),
     ('<li><a href="/android-tv/">AirPlay to Android TV and Google TV</a><p>Any Android TV or Google TV with the Play Store. No Apple TV needed.</p></li>',
      '<li><a href="/android-tv/" hreflang="en">AirPlay auf Android TV und Google TV</a><p>Jeder Android TV und jedes Google TV mit Play Store. Kein Apple TV nötig.</p></li>'),
     ('<li><a href="/iphone-to-android/">Mirror an iPhone or iPad to Android</a><p>Any Android 7.0+ phone or tablet with Google Play.</p></li>',

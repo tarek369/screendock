@@ -10,6 +10,7 @@
 - [Android tablet as a Mac second screen](https://screendock.cressu.com/mac-to-android-tablet/): extend or mirror a Mac desktop over AirPlay
 - [ScreenDock Touch for Mac](https://screendock.cressu.com/mac/): free Mac helper app for touch control of a mirrored Mac from an Android tablet (new; needs ScreenDock 0.3.12+ with Pro)
 - [AirPlay music to Android](https://screendock.cressu.com/airplay-audio/): audio streaming including Apple Lossless
+- [AirPlay to an Android classroom display](https://screendock.cressu.com/classroom/): iPad, iPhone and Mac to Android interactive panels and classroom TVs; room naming, PIN, school Wi-Fi (mDNS) requirements
 - [Not showing in Screen Mirroring](https://screendock.cressu.com/help/not-showing/): troubleshooting steps
 - [AirScreen alternative](https://screendock.cressu.com/alternatives/airscreen/) and [Mirroring360 alternative](https://screendock.cressu.com/alternatives/mirroring360/)
 - [Google Play](https://play.google.com/store/apps/details?id=com.cressu.screendock): install the app
