@@ -138,6 +138,11 @@ adb install -r app/build/outputs/apk/play/debug/app-play-debug.apk
 adb shell am start -n com.cressu.screendock/.ui.MainActivity
 adb logcat -s AirplayNative AirplayMainActivity AirPlayService
 ```
+### Release builds (two store flavors since 2026-12-08)
+- **Google Play:** `./gradlew :app:bundlePlayRelease` → `app/build/outputs/bundle/playRelease/app-play-release.aab`. The old `bundleRelease` / `outputs/bundle/release/` path no longer exists — never use it.
+- **Amazon Appstore (Fire TV / Fire tablets):** `./gradlew :app:bundleAmazonRelease` → `app/build/outputs/bundle/amazonRelease/`. Needs `app/src/amazon/assets/AppstoreAuthenticationKey.pem` (gitignored; download from the Amazon console).
+- Both flavors share one versionCode/versionName: bump once, upload the same version to both stores.
+
 minSdk 24 · targetSdk 36 · AGP 8.9.1 · ABIs arm64-v8a/armeabi-v7a/x86_64 · NDK 27.0.12077973 · CMake 3.22.1.
 First build downloads+compiles OpenSSL (~2–3 min/ABI).
 
@@ -220,7 +225,7 @@ Source: `cloudflare-worker/` (static pages in `public/`, worker in `src/worker.j
   - Verified on emulator: launcher icon renders (drawer, a11y bounds + screenshot), splash captured on cold start; build clean.
 - 2026-09-19 (release readiness pass): targetSdk/compileSdk 35 → **36** (Play policy deadline Aug 31 2026) + AGP 8.7.3 → **8.9.1** (wrapper already Gradle 8.11.1). Emulator (API 36) build + unit tests pass.
   - Release signing: `keystore/screendock-release.jks` (generated, alias `screendock`, random password in `keystore.properties` — both GITIGNORED, owner must back up; losing the key = can never update the Play listing). `signingConfigs.release` loads keystore.properties when present; absent file → unsigned release build (CI-safe). `storeFile` in keystore.properties resolves against the ROOT project dir, not `app/`.
-  - AAB: `bundleRelease` → `app/build/outputs/bundle/release/app-release.aab`, signature verified via apksigner (CN=ScreenDock, OU=Cressu). Enroll in **Play App Signing with Google-generated key** on first upload; the local .jks then only signs uploads.
+  - AAB: `bundleRelease` (now `bundlePlayRelease`, see Build / run) → `app/build/outputs/bundle/release/app-release.aab`, signature verified via apksigner (CN=ScreenDock, OU=Cressu). Enroll in **Play App Signing with Google-generated key** on first upload; the local .jks then only signs uploads.
   - Release build: `ndk { debugSymbolLevel = "SYMBOL_TABLE" }` for native crash symbolication. proguard-rules.pro had a STALE com.example package (rename sweep missed it) — fixed; keep rules ready for future minify.
   - POST_NOTIFICATIONS runtime request added (Android 13+, one-shot per install via SharedPreferences flag `ui_state/notif_asked`). GOTCHA: resolve the Activity with `LocalContext.current` — `applicationContext.findActivity()` is null (no Activity in its ContextWrapper chain), which silently skipped the whole flow on first attempt. Live-verified on release build: dialog → Allow → `granted=true` → FGS running with visible notification.
   - Owner account switched personal → **organization** on Play (exempt from 20-tester/14-day closed-test requirement; confirm banner gone in Console).
