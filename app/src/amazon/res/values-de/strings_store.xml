@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Amazon-Appstore-Build: ersetzt die Google-Play-Texte aus src/main/res/values-de/strings_ui.xml. -->
+<resources>
+    <string name="pro_purchase_pending_hint">Amazon bearbeitet deinen Kauf noch. Pro wird automatisch freigeschaltet, sobald er bestätigt ist.</string>
+    <string name="pro_card_body">Unbegrenzte Spiegelung und AirPlay-Videos auf allen Fire TV-Geräten und Fire-Tablets mit deinem Amazon-Konto. Einmaliger Kauf, kein Abo. Gratis: %1$d Minuten, dann %2$d Minuten Pause. Musik ist immer gratis.</string>
+    <string name="nudge_body">Gratis-Sitzungen dauern %1$d Minuten. ScreenDock Pro schaltet unbegrenzte Spiegelung und AirPlay-Videos auf allen Geräten mit deinem Amazon-Konto frei. Einmaliger Kauf, kein Abo.</string>
+    <string name="free_ending_body">Mit Pro ohne Limit weiterschauen. Einmaliger Kauf, kein Abo, auf allen Geräten mit deinem Amazon-Konto.</string>
+    <string name="cooldown_body">Nächste Gratis-Sitzung in %1$s. Pro schaltet unbegrenzte Spiegelung und AirPlay-Videos auf allen Geräten mit deinem Amazon-Konto frei. Einmaliger Kauf, kein Abo.</string>
+    <string name="rate_desc">Eine kurze Bewertung im Amazon Appstore hilft anderen, ScreenDock zu finden.</string>
+    <string name="rate_button">Bei Amazon bewerten</string>
+</resources>

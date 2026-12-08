@@ -17,12 +17,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.cressu.screendock.R
 import com.cressu.screendock.billing.BillingManager
+import com.cressu.screendock.billing.ProBilling
 import com.cressu.screendock.billing.PurchaseUiState
 import com.cressu.screendock.settings.SettingsRepository
 import com.cressu.screendock.ui.components.GradientButton
 import com.cressu.screendock.ui.theme.Palette
 
-/** Only used if Play has not (yet) returned localized product details. */
+/** Only used if the store has not (yet) returned localized product details. */
 private const val FALLBACK_PRICE = "$9.99"
 
 /** Everything the UI needs to render Pro entitlement + purchase feedback. */
@@ -35,13 +36,13 @@ data class ProUiState(
 }
 
 /**
- * Process-wide BillingManager. Lives outside composition so configuration
- * changes / activity recreation never build a second BillingClient.
+ * Process-wide store billing (the flavor's [BillingManager]). Lives outside composition so
+ * configuration changes / activity recreation never build a second store connection.
  */
 object BillingHolder {
-    @Volatile private var instance: BillingManager? = null
+    @Volatile private var instance: ProBilling? = null
 
-    fun get(context: Context, repo: SettingsRepository): BillingManager =
+    fun get(context: Context, repo: SettingsRepository): ProBilling =
         instance ?: synchronized(this) {
             instance ?: BillingManager(context.applicationContext, repo).also { instance = it }
         }

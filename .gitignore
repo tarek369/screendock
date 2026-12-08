@@ -62,3 +62,4 @@ store/fgs_demo.mp4
 # generated localized store graphics (tools/store/render_l10n.sh); ~1 GB, rebuild instead of committing
 store/screenshots/l10n/
 __pycache__/
+app/src/amazon/assets/AppstoreAuthenticationKey.pem

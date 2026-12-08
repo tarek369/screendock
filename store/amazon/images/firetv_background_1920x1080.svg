@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080">
+  <!-- Amazon Fire TV background image (1920x1080). Subject on the right, inside the
+       1214x830 safe area (x 706..1920, y 125..955); the left stays dark for the Appstore UI. -->
+  <defs>
+    <linearGradient id="acc" gradientUnits="userSpaceOnUse" x1="1180" y1="380" x2="1540" y2="700">
+      <stop offset="0" stop-color="#7FB3FF"/>
+      <stop offset="1" stop-color="#A78BFA"/>
+    </linearGradient>
+    <radialGradient id="bg" cx="0.72" cy="0.45" r="0.9">
+      <stop offset="0" stop-color="#16203A"/>
+      <stop offset="1" stop-color="#07090D"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#7FB3FF" stop-opacity="0.20"/>
+      <stop offset="1" stop-color="#7FB3FF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#bg)"/>
+  <circle cx="1360" cy="540" r="430" fill="url(#glow)"/>
+  <circle cx="1360" cy="540" r="250" fill="none" stroke="#7FB3FF" stroke-opacity="0.22" stroke-width="5"/>
+  <circle cx="1360" cy="540" r="330" fill="none" stroke="#7FB3FF" stroke-opacity="0.13" stroke-width="4"/>
+  <circle cx="1360" cy="540" r="405" fill="none" stroke="#7FB3FF" stroke-opacity="0.07" stroke-width="3"/>
+  <rect x="1216" y="420" width="288" height="240" rx="42" fill="none" stroke="url(#acc)" stroke-width="27"/>
+  <path d="M 1360 483 L 1423 597 L 1297 597 Z" fill="url(#acc)"/>
+</svg>

@@ -63,6 +63,8 @@ data class SupportDiagnostics(
     val video: String? = null,
     /** [com.cressu.screendock.logs.LogCapture.statusLine]; null while log capture is healthy. */
     val logStatus: String? = null,
+    /** Store build: "play" or "amazon" (BuildConfig.FLAVOR); empty in tests. */
+    val store: String = "",
 )
 
 object SupportEmail {
@@ -85,7 +87,8 @@ object SupportEmail {
         return listOf(
             "Problem: ${problem.summary}",
             "Sender: ${sender.label}",
-            "App: ScreenDock ${d.appVersion} (${d.versionCode}), ${if (d.pro) "Pro" else "Free"}",
+            "App: ScreenDock ${d.appVersion} (${d.versionCode}), ${if (d.pro) "Pro" else "Free"}" +
+                if (d.store.isEmpty()) "" else ", ${d.store}",
             "Device: ${d.manufacturer} ${d.model}",
             "Android: ${d.androidRelease} (API ${d.sdkInt})",
             "Network: ${d.network}, VPN ${if (d.vpnOn) "on" else "off"}",

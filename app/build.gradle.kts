@@ -26,7 +26,7 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        // Test builds only: `./gradlew assembleRelease -PtouchDevUnlock=true` lets touch control
+        // Test builds only: `./gradlew assemblePlayRelease -PtouchDevUnlock=true` lets touch control
         // run without Pro (for testing on a device without a purchase). Always false otherwise.
         buildConfigField("boolean", "TOUCH_DEV_UNLOCK", (project.findProperty("touchDevUnlock") == "true").toString())
         // Test builds only: `-PfreeLimitTestSeconds=90` shortens the free session to 90 s (2-min
@@ -54,6 +54,21 @@ android {
                 // don't exist in the API-24 libc at link time.
                 arguments += "-DANDROID_PLATFORM=android-24"
             }
+        }
+    }
+
+    // Store flavors: `play` (Google Play Billing + review) is the default and what Play ships;
+    // `amazon` (Amazon Appstore IAP) is the Fire TV / Fire tablet build. Same applicationId:
+    // Amazon allows it and the JNI symbols are bound to the Java package anyway.
+    flavorDimensions += "store"
+    productFlavors {
+        create("play") {
+            dimension = "store"
+            isDefault = true
+        }
+        create("amazon") {
+            dimension = "store"
+            proguardFile("proguard-amazon.pro")
         }
     }
 
@@ -120,10 +135,11 @@ android {
 dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.core.splashscreen) // Launch splash (system splash on 31+, compat below)
-    implementation(libs.billing.ktx) // Google Play Billing (Pro unlock IAP)
-    implementation(libs.play.review.ktx) // Play In-App Review
+    "playImplementation"(libs.billing.ktx) // Google Play Billing (Pro unlock IAP)
+    "playImplementation"(libs.play.review.ktx) // Play In-App Review
     // Play Services pulls fragment 1.1.0 transitively; Play Console flags it as outdated.
-    implementation(libs.androidx.fragment)
+    "playImplementation"(libs.androidx.fragment)
+    "amazonImplementation"(libs.amazon.appstore.sdk) // Amazon Appstore IAP (Fire TV Pro unlock)
     implementation(libs.androidx.media3.exoplayer) // AirPlay video (HLS) playback
     implementation(libs.androidx.media3.exoplayer.hls)
     implementation(libs.androidx.media3.ui)
@@ -142,4 +158,21 @@ dependencies {
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
+}
+
+// The Amazon Appstore build needs the app's public key (Developer Console → the app → Upload
+// your app file → "App public key" → AppstoreAuthenticationKey.pem) or IAP fails in production.
+// Fail release builds without it; `-PamazonKeyOptional=true` allows a sideload test build.
+tasks.configureEach {
+    if (name == "assembleAmazonRelease" || name == "bundleAmazonRelease") {
+        doFirst {
+            val key = file("src/amazon/assets/AppstoreAuthenticationKey.pem")
+            if (!key.exists() && project.findProperty("amazonKeyOptional") != "true") {
+                throw GradleException(
+                    "Missing ${key.path}: download it from the Amazon Developer Console " +
+                        "(or pass -PamazonKeyOptional=true for a local test build)."
+                )
+            }
+        }
+    }
 }

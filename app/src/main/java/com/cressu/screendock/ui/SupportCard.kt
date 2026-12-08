@@ -255,5 +255,6 @@ fun supportDiagnostics(
         discovery = if (receiverRunning) DiscoveryStatus.current().describe() else emptyList(),
         video = VideoStatus.current().describe(),
         logStatus = LogCapture.statusLine(),
+        store = com.cressu.screendock.BuildConfig.FLAVOR,
     )
 }
