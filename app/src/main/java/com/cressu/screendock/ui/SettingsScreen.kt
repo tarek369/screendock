@@ -231,7 +231,7 @@ fun SettingsScreen(
                             text = stringResource(R.string.rate_button),
                             icon = Icons.Rounded.ThumbUp,
                             muted = true,
-                            onClick = { openPlayListing(context) },
+                            onClick = { openStoreListing(context) },
                         )
                     }
 

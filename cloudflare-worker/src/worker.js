@@ -13,10 +13,10 @@ const PRIVACY = `<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Privacy Policy — ScreenDock</title>
-<meta name="description" content="ScreenDock's privacy policy: no accounts, no analytics, no ads. Everything stays on your local network. Payments are handled by Google Play.">
+<meta name="description" content="ScreenDock's privacy policy: no accounts, no analytics, no ads. Everything stays on your local network. Payments are handled by Google Play or the Amazon Appstore.">
 <link rel="canonical" href="https://screendock.cressu.com/privacy">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebPage","@id":"https://screendock.cressu.com/privacy#webpage","url":"https://screendock.cressu.com/privacy","name":"Privacy Policy — ScreenDock","inLanguage":"en","datePublished":"2026-09-19","dateModified":"2026-11-17","isPartOf":{"@id":"https://screendock.cressu.com/#site"},"about":{"@id":"https://screendock.cressu.com/#app"}}
+{"@context":"https://schema.org","@type":"WebPage","@id":"https://screendock.cressu.com/privacy#webpage","url":"https://screendock.cressu.com/privacy","name":"Privacy Policy — ScreenDock","inLanguage":"en","datePublished":"2026-09-19","dateModified":"2026-12-07","isPartOf":{"@id":"https://screendock.cressu.com/#site"},"about":{"@id":"https://screendock.cressu.com/#app"}}
 </script>
 <style>
   body{margin:0;background:#07090D;color:#F2F5FA;font:16px/1.65 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
@@ -50,7 +50,7 @@ const PRIVACY = `<!DOCTYPE html>
   </ul>
 
   <h2>4. Payments</h2>
-  <p>ScreenDock is free to download and use. An optional one-time purchase ("ScreenDock Pro") unlocks unlimited mirroring sessions. All purchases, transactions, and payment data are processed solely by Google Play. We never see, receive, or store your payment information.</p>
+  <p>ScreenDock is free to download and use. An optional one-time purchase ("ScreenDock Pro") unlocks unlimited mirroring sessions. All purchases, transactions, and payment data are processed solely by the store you installed the app from: Google Play, or the Amazon Appstore on Fire TV and Fire tablets. We never see, receive, or store your payment information.</p>
 
   <h2>5. Permissions the app requests</h2>
   <ul>
@@ -63,7 +63,7 @@ const PRIVACY = `<!DOCTYPE html>
   <p>ScreenDock is a general-audience utility and is not directed at children under 13. It does not knowingly collect any data from anyone, including children.</p>
 
   <h2>7. Third parties</h2>
-  <p>The app contains no third-party analytics, advertising, or tracking SDKs. The only third-party service involved is Google Play, which handles distribution and payment. The Google Play Billing library built into the app (used for the optional Pro purchase) sends its own diagnostic data to Google; that data is handled under <a href="https://policies.google.com/privacy">Google's privacy policy</a>, and we do not receive it.</p>
+  <p>The app contains no third-party analytics, advertising, or tracking SDKs. The only third-party service involved is the app store you installed ScreenDock from, which handles distribution and payment. The Google Play version contains the Google Play Billing library, which sends its own diagnostic data to Google under <a href="https://policies.google.com/privacy">Google's privacy policy</a>. The Amazon Appstore version contains the Amazon Appstore SDK, which communicates with the Amazon Appstore under <a href="https://www.amazon.com/gp/help/customer/display.html?nodeId=GX7NJQ4ZB8MHFRNJ">Amazon's privacy notice</a>. We do not receive either store's data.</p>
   <p>Our website, screendock.cressu.com, uses Cloudflare Web Analytics to count page views. It sets no cookies, does not track you across sites and does not store your IP address. The app itself contains none of this.</p>
 
   <h2>8. Open source</h2>

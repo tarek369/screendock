@@ -192,7 +192,7 @@ fun AppScreen(version: String, context: Context) {
                 AirPlayService.cooldownUntilMs.value > now,
         )
         val activity = activityContext.findActivity()
-        if (eligible && activity != null) {
+        if (IN_APP_REVIEW_SUPPORTED && eligible && activity != null) {
             repo.recordReviewAsk(s.successfulSessions, now) // counted whether or not Play shows the dialog
             requestInAppReview(activity)
         }
@@ -209,8 +209,8 @@ fun AppScreen(version: String, context: Context) {
         )
         wasPurchased = isPurchased
         val activity = activityContext.findActivity()
-        if (ask && activity != null) {
-            delay(REVIEW_SETTLE_DELAY_MS) // let the Play purchase sheet close first
+        if (IN_APP_REVIEW_SUPPORTED && ask && activity != null) {
+            delay(REVIEW_SETTLE_DELAY_MS) // let the store purchase sheet close first
             repo.recordReviewAsk(repo.current().successfulSessions, System.currentTimeMillis())
             requestInAppReview(activity)
         }

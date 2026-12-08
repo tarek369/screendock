@@ -7,7 +7,7 @@ import android.net.Uri
 import android.util.Log
 
 /** Opens this app's Play listing (Play Store app first, browser as fallback). Not limited by Play's review quota. */
-fun openPlayListing(context: Context) {
+fun openStoreListing(context: Context) {
     val pkg = context.packageName
     val market = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$pkg"))
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

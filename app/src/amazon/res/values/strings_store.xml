@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Amazon Appstore build: overrides the Google Play wording in src/main/res/values/strings_ui.xml.
+     Keep the names and format args in step with the main strings. -->
+<resources>
+    <string name="pro_purchase_pending_hint">Amazon is still processing your purchase. Pro unlocks automatically once it is approved.</string>
+    <string name="pro_card_body">Unlimited mirroring and AirPlay video on every Fire TV and Fire tablet with your Amazon account. One-time purchase, no subscription. Free: %1$d minutes, then a %2$d-minute break. Music is always free.</string>
+    <string name="nudge_body">Free sessions run %1$d minutes. ScreenDock Pro unlocks unlimited mirroring and AirPlay video on every device with your Amazon account. One-time purchase, no subscription.</string>
+    <string name="free_ending_body">Unlock Pro to keep watching without limits. One-time purchase, no subscription, on every device with your Amazon account.</string>
+    <string name="cooldown_body">Next free session in %1$s. Pro unlocks unlimited mirroring and AirPlay video on every device with your Amazon account. One-time purchase, no subscription.</string>
+    <string name="rate_desc">A quick rating on the Amazon Appstore helps other people find ScreenDock.</string>
+    <string name="rate_button">Rate on Amazon</string>
+</resources>

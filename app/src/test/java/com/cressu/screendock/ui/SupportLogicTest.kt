@@ -72,6 +72,11 @@ class SupportLogicTest {
         assertTrue(body.contains("Receiver: stopped"))
     }
 
+    @Test fun appLineNamesTheStoreBuild() {
+        val body = SupportEmail.body("", SupportProblem.OTHER, SenderKind.MAC, diag.copy(store = "amazon"))
+        assertTrue(body.contains("App: ScreenDock 0.3.6 (11), Free, amazon\n"))
+    }
+
     @Test fun logTailAppendsOnlyLastLines() {
         val lines = (1..100).map { "line $it" }
         val out = SupportEmail.withLogTail("body", lines)

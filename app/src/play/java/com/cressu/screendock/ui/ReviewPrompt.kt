@@ -6,6 +6,9 @@ import com.google.android.play.core.review.ReviewManagerFactory
 import com.google.android.play.core.ktx.launchReview
 import com.google.android.play.core.ktx.requestReview
 
+/** Play has an in-app review API; review asks are scheduled and recorded (see ReviewPolicy). */
+const val IN_APP_REVIEW_SUPPORTED = true
+
 /** Launches the Play in-app review flow; failures are logged, never surfaced. */
 suspend fun requestInAppReview(activity: Activity) {
     try {

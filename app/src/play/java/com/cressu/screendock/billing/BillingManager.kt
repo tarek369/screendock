@@ -27,14 +27,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import java.util.concurrent.atomic.AtomicReference
 
-/** UI-facing state of the Pro purchase flow. */
-sealed class PurchaseUiState {
-    data object Idle : PurchaseUiState()
-    data object Pending : PurchaseUiState()
-    data object Purchased : PurchaseUiState()
-    data class Error(val message: String) : PurchaseUiState()
-}
-
 /** Billing-free view of a [Purchase], so the decision logic stays pure JVM code. */
 data class PurchaseSnapshot(
     val products: List<String>,
@@ -132,7 +124,7 @@ internal object BillingPolicy {
 class BillingManager(
     private val context: Context,
     private val repository: SettingsRepository,
-) : PurchasesUpdatedListener {
+) : ProBilling, PurchasesUpdatedListener {
 
     companion object {
         const val TAG = "ScreenDockBilling"
@@ -154,12 +146,12 @@ class BillingManager(
 
     private val _formattedPrice = MutableStateFlow<String?>(null)
     /** Localized price from Play (e.g. "$9.99"), null until product details load. */
-    val formattedPrice: StateFlow<String?> = _formattedPrice.asStateFlow()
+    override val formattedPrice: StateFlow<String?> = _formattedPrice.asStateFlow()
 
     private val _purchaseState = MutableStateFlow<PurchaseUiState>(PurchaseUiState.Idle)
-    val purchaseState: StateFlow<PurchaseUiState> = _purchaseState.asStateFlow()
+    override val purchaseState: StateFlow<PurchaseUiState> = _purchaseState.asStateFlow()
 
-    fun start() {
+    override fun start() {
         if (billingClient != null) return
         billingClient = BillingClient.newBuilder(context)
             .setListener(this)
@@ -176,7 +168,7 @@ class BillingManager(
      * Call from the Activity's ON_RESUME. Starts or reconnects the client if
      * needed, re-queries purchases and product details.
      */
-    fun refresh() {
+    override fun refresh() {
         val client = billingClient
         if (client == null) {
             start()
@@ -194,7 +186,7 @@ class BillingManager(
     }
 
     /** Tears down the Billing connection. A later [start] or [refresh] reconnects. */
-    fun endConnection() {
+    override fun endConnection() {
         retryJob?.cancel()
         retryJob = null
         retryAttempt = 0
@@ -315,7 +307,7 @@ class BillingManager(
      * failure or cancel. A PENDING purchase keeps the callback until Play
      * reports it as PURCHASED. Feedback is exposed via [purchaseState].
      */
-    fun launchPurchase(activity: Activity, onResult: (Boolean) -> Unit) {
+    override fun launchPurchase(activity: Activity, onResult: (Boolean) -> Unit) {
         purchaseCallback.set(onResult)
         if (AirPlayService.proUnlocked.value) {
             finishPurchase(true, PurchaseUiState.Purchased)

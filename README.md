@@ -163,8 +163,8 @@ git clone https://github.com/tarek369/screendock.git
 cd screendock
 git submodule update --init --recursive   # libplist + openssl-cmake (UxPlay and ALAC are vendored)
 export JAVA_HOME=/path/to/jdk-17
-./gradlew :app:assembleDebug
-adb install -r app/build/outputs/apk/debug/app-debug.apk
+./gradlew :app:assemblePlayDebug   # Fire TV / Amazon build: see docs/AMAZON_APPSTORE.md
+adb install -r app/build/outputs/apk/play/debug/app-play-debug.apk
 ```
 
 The first build compiles OpenSSL for each ABI, which takes 2–3 minutes per ABI.
