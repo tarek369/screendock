@@ -18,6 +18,18 @@ class LegacyWifiDiscoveryTest {
     }
 
     @Test
+    fun `fallback on every Android version for Huawei and Honor`() {
+        assertTrue(isLegacyWifiFallbackNeeded(29, "HUAWEI", "HUAWEI"))
+        assertTrue(isLegacyWifiFallbackNeeded(29, "HONOR", "HONOR"))
+        assertTrue(isLegacyWifiFallbackNeeded(26, "Honor", "Honor"))
+        // Older Honor phones report Huawei as manufacturer but Honor as brand.
+        assertTrue(isLegacyWifiFallbackNeeded(28, "HUAWEI", "Honor"))
+        assertFalse(isLegacyWifiFallbackNeeded(29, "OPPO", "OPPO"))
+        assertFalse(isLegacyWifiFallbackNeeded(29, "samsung", "samsung"))
+        assertFalse(isLegacyWifiFallbackNeeded(29, null, null))
+    }
+
+    @Test
     fun `wifi filter matches wlan only`() {
         assertTrue(isLegacyWifiIface("wlan0"))
         assertTrue(isLegacyWifiIface("wlan1"))

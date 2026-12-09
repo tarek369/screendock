@@ -345,8 +345,8 @@ class AirPlayService : Service(), RaopCallbackHandler {
                 ),
             ) { iface, addr -> Log.i(TAG, "USB link " + (iface?.let { "up on $it (${addr?.hostAddress})" } ?: "down")) }.also { it.start() }
         }
-        if (isLegacyWifiFallbackNeeded(Build.VERSION.SDK_INT)) {
-            // Android 7.x and 14+: our own responder beside NsdManager; yields while the system answers.
+        if (isLegacyWifiFallbackNeeded(Build.VERSION.SDK_INT, Build.MANUFACTURER, Build.BRAND)) {
+            // Android 7.x, 14+ and Huawei/Honor: our own responder beside NsdManager; yields while the system answers.
             wifiMdns = UsbMdnsAdvertiser.forLegacyWifi(
                 onAnswering = { answering -> DiscoveryStatus.update { it.copy(wifiFallbackAnswering = answering) } },
                 services = UsbMdnsAdvertiser.servicesFor(
