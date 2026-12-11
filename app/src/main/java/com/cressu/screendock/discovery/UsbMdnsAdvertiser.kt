@@ -22,23 +22,21 @@ import java.util.concurrent.TimeUnit
 import kotlin.random.Random
 
 /**
- * mDNS responder for USB tether links (usb0/ncm0/rndis0).
+ * mDNS responder for USB tether links, Wi-Fi hotspots, and the Wi-Fi station fallback.
  *
- * Android's NsdManager does not advertise on tether interfaces up to Android 16, so a Mac
- * on the other end of a USB cable never sees the receiver. This class runs its own small
- * RFC 6762 responder (probe, announce, answer, goodbye) bound ONLY to a tether interface;
- * Wi-Fi stays with NsdManager. If another responder claims our names on the link we yield.
+ * Android's NsdManager can miss tether interfaces. This class runs a small RFC 6762
+ * responder (probe, announce, answer, goodbye) scoped to the selected interface.
+ * If another responder claims our names on the link we yield.
  * All socket work happens on one daemon thread; [stop] signals it, and it closes the socket.
  *
- * The same responder doubles as the legacy Wi-Fi fallback ([forLegacyWifi], Android 7.x only):
- * there it runs beside NsdManager on wlan*, stays quiet while the system mdnsd answers for our
- * names, and only takes over when nothing else does.
+ * On Android 16+, the tethering service identifies the hotspot interface. Its name can also
+ * match the Wi-Fi station fallback, so the receiver assigns it only to the hotspot responder.
  */
 class UsbMdnsAdvertiser(
     private val services: List<MdnsService>,
     /** Which interfaces this responder may bind to (default: USB tether links). */
     private val ifaceFilter: (String) -> Boolean = ::isUsbTetherIface,
-    /** Label for the thread / host name / logs ("usb" or "wlan"). */
+    /** Label for the thread, mDNS host name, and logs. */
     private val label: String = "usb",
     /** true while this responder answers for our names, false while checking / yielded (main thread). */
     private val onAnswering: (Boolean) -> Unit = {},
@@ -52,6 +50,8 @@ class UsbMdnsAdvertiser(
 
     private val stopped = CountDownLatch(1)
     private val running get() = stopped.count > 0
+    @Volatile private var linkAvailable = false
+    val hasLink get() = running && linkAvailable
     private var thread: Thread? = null
     private val main = Handler(Looper.getMainLooper())
     private val host = listOf("airplay-$label-%06x".format(Random.nextInt(0x1000000)), "local")
@@ -112,7 +112,7 @@ class UsbMdnsAdvertiser(
     }
 
     private fun _scan(now: Long) {
-        val found = try { _findUsb() } catch (_: SocketException) { return }
+        val found = try { _findInterface() } catch (_: SocketException) { return }
         val prev = link
         if (found?.first?.name == prev?.name && found?.second?.address == prev?.addr) return
         prev?.let(::_close)
@@ -122,9 +122,12 @@ class UsbMdnsAdvertiser(
         if (l?.name != prev?.name || l?.addr != prev?.addr) _report(l)
     }
 
-    private fun _report(l: Link?) = main.post { if (running) onLink(l?.name, l?.addr) }
+    private fun _report(l: Link?) {
+        linkAvailable = l != null
+        main.post { if (running) onLink(l?.name, l?.addr) }
+    }
 
-    private fun _findUsb() = NetworkInterface.getNetworkInterfaces()?.toList().orEmpty()
+    private fun _findInterface() = NetworkInterface.getNetworkInterfaces()?.toList().orEmpty()
         .filter { ifaceFilter(it.name) && it.isUp && !it.isLoopback }
         .firstNotNullOfOrNull { ni -> ni.interfaceAddresses.firstOrNull { it.address is Inet4Address }?.let { ni to it } }
 
@@ -361,7 +364,7 @@ class UsbMdnsAdvertiser(
     companion object {
         private const val TAG = "UsbMdnsAdvertiser"
 
-        /** Last Android release (API 36) where NsdManager is known NOT to cover tether links. */
+        /** Last API level where the USB tether responder is enabled by default. */
         const val MAX_SDK_NEEDING_RESPONDER = 36
 
         /** Same instances NsdServiceManager registers, built from the same native TXT maps. */
@@ -385,8 +388,11 @@ class UsbMdnsAdvertiser(
         fun forLegacyWifi(
             services: List<MdnsService>,
             onAnswering: (Boolean) -> Unit = {},
+            isHotspotInterface: (String) -> Boolean = { false },
             onLink: (iface: String?, addr: Inet4Address?) -> Unit,
-        ) = UsbMdnsAdvertiser(services, ::isLegacyWifiIface, "wlan", onAnswering, onLink)
+        ) = UsbMdnsAdvertiser(
+            services, { isLegacyWifiIface(it) && !isHotspotInterface(it) }, "wlan", onAnswering, onLink,
+        )
         private const val MDNS_PORT = 5353
         private val GROUP = InetSocketAddress(InetAddress.getByName("224.0.0.251"), MDNS_PORT)
         private const val SCAN_MS = 2000L

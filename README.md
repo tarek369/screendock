@@ -76,8 +76,16 @@ Buying Pro on Google Play supports development.
 ## Requirements
 
 - An Android device running Android 7.0 or later
-- The sender and the receiver on the **same Wi-Fi network** (5 GHz recommended)
+- A **shared Wi-Fi network** (5 GHz recommended), or a Wi-Fi hotspot hosted by the
+  ScreenDock device on Android 16 or later
 - A Mac, iPhone or iPad with Screen Mirroring or AirPlay
+
+### Connect through the Android hotspot
+
+1. Turn on the Wi-Fi hotspot in Android Settings on the device running ScreenDock.
+2. Join that hotspot from the iPhone's Wi-Fi settings.
+3. Open ScreenDock on Android. On the iPhone, open **Control Center → Screen
+   Mirroring** and select **ScreenDock** (or the receiver name you set).
 
 ## Known limitations
 

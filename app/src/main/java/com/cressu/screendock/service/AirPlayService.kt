@@ -27,6 +27,7 @@ import com.cressu.screendock.bridge.RaopCallbackHandler
 import com.cressu.screendock.discovery.NsdServiceManager
 import com.cressu.screendock.discovery.DiscoveryStatus
 import com.cressu.screendock.discovery.UsbMdnsAdvertiser
+import com.cressu.screendock.discovery.WifiTetheringMonitor
 import com.cressu.screendock.remote.DacpController
 import com.cressu.screendock.touch.MacTouchLink
 import com.cressu.screendock.touch.TouchEvent
@@ -107,6 +108,8 @@ class AirPlayService : Service(), RaopCallbackHandler {
     private var networkWatcher: NetworkWatcher? = null
     private var usbMdns: UsbMdnsAdvertiser? = null
     private var wifiMdns: UsbMdnsAdvertiser? = null
+    private var hotspotMdns: UsbMdnsAdvertiser? = null
+    private var wifiTethering: WifiTetheringMonitor? = null
     private var audioRenderer: AudioRenderer? = null
     private var mediaSession: MediaSessionController? = null
     /** Play/pause/next back to the sender (DACP); one per service. */
@@ -328,32 +331,37 @@ class AirPlayService : Service(), RaopCallbackHandler {
         Log.i(TAG, "native server bound on port $port")
 
         DiscoveryStatus.reset()
+        val airplayTxt = NativeBridge.getAirplayTxtRecords(h)
+        val raopTxt = NativeBridge.getRaopTxtRecords(h)
+        val raopName = NativeBridge.getRaopServiceName(h)
+        val mdnsServices = UsbMdnsAdvertiser.servicesFor(settings.displayName, port, airplayTxt, raopTxt, raopName)
         nsdManager = NsdServiceManager(applicationContext, ::onNsdStatus).also {
-            it.start(
-                settings.displayName, port,
-                NativeBridge.getAirplayTxtRecords(h), NativeBridge.getRaopTxtRecords(h),
-                NativeBridge.getRaopServiceName(h),
-            )
+            it.start(settings.displayName, port, airplayTxt, raopTxt, raopName)
         }
-        networkWatcher = NetworkWatcher(applicationContext) { has -> onNetworkChanged(has) }.also { it.start() }
+        networkWatcher = NetworkWatcher(applicationContext) { ops.trySend(Op.Readvertise) }.also { it.start() }
+        val isHotspotInterface: (String) -> Boolean
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
+            val monitor = WifiTetheringMonitor(applicationContext).also { it.start() }
+            wifiTethering = monitor
+            isHotspotInterface = { name -> name in monitor.interfaces }
+            hotspotMdns = UsbMdnsAdvertiser(mdnsServices, isHotspotInterface, label = "hotspot") { iface, _ ->
+                Log.i(TAG, "Wi-Fi hotspot link " + (iface?.let { "up on $it" } ?: "down"))
+                ops.trySend(Op.Readvertise)
+            }.also { it.start() }
+        } else {
+            isHotspotInterface = { false }
+        }
         if (UsbMdnsAdvertiser.isNeeded()) {
-            usbMdns = UsbMdnsAdvertiser(
-                UsbMdnsAdvertiser.servicesFor(
-                    settings.displayName, port,
-                    NativeBridge.getAirplayTxtRecords(h), NativeBridge.getRaopTxtRecords(h),
-                    NativeBridge.getRaopServiceName(h),
-                ),
-            ) { iface, addr -> Log.i(TAG, "USB link " + (iface?.let { "up on $it (${addr?.hostAddress})" } ?: "down")) }.also { it.start() }
+            usbMdns = UsbMdnsAdvertiser(mdnsServices) { iface, addr ->
+                Log.i(TAG, "USB link " + (iface?.let { "up on $it (${addr?.hostAddress})" } ?: "down"))
+            }.also { it.start() }
         }
         if (isLegacyWifiFallbackNeeded(Build.VERSION.SDK_INT)) {
             // Android 7.x and 14+: our own responder beside NsdManager; yields while the system answers.
             wifiMdns = UsbMdnsAdvertiser.forLegacyWifi(
                 onAnswering = { answering -> DiscoveryStatus.update { it.copy(wifiFallbackAnswering = answering) } },
-                services = UsbMdnsAdvertiser.servicesFor(
-                    settings.displayName, port,
-                    NativeBridge.getAirplayTxtRecords(h), NativeBridge.getRaopTxtRecords(h),
-                    NativeBridge.getRaopServiceName(h),
-                ),
+                services = mdnsServices,
+                isHotspotInterface = isHotspotInterface,
             ) { iface, addr ->
                 Log.i(TAG, "Wi-Fi fallback mDNS " + (iface?.let { "on $it (${addr?.hostAddress})" } ?: "down"))
                 DiscoveryStatus.update { it.copy(wifiFallbackResponder = iface != null) }
@@ -387,12 +395,13 @@ class AirPlayService : Service(), RaopCallbackHandler {
 
     private suspend fun doReadvertise() {
         if (handle == 0L) return
-        if (!hasLocalNetwork()) {
+        val onLan = hasLan()
+        if (!onLan && hotspotMdns?.hasLink != true) {
             _errorMessage.value = getString(R.string.error_no_network)
             refreshAll(); return
         }
         if (_errorMessage.value == getString(R.string.error_no_network)) _errorMessage.value = null
-        nsdManager?.readvertise()
+        if (onLan) nsdManager?.readvertise()
         refreshAll()
     }
 
@@ -404,6 +413,10 @@ class AirPlayService : Service(), RaopCallbackHandler {
         nsdManager?.stop(); nsdManager = null
         usbMdns?.stop(); usbMdns = null
         wifiMdns?.stop(); wifiMdns = null
+        hotspotMdns?.stop(); hotspotMdns = null
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
+            wifiTethering?.stop(); wifiTethering = null
+        }
         val h = handle
         activeHandle = 0L
         hls.stopAndWait() // no HLS push may reach native after this point
@@ -439,12 +452,7 @@ class AirPlayService : Service(), RaopCallbackHandler {
         refreshAll()
     }
 
-    private fun onNetworkChanged(hasNetwork: Boolean) {
-        if (!hasNetwork) { _errorMessage.value = getString(R.string.error_no_network); refreshAll() }
-        ops.trySend(Op.Readvertise)
-    }
-
-    private fun hasLocalNetwork(): Boolean {
+    private fun hasLan(): Boolean {
         val cm = getSystemService(android.net.ConnectivityManager::class.java)
         return cm.allNetworks.any { n ->
             cm.getNetworkCapabilities(n)?.let {
