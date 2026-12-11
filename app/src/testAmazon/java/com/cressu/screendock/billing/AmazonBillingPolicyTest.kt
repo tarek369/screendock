@@ -58,6 +58,21 @@ class AmazonBillingPolicyTest {
 
     @Test fun userMessagesNameTheProblem() {
         assertTrue(AmazonBillingPolicy.userMessage(AmazonPurchaseStatus.NOT_SUPPORTED).contains("aren't available"))
-        assertTrue(AmazonBillingPolicy.userMessage(AmazonPurchaseStatus.INVALID_SKU).contains("region"))
+        assertTrue(AmazonBillingPolicy.userMessage(AmazonPurchaseStatus.INVALID_SKU).contains("right now"))
+    }
+
+    @Test fun productIsBuyableOnlyWhenTheAppstoreReturnedItsPrice() {
+        assertTrue(AmazonBillingPolicy.productAvailable(requestSucceeded = true, hasPrice = true))
+        // SKU listed in unavailableSkus: disable purchase for it.
+        assertFalse(AmazonBillingPolicy.productAvailable(requestSucceeded = true, hasPrice = false))
+        // FAILED: disable purchases until product data loads.
+        assertFalse(AmazonBillingPolicy.productAvailable(requestSucceeded = false, hasPrice = false))
+    }
+
+    @Test fun accountSwitchTriggersAFullResync() {
+        assertFalse(AmazonBillingPolicy.userChanged(previous = null, current = "u1"))
+        assertFalse(AmazonBillingPolicy.userChanged(previous = "u1", current = "u1"))
+        assertTrue(AmazonBillingPolicy.userChanged(previous = "u1", current = "u2"))
+        assertFalse(AmazonBillingPolicy.userChanged(previous = "u1", current = null))
     }
 }

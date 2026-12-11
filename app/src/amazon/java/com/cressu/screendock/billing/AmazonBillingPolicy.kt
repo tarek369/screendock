@@ -45,10 +45,21 @@ internal object AmazonBillingPolicy {
     fun userMessage(status: AmazonPurchaseStatus): String = when (status) {
         AmazonPurchaseStatus.NOT_SUPPORTED ->
             "In-app purchases aren't available on this device."
-        AmazonPurchaseStatus.INVALID_SKU ->
-            "ScreenDock Pro isn't available in your region yet."
+        AmazonPurchaseStatus.INVALID_SKU -> UNAVAILABLE_MESSAGE
         else -> "The purchase didn't complete. Please try again."
     }
+
+    const val UNAVAILABLE_MESSAGE = "ScreenDock Pro can't be bought right now. Please try again later."
+
+    /**
+     * Amazon's guide: sell only SKUs `getProductData` validated. A SKU in `unavailableSkus`
+     * (no price) or a FAILED request disables purchase until product data loads.
+     */
+    fun productAvailable(requestSucceeded: Boolean, hasPrice: Boolean): Boolean = requestSucceeded && hasPrice
+
+    /** A different Amazon user on the device (account switch) needs a full purchase-history resync. */
+    fun userChanged(previous: String?, current: String?): Boolean =
+        previous != null && current != null && previous != current
 }
 
 /** What to do with a purchase response. */

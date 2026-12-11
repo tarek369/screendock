@@ -59,6 +59,12 @@ class BillingManager(
     private var afterSync: ((Boolean?) -> Unit)? = null
     private var fulfilledIds: Set<String> = emptySet()
 
+    /** Last Amazon user id from getUserData; a change means another account (full resync). */
+    private var userId: String? = null
+
+    /** Whether getProductData validated the SKU (null = not answered yet). */
+    private var productAvailable: Boolean? = null
+
     /** Consumed exactly once per purchase attempt, so the callback never fires twice. */
     private val purchaseCallback = AtomicReference<((Boolean) -> Unit)?>(null)
 
@@ -88,8 +94,10 @@ class BillingManager(
             start()
             return
         }
+        // Amazon's guide: getUserData, getPurchaseUpdates and getProductData in onResume.
+        PurchasingService.getUserData()
         syncEntitlement(null)
-        if (_formattedPrice.value == null) PurchasingService.getProductData(setOf(PRODUCT_ID))
+        PurchasingService.getProductData(setOf(PRODUCT_ID))
     }
 
     /** The Appstore SDK keeps no connection and its listener is process-wide: nothing to release. */
@@ -103,6 +111,13 @@ class BillingManager(
         }
         if (!registered) {
             finishPurchase(false, PurchaseUiState.Error(AmazonBillingPolicy.userMessage(AmazonPurchaseStatus.NOT_SUPPORTED)))
+            return
+        }
+        if (productAvailable != true) {
+            // Sell only what getProductData validated; ask again so a later tap can work.
+            Log.w(TAG, "purchase blocked: product data says $PRODUCT_ID is not available ($productAvailable)")
+            PurchasingService.getProductData(setOf(PRODUCT_ID))
+            finishPurchase(false, PurchaseUiState.Error(AmazonBillingPolicy.UNAVAILABLE_MESSAGE))
             return
         }
         _purchaseState.value = PurchaseUiState.Idle
@@ -192,17 +207,20 @@ class BillingManager(
             }
             PurchaseAction.FAILED -> {
                 Log.w(TAG, "purchase failed: $status")
+                if (status == AmazonPurchaseStatus.INVALID_SKU) productAvailable = false
                 finishPurchase(false, PurchaseUiState.Error(AmazonBillingPolicy.userMessage(status)))
             }
         }
     }
 
     override fun onProductDataResponse(response: ProductDataResponse) {
-        if (response.requestStatus != ProductDataResponse.RequestStatus.SUCCESSFUL) {
+        val succeeded = response.requestStatus == ProductDataResponse.RequestStatus.SUCCESSFUL
+        val price = if (succeeded) response.productData?.get(PRODUCT_ID)?.price else null
+        productAvailable = AmazonBillingPolicy.productAvailable(succeeded, price != null)
+        if (!succeeded) {
             Log.w(TAG, "product query: ${response.requestStatus}")
             return
         }
-        val price = response.productData?.get(PRODUCT_ID)?.price
         if (price != null) {
             _formattedPrice.value = price
             Log.i(TAG, "product $PRODUCT_ID available")
@@ -211,7 +229,20 @@ class BillingManager(
         }
     }
 
-    override fun onUserDataResponse(response: UserDataResponse) = Unit
+    override fun onUserDataResponse(response: UserDataResponse) {
+        if (response.requestStatus != UserDataResponse.RequestStatus.SUCCESSFUL) {
+            Log.w(TAG, "user data: ${response.requestStatus}")
+            return
+        }
+        val current = response.userData?.userId
+        Log.i(TAG, "Appstore user data: marketplace=${response.userData?.marketplace}")
+        if (AmazonBillingPolicy.userChanged(userId, current)) {
+            Log.i(TAG, "Amazon account changed: full purchase-history resync")
+            fulfilledIds = emptySet()
+            syncEntitlement(null)
+        }
+        if (current != null) userId = current
+    }
 
     // --- Helpers ---
 
