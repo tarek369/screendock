@@ -99,6 +99,13 @@ Run these on a real Android device + an iPhone/Mac on the same Wi-Fi:
 7. **DRM (AC-7):** Try mirroring the Apple TV app → should fail gracefully (not crash).
 Record the sender iOS/macOS version(s) in README §"Tested sender OS versions".
 
+For Wi-Fi hotspot discovery, use the [README hotspot procedure](README.md#connect-through-the-android-hotspot)
+on Android 16+ with a real iPhone. Check that the receiver appears in Screen Mirroring,
+streams over the hotspot, and reappears after a hotspot off/on cycle. `AirPlayService`
+logs the hotspot link state and `UsbMdnsAdvertiser` logs when it advertises on the link.
+The Nothing Phone (2a) running Android 16 detected its hotspot and rendered an iPhone 15
+stream over that link on 2026-12-11.
+
 ## USB cable mirroring (no Wi-Fi) — procedure + gotchas (2026-09-08)
 The receiver works over any IP network; USB tethering gives a wired Mac↔tablet link.
 1. Tablet: Settings → Hotspot & tethering → USB tethering ON.
@@ -117,8 +124,8 @@ The receiver works over any IP network; USB tethering gives a wired Mac↔tablet
    Verify in logs the RTSP peer is on the USB subnet (10.41.52.x), not 192.168.20.x.
    Our mDNS (NsdManager) DOES join the mDNS multicast group on usb0 — no app change needed.
    **Update (2026-10-30):** NsdManager's reach onto tether ifaces is unreliable on Android <=16, so
-   `discovery/UsbMdnsAdvertiser` (adapted from jqssun/android-airplay-server, GPL-3.0) runs a tiny RFC 6762 responder
-   bound ONLY to usb*/ncm*/rndis* (probe/announce/answer/goodbye, yields if another responder claims our names).
+   the USB instance of `discovery/UsbMdnsAdvertiser` (adapted from jqssun/android-airplay-server, GPL-3.0)
+   serves usb*/ncm*/rndis* and yields if another responder claims our names.
    Started/stopped beside NsdServiceManager in AirPlayService (SDK <= 36 only, `isNeeded()`); fed the same native TXT
    maps via `servicesFor()`. Pure DNS parts + tests: `MdnsCodec.kt` / `MdnsCodecTest`. Needs Mac+cable validation.
 
