@@ -7,7 +7,7 @@ with a service account that has access to the developer account.
 
     python3 tools/analytics/play_report.py \
         --key ~/.config/nutrisnap/play-service-account.json \
-        --bucket pubsite_prod_5807342805097221706 \
+        --bucket pubsite_prod_<developer id> \
         --out /tmp/screendock-analytics
 
 Output files are AGGREGATES only: no order numbers, postal codes or cities.
@@ -45,7 +45,8 @@ TV_PATTERN = re.compile(
     r"\b(tv|television|box|stick|chromecast|shield|bravia|mibox|fire ?tv|"
     r"set.?top|iptv|stb|projector|dongle|streamer|hismart|androidtv|googletv)\b|xstream"
     r"|_atv|atv\d|smart ?tv|hi37\d\d|mt58\d\d|mt96\d\d|rtd\d{4}"
-    r"|\b[248]k\b|[248]k\b|xgimi|adt-?\d|altice|\bstream\b|fuse",
+    r"|\b[248]k\b|[248]k\b|xgimi|adt-?\d|altice|\bstream\b|fuse"
+    r"|epson|elpap|aurzen|boomair|rebotai|dangbei|wanbo|yaber",
     re.IGNORECASE,
 )
 # Codenames with no catalog row: looser, underscore-tolerant matches.
@@ -229,7 +230,7 @@ def build(bucket: str, token: str) -> dict[str, list[dict]]:
                 acq, vis = to_int(r["Store listing acquisitions"]), to_int(r["Store listing visitors"])
                 agg = sources[(month_of(name), r["Traffic source"])]
                 agg[0] += acq; agg[1] += vis
-                if r["Search term"] not in ("Other", ""):
+                if r["Search term"] not in ("Other", "", "No search terms specified"):
                     terms[r["Search term"]][0] += acq; terms[r["Search term"]][1] += vis
                 if r["UTM source"] not in ("Other", "No UTM source specified", ""):
                     u = utm[(r["UTM source"], r["UTM campaign"])]
@@ -263,9 +264,9 @@ def build(bucket: str, token: str) -> dict[str, list[dict]]:
             order["device"] = order["device"] or r["Hardware"] or ""
 
     purchases = []
-    for order in sorted(orders.values(), key=lambda o: o["date"]):
+    for n, order in enumerate(sorted(orders.values(), key=lambda o: o["date"]), start=1):
         brand, mname, factor = info_for(order["device"])
-        purchases.append({**order, "brand": brand, "name": mname, "form_factor": factor})
+        purchases.append({"n": n, **order, "brand": brand, "name": mname, "form_factor": factor})
 
     # Per-device / per-form-factor / per-country rollups
     buyers_by_dev = collections.Counter(p["device"] for p in purchases if p["status"] != "Refund")
@@ -314,7 +315,7 @@ def build(bucket: str, token: str) -> dict[str, list[dict]]:
         "utm": [{"utm_source": s, "utm_campaign": c, "acquisitions": a, "visitors": v}
                 for (s, c), (a, v) in sorted(utm.items(), key=lambda kv: -kv[1][0])],
         "countries": countries,
-        "purchases": [{k: p[k] for k in ("date", "country", "device", "brand", "name", "form_factor",
+        "purchases": [{k: p[k] for k in ("n", "date", "country", "device", "brand", "name", "form_factor",
                                          "price_local", "revenue_usd", "status", "variant")}
                       for p in purchases],
         "_coverage": [{
