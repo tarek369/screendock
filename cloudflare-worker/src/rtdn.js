@@ -1,8 +1,11 @@
 // Google Play Real-Time Developer Notifications → ntfy push.
 // Pub/Sub push subscription POSTs here with ?token=<RTDN_TOKEN>.
-// Secrets (wrangler secret put): RTDN_TOKEN, NTFY_TOPIC.
+// Secrets (wrangler secret put): RTDN_TOKEN, NTFY_TOPIC, PLAY_SA_JSON. Binding DB (D1) = revenue log.
+// With DB: purchases are stored and the push waits (up to ~25 s, then the cron) for Google's
+// revenue figure, so every sale push says what we get. Without DB: the old best-effort push.
 
 import { playClient } from './play_api.js';
+import { insertPurchase, processPurchase, recordRefund, recordCanceled } from './revenue.js';
 
 const PACKAGE = 'com.cressu.screendock';
 const NTFY_BASE = 'https://ntfy.sh/';
@@ -14,7 +17,7 @@ const ONE_TIME_TYPES = {
 };
 
 /** Constant-time string compare (avoid leaking the token via timing). */
-function safeEqual(a, b) {
+export function safeEqual(a, b) {
   if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
   let diff = 0;
   for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
@@ -101,7 +104,7 @@ async function enrich(env, n, msg) {
   }
 }
 
-async function notify(topic, msg) {
+export async function notify(topic, msg) {
   // JSON publish: header values must be Latin-1, which breaks emoji/flags in titles.
   const res = await fetch(NTFY_BASE, {
     method: 'POST',
@@ -113,7 +116,7 @@ async function notify(topic, msg) {
   if (!res.ok) throw new Error(`ntfy ${res.status}`);
 }
 
-export async function handleRtdn(request, env) {
+export async function handleRtdn(request, env, ctx) {
   if (request.method !== 'POST') return new Response('method not allowed', { status: 405 });
   const token = new URL(request.url).searchParams.get('token');
   if (!env.RTDN_TOKEN || !env.NTFY_TOPIC || !safeEqual(token, env.RTDN_TOKEN)) {
@@ -129,13 +132,37 @@ export async function handleRtdn(request, env) {
   const rtdn = decodeEnvelope(body);
   const base = describe(rtdn);
   if (!base) return new Response(null, { status: 204 });
-  const msg = await enrich(env, rtdn, base);
   try {
-    await notify(env.NTFY_TOPIC, msg);
+    if (env.DB && ctx) {
+      const handled = await handleWithLog(env, ctx, rtdn, base);
+      if (handled) return new Response(null, { status: 204 });
+    }
+    await notify(env.NTFY_TOPIC, await enrich(env, rtdn, base));
   } catch (err) {
-    console.error('rtdn notify failed', err && err.message);
-    // Non-2xx makes Pub/Sub retry the delivery later.
-    return new Response('notify failed', { status: 502 });
+    console.error('rtdn handling failed', err && err.message);
+    // Non-2xx makes Pub/Sub retry the delivery later; stored rows make the retry idempotent.
+    return new Response('failed', { status: 502 });
   }
   return new Response(null, { status: 204 });
+}
+
+/** Revenue-log path. Returns true when the notification was fully handled here. */
+async function handleWithLog(env, ctx, n, base) {
+  const eventMs = Number(n.eventTimeMillis) || Date.now();
+  const o = n.oneTimeProductNotification;
+  if (o && o.notificationType === 1 && o.purchaseToken) {
+    await insertPurchase(env.DB, { token: o.purchaseToken, sku: o.sku, eventMs });
+    ctx.waitUntil(processPurchase(env, o.purchaseToken, notify));
+    return true;
+  }
+  if (o && o.notificationType === 2 && o.purchaseToken) {
+    await recordCanceled(env, o.purchaseToken);
+    return false; // plain "canceled" push below
+  }
+  const v = n.voidedPurchaseNotification;
+  if (v) {
+    await notify(env.NTFY_TOPIC, await recordRefund(env, { token: v.purchaseToken, orderId: v.orderId, eventMs }));
+    return true;
+  }
+  return false;
 }
