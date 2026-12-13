@@ -25,6 +25,7 @@ import collections
 import csv
 import io
 import json
+import os
 import re
 import sys
 import time
@@ -87,7 +88,7 @@ def access_token(key_path: Path) -> str:
 
 
 def http_get(url: str, token: str | None = None) -> bytes:
-    req = urllib.request.Request(url)
+    req = urllib.request.Request(url, headers={"User-Agent": "screendock-analytics/1.0"})
     if token:
         req.add_header("Authorization", f"Bearer {token}")
     with urllib.request.urlopen(req, timeout=HTTP_TIMEOUT_S) as resp:
@@ -173,7 +174,19 @@ def classify(codename: str, info: dict | None) -> tuple[str, str, str]:
 
 # ---------- builders ----------
 
-def build(bucket: str, token: str) -> dict[str, list[dict]]:
+def fetch_live_revenue(url: str | None, token: str | None) -> dict[str, float]:
+    """order id -> revenue in USD from the worker's live log (/revenue). {} when not configured."""
+    if not url or not token:
+        return {}
+    query = urllib.parse.urlencode({"token": token, "days": 400})
+    payload = json.loads(http_get(f"{url}?{query}"))
+    if not payload.get("success"):
+        raise RuntimeError(f"revenue endpoint: {payload.get('error')}")
+    return {p["order_id"]: p["revenue_usd"] for p in payload["data"]["purchases"]
+            if p.get("order_id") and p.get("revenue_usd") is not None}
+
+
+def build(bucket: str, token: str, live_revenue: dict[str, float] | None = None) -> dict[str, list[dict]]:
     objects = list_objects(bucket, token, "stats/") + list_objects(bucket, token, "sales/") \
         + list_objects(bucket, token, "earnings/")
     fetch = lambda name: http_get(GCS_MEDIA.format(bucket=bucket, name=urllib.parse.quote(name)), token)  # noqa: E731
@@ -247,6 +260,7 @@ def build(bucket: str, token: str) -> dict[str, list[dict]]:
                 "device": r["Device Model"] or "", "country": r["Country of Buyer"] or "??",
                 "variant": (re.search(r"\((.*)\)", r.get("Price Experiment ID", "")) or [None, ""])[1],
                 "price_local": f'{r["Charged Amount"]} {r["Currency of Sale"]}', "revenue_usd": None,
+                "revenue_source": "",
             }
     for name in sorted(o["name"] for o in objects if o["name"].startswith("earnings/")):
         for r in read_zip_csv(fetch(name)):
@@ -254,14 +268,21 @@ def build(bucket: str, token: str) -> dict[str, list[dict]]:
                 continue
             order = orders.setdefault(r["Description"], {
                 "date": "", "status": "", "device": r["Hardware"] or "", "country": r["Buyer Country"] or "??",
-                "variant": "", "price_local": "", "revenue_usd": None,
+                "variant": "", "price_local": "", "revenue_usd": None, "revenue_source": "",
             })
             order["revenue_usd"] = round((order["revenue_usd"] or 0) + to_float(r["Amount (Merchant Currency)"]), 2)
+            order["revenue_source"] = "earnings"
             if r["Transaction Type"] == "Charge" and not order["date"]:
                 order["date"] = datetime.strptime(r["Transaction Date"], "%b %d, %Y").strftime("%Y-%m-%d")
             if r["Transaction Type"].lower().startswith("charge refund"):
                 order["status"] = "Refund"
             order["device"] = order["device"] or r["Hardware"] or ""
+
+    # Orders the monthly earnings report has not paid out yet: Google's figure from the live log.
+    for order_id, order in orders.items():
+        if order["revenue_usd"] is None and order_id in (live_revenue or {}):
+            order["revenue_usd"] = live_revenue[order_id]
+            order["revenue_source"] = "live log"
 
     purchases = []
     for n, order in enumerate(sorted(orders.values(), key=lambda o: o["date"]), start=1):
@@ -316,7 +337,7 @@ def build(bucket: str, token: str) -> dict[str, list[dict]]:
                 for (s, c), (a, v) in sorted(utm.items(), key=lambda kv: -kv[1][0])],
         "countries": countries,
         "purchases": [{k: p[k] for k in ("n", "date", "country", "device", "brand", "name", "form_factor",
-                                         "price_local", "revenue_usd", "status", "variant")}
+                                         "price_local", "revenue_usd", "revenue_source", "status", "variant")}
                       for p in purchases],
         "_coverage": [{
             "latest_installs_day": daily[-1]["date"] if daily else "",
@@ -332,15 +353,18 @@ def main() -> int:
     parser.add_argument("--key", type=Path, required=True, help="service-account JSON key")
     parser.add_argument("--bucket", required=True, help="pubsite_prod_… bucket id (no gs://)")
     parser.add_argument("--out", type=Path, required=True, help="output directory")
+    parser.add_argument("--revenue-url", default="https://screendock.cressu.com/revenue",
+                        help="worker live revenue log; token from env REVENUE_TOKEN (skipped when unset)")
     args = parser.parse_args()
 
     if not args.key.is_file():
         print(f"error: key file not found: {args.key}", file=sys.stderr)
         return 2
     try:
-        datasets = build(args.bucket, access_token(args.key))
+        live = fetch_live_revenue(args.revenue_url, os.environ.get("REVENUE_TOKEN"))
+        datasets = build(args.bucket, access_token(args.key), live)
     except urllib.error.HTTPError as err:
-        print(f"error: {err.code} {err.reason} on {err.url}", file=sys.stderr)
+        print(f"error: {err.code} {err.reason} on {err.url.split('?')[0]}", file=sys.stderr)  # no tokens in logs
         return 1
 
     args.out.mkdir(parents=True, exist_ok=True)

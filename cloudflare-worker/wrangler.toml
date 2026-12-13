@@ -17,3 +17,20 @@ binding = "ASSETS"
 html_handling = "auto-trailing-slash"
 not_found_handling = "404-page"
 run_worker_first = true
+
+# Revenue log of our own Play sales (RTDN + orders API). Schema: migrations/.
+# Apply: npx wrangler@4 d1 migrations apply screendock-revenue --remote
+[[d1_databases]]
+binding = "DB"
+database_name = "screendock-revenue"
+database_id = "61441be1-e757-44e6-b891-47b1f8e71c3e"
+migrations_dir = "migrations"
+
+[vars]
+# Day boundaries for the daily summary push (sent at 23:50 local).
+REPORT_TZ = "Europe/Tallinn"
+
+# Every 5 min: finish purchase pushes still waiting for Google's revenue figure,
+# and send the end-of-day summary once local time passes 23:50.
+[triggers]
+crons = ["*/5 * * * *"]
