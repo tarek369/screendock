@@ -2,7 +2,6 @@ import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.compose.compiler)
 }
 
@@ -21,8 +20,8 @@ android {
         applicationId = "com.cressu.screendock"
         minSdk = 24
         targetSdk = 36
-        versionCode = 23
-        versionName = "0.3.14"
+        versionCode = 24
+        versionName = "0.3.15"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -109,10 +108,6 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    kotlinOptions {
-        jvmTarget = "17"
-    }
-
     buildFeatures {
         compose = true
         buildConfig = true
@@ -163,13 +158,15 @@ dependencies {
 // The Amazon Appstore build needs the app's public key (Developer Console → the app → Upload
 // your app file → "App public key" → AppstoreAuthenticationKey.pem) or IAP fails in production.
 // Fail release builds without it; `-PamazonKeyOptional=true` allows a sideload test build.
+// Resolved at configuration time: Gradle 10 forbids touching `project` while a task runs.
+val amazonKeyFile = file("src/amazon/assets/AppstoreAuthenticationKey.pem")
+val amazonKeyOptional = providers.gradleProperty("amazonKeyOptional").orNull == "true"
 tasks.configureEach {
     if (name == "assembleAmazonRelease" || name == "bundleAmazonRelease") {
         doFirst {
-            val key = file("src/amazon/assets/AppstoreAuthenticationKey.pem")
-            if (!key.exists() && project.findProperty("amazonKeyOptional") != "true") {
+            if (!amazonKeyFile.exists() && !amazonKeyOptional) {
                 throw GradleException(
-                    "Missing ${key.path}: download it from the Amazon Developer Console " +
+                    "Missing ${amazonKeyFile.path}: download it from the Amazon Developer Console " +
                         "(or pass -PamazonKeyOptional=true for a local test build)."
                 )
             }

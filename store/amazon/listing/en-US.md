@@ -6,7 +6,7 @@ and Fire tablets, not on Fire TV). 3 to 5 feature bullets. Keywords comma-separa
 Never name another app store in this copy: purchases made there do not unlock Pro on Amazon devices.
 
 ## Title
-ScreenDock: AirPlay Receiver
+ScreenDock: Screen Mirroring Receiver
 
 ## Short description
 Turn your Fire TV into an AirPlay receiver: mirror your iPhone, iPad or Mac to the big screen over Wi-Fi, stream music from Apple devices and play AirPlay video. Open ScreenDock, then choose it under Screen Mirroring in Control Center on your Apple device. Free: 10 minutes of mirroring or video, then a 30-minute break; music is always free. ScreenDock Pro is a one-time purchase with no subscription and no ads. DRM-protected apps (Netflix, Disney+, Apple TV+) cannot be mirrored. Not affiliated with Apple Inc.
