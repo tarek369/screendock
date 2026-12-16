@@ -3,7 +3,7 @@
 Same limits and rules as en-US.md. Apple's German UI terms: "Kontrollzentrum", "Bildschirmsynchronisierung".
 
 ## Title
-ScreenDock: AirPlay-Empfänger
+ScreenDock: Screen-Mirroring-Empfänger
 
 ## Short description
 Mach deinen Fire TV zum AirPlay-Empfänger: Spiegle dein iPhone, iPad oder deinen Mac per WLAN auf den Fernseher, streame Musik von Apple-Geräten und spiele AirPlay-Videos ab. Öffne ScreenDock und wähle es auf deinem Apple-Gerät im Kontrollzentrum unter Bildschirmsynchronisierung. Gratis: 10 Minuten Spiegelung oder Video, dann 30 Minuten Pause; Musik ist immer gratis. ScreenDock Pro ist ein einmaliger Kauf ohne Abo und ohne Werbung. DRM-geschützte Apps (Netflix, Disney+, Apple TV+) können nicht gespiegelt werden. Nicht mit Apple Inc. verbunden.

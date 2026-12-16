@@ -81,7 +81,7 @@ The Play tasks are now flavored too: `bundlePlayRelease` → `app/build/outputs/
 Owner steps — there is no Amazon developer account yet:
 
 1. Create the account at developer.amazon.com (company: Cressu OÜ; tax interview + payout bank).
-2. Apps & Services → Add new app → Android → title "ScreenDock: AirPlay Receiver",
+2. Apps & Services → Add new app → Android → title "ScreenDock: Screen Mirroring Receiver" (no "AirPlay" in the title: Amazon rejects it as Apple's trademark),
    category Utilities.
 3. Download `AppstoreAuthenticationKey.pem` → `app/src/amazon/assets/`, then build
    `assembleAmazonRelease` and upload `app-amazon-release.apk`.
