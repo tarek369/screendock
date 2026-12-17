@@ -49,7 +49,7 @@ NAJWAŻNIEJSZE FUNKCJE
 - Otwarte oprogramowanie oparte na rdzeniu UxPlay
 
 WERSJA DARMOWA I PRO
-Wersja darmowa: 10 minut dublowania ekranu lub wideo, potem 30 minut przerwy. Przesyłanie muzyki jest zawsze darmowe. ScreenDock Pro to jednorazowy zakup – bez subskrypcji i bez reklam.
+Wersja darmowa: 5 minut dublowania ekranu lub wideo, potem 30 minut przerwy. Przesyłanie muzyki jest zawsze darmowe. ScreenDock Pro to jednorazowy zakup – bez subskrypcji i bez reklam.
 
 WYMAGANIA
 - Nadawca i odbiornik w tej samej sieci Wi-Fi (dla najmniejszych opóźnień zalecane 5 GHz)

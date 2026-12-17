@@ -49,7 +49,7 @@ POINTS FORTS
 - Open source, basé sur le moteur UxPlay
 
 GRATUIT ET PRO
-Gratuit : 10 minutes de duplication ou de vidéo, puis une pause de 30 minutes. La diffusion de musique est toujours gratuite. ScreenDock Pro est un achat unique, sans abonnement et sans publicité.
+Gratuit : 5 minutes de duplication ou de vidéo, puis une pause de 30 minutes. La diffusion de musique est toujours gratuite. ScreenDock Pro est un achat unique, sans abonnement et sans publicité.
 
 CONFIGURATION REQUISE
 - Émetteur et récepteur sur le même réseau Wi-Fi (5 GHz recommandé pour une latence minimale)

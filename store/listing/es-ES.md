@@ -49,7 +49,7 @@ CARACTERÍSTICAS
 - Código abierto, basado en el núcleo de UxPlay
 
 GRATIS Y PRO
-Gratis: 10 minutos de duplicación o vídeo y, después, una pausa de 30 minutos. La música siempre es gratis. ScreenDock Pro es un único pago, sin suscripción y sin anuncios.
+Gratis: 5 minutos de duplicación o vídeo y, después, una pausa de 30 minutos. La música siempre es gratis. ScreenDock Pro es un único pago, sin suscripción y sin anuncios.
 
 REQUISITOS
 - Emisor y receptor en la misma red Wi-Fi (se recomienda 5 GHz para la menor latencia)

@@ -49,7 +49,7 @@ HIGHLIGHTS
 - Open source, built on the UxPlay core
 
 FREE AND PRO
-Free: 10 minutes of mirroring or video, then a 30-minute break. Music streaming is always free. ScreenDock Pro is a single one-time purchase with no subscription and no ads.
+Free: 5 minutes of mirroring or video, then a 30-minute break. Music streaming is always free. ScreenDock Pro is a single one-time purchase with no subscription and no ads.
 
 REQUIREMENTS
 - Sender and receiver on the same Wi-Fi network (5 GHz recommended for lowest latency)

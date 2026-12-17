@@ -49,7 +49,7 @@ HOOGTEPUNTEN
 - Open source, gebouwd op de UxPlay-kern
 
 GRATIS EN PRO
-Gratis: 10 minuten spiegelen of video, daarna 30 minuten pauze. Muziek streamen is altijd gratis. ScreenDock Pro is een eenmalige aankoop, zonder abonnement en zonder advertenties.
+Gratis: 5 minuten spiegelen of video, daarna 30 minuten pauze. Muziek streamen is altijd gratis. ScreenDock Pro is een eenmalige aankoop, zonder abonnement en zonder advertenties.
 
 VEREISTEN
 - Zender en ontvanger op hetzelfde wifinetwerk (5 GHz aanbevolen voor de laagste vertraging)

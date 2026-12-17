@@ -49,7 +49,7 @@ KOHOKOHDAT
 - Avoin lähdekoodi, rakennettu UxPlay-ytimen pohjalle
 
 ILMAINEN JA PRO
-Ilmainen: 10 minuuttia peilausta tai videota, sitten 30 minuutin tauko. Musiikin suoratoisto on aina ilmaista. ScreenDock Pro on yksi kertaostos ilman tilausta ja ilman mainoksia.
+Ilmainen: 5 minuuttia peilausta tai videota, sitten 30 minuutin tauko. Musiikin suoratoisto on aina ilmaista. ScreenDock Pro on yksi kertaostos ilman tilausta ja ilman mainoksia.
 
 VAATIMUKSET
 - Lähettäjä ja vastaanotin samassa Wi-Fi-verkossa (5 GHz:n verkkoa suositellaan pienimmän viiveen saavuttamiseksi)

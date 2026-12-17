@@ -49,7 +49,7 @@ NABARMENTZEKOAK
 - Kode irekikoa, UxPlay muinaren gainean eraikia
 
 DOAN ETA PRO
-Doan: 10 minutuko bikoizketa edo bideoa, eta ondoren 30 minutuko atsedena. Musika transmititzea beti da doakoa. ScreenDock Pro behin bakarrik ordaintzen den erosketa bakarra da, harpidetzarik eta iragarkirik gabe.
+Doan: 5 minutuko bikoizketa edo bideoa, eta ondoren 30 minutuko atsedena. Musika transmititzea beti da doakoa. ScreenDock Pro behin bakarrik ordaintzen den erosketa bakarra da, harpidetzarik eta iragarkirik gabe.
 
 BETEKIZUNAK
 - Igorlea eta hargailua Wi-Fi sare berean (5 GHz gomendatzen da latentzia txikiena lortzeko)
