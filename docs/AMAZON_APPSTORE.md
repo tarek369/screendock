@@ -51,7 +51,7 @@ The Play tasks are now flavored too: `bundlePlayRelease` → `app/build/outputs/
    - [ ] Discovery: iPhone and Mac see ScreenDock under Screen Mirroring. **Fire OS 7/8 (API 28/30)
          rely on NsdManager only** (the fallback mDNS responder runs on ≤ 25 and ≥ 34) — if not
          visible, capture `adb logcat -s AirplayNsd AirplayNative AirPlayService`.
-   - [ ] Mirroring video + audio, lip sync, 10-min free limit → cooldown.
+   - [ ] Mirroring video + audio, lip sync, 5-min free limit → cooldown.
    - [ ] AirPlay video (YouTube in Safari), music with cover art.
    - [ ] Remote: every screen reachable with D-pad, Back closes overlays, Settings → Rate opens the
          Amazon listing.

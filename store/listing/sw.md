@@ -49,7 +49,7 @@ MAMBO MAKUU
 - Chanzo huria, imejengwa juu ya kiini cha UxPlay
 
 BILA MALIPO NA PRO
-Bila malipo: dakika 10 za kuakisi au video, kisha mapumziko ya dakika 30. Kutiririsha muziki ni bila malipo kila wakati. ScreenDock Pro ni ununuzi wa mara moja tu, bila usajili na bila matangazo.
+Bila malipo: dakika 5 za kuakisi au video, kisha mapumziko ya dakika 30. Kutiririsha muziki ni bila malipo kila wakati. ScreenDock Pro ni ununuzi wa mara moja tu, bila usajili na bila matangazo.
 
 MAHITAJI
 - Mtumaji na kipokezi kwenye mtandao uleule wa Wi-Fi (5 GHz inapendekezwa kwa ucheleweshaji mdogo zaidi)

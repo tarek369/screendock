@@ -49,7 +49,7 @@ HØJDEPUNKTER
 - Open source, bygget på UxPlay-kernen
 
 GRATIS OG PRO
-Gratis: 10 minutters skærmspejling eller video, derefter 30 minutters pause. Musikstreaming er altid gratis. ScreenDock Pro er et enkelt engangskøb uden abonnement og uden reklamer.
+Gratis: 5 minutters skærmspejling eller video, derefter 30 minutters pause. Musikstreaming er altid gratis. ScreenDock Pro er et enkelt engangskøb uden abonnement og uden reklamer.
 
 KRAV
 - Afsender og modtager på det samme Wi-Fi-netværk (5 GHz anbefales for lavest mulig forsinkelse)

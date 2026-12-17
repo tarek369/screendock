@@ -49,7 +49,7 @@ PUNCTE FORTE
 - Open source, construit pe nucleul UxPlay
 
 GRATUIT ȘI PRO
-Gratuit: 10 minute de oglindire sau video, apoi o pauză de 30 de minute. Streamingul de muzică este mereu gratuit. ScreenDock Pro se cumpără o singură dată, fără abonament și fără reclame.
+Gratuit: 5 minute de oglindire sau video, apoi o pauză de 30 de minute. Streamingul de muzică este mereu gratuit. ScreenDock Pro se cumpără o singură dată, fără abonament și fără reclame.
 
 CERINȚE
 - Emițătorul și receptorul în aceeași rețea Wi-Fi (se recomandă 5 GHz pentru o latență cât mai mică)

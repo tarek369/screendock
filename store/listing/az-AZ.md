@@ -49,7 +49,7 @@ Görünmür? İki dəqiqədən sonra tətbiq Wi-Fi və VPN-inizi yoxlayır və n
 - Açıq mənbəli, UxPlay nüvəsi üzərində qurulub
 
 PULSUZ VƏ PRO
-Pulsuz: 10 dəqiqə əks etdirmə və ya video, sonra 30 dəqiqəlik fasilə. Musiqi yayımı həmişə pulsuzdur. ScreenDock Pro abunəsiz və reklamsız, yalnız bir dəfə ödənilən alışdır.
+Pulsuz: 5 dəqiqə əks etdirmə və ya video, sonra 30 dəqiqəlik fasilə. Musiqi yayımı həmişə pulsuzdur. ScreenDock Pro abunəsiz və reklamsız, yalnız bir dəfə ödənilən alışdır.
 
 TƏLƏBLƏR
 - Göndərən və alıcı eyni Wi-Fi şəbəkəsində (ən aşağı gecikmə üçün 5 GHz tövsiyə olunur)

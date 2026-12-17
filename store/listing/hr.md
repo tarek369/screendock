@@ -49,7 +49,7 @@ ISTAKNUTO
 - Otvoreni kod, izgrađen na jezgri UxPlay
 
 BESPLATNO I PRO
-Besplatno: 10 minuta zrcaljenja ili videa, zatim pauza od 30 minuta. Strujanje glazbe uvijek je besplatno. ScreenDock Pro jednokratna je kupnja, bez pretplate i bez oglasa.
+Besplatno: 5 minuta zrcaljenja ili videa, zatim pauza od 30 minuta. Strujanje glazbe uvijek je besplatno. ScreenDock Pro jednokratna je kupnja, bez pretplate i bez oglasa.
 
 ZAHTJEVI
 - Pošiljatelj i prijamnik na istoj Wi-Fi mreži (za najmanju latenciju preporučuje se 5 GHz)

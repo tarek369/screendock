@@ -21,7 +21,7 @@ AIRPLAY VIDEO
 Send YouTube and web videos from Apple devices to ScreenDock with the AirPlay button. Playback runs on your Android device.
 
 ANDROID TV AND GOOGLE TV
-AirPlay to TV: mirror your iPhone, iPad or Mac to any Android TV or Google TV.
+AirPlay to TV: mirror your iPhone, iPad or Mac to Android TV or Google TV.
 Install ScreenDock on Android TV or Google TV and it appears as an AirPlay receiver in the Apple device's menu.
 
 WHAT PEOPLE USE IT FOR
@@ -49,7 +49,7 @@ HIGHLIGHTS
 - Open source, built on the UxPlay core
 
 FREE AND PRO
-Free: 10 minutes of mirroring or video, then a 30-minute break. Music streaming is always free. ScreenDock Pro is a single one-time purchase with no subscription and no ads.
+Free: 5 minutes of mirroring or video, then a 30-minute break. Music streaming is always free. ScreenDock Pro is a single one-time purchase with no subscription and no ads.
 
 REQUIREMENTS
 - Sender and receiver on the same Wi-Fi network (5 GHz recommended for lowest latency)

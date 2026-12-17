@@ -46,8 +46,8 @@ PAIRS = [
 
     # Answer block, specs, FAQ additions, compare link, schema feature list
     ('<h2 id="answer-title">What is ScreenDock?</h2>', '<h2 id="answer-title">Was ist ScreenDock?</h2>'),
-    ("<p>ScreenDock is an AirPlay receiver for Android. Android can't receive AirPlay on its own; ScreenDock adds it, so an Android phone, tablet, Android TV or Google TV appears in the Screen Mirroring list on a Mac, iPhone or iPad. It mirrors the screen in H.264 or H.265 up to 4K at 60 fps, plays AirPlay music including Apple Lossless, and works over your Wi-Fi with nothing to install on the Apple side. It's free with 10-minute sessions, $9.99 once to remove the limit, has no ads, and is open source under GPLv3.</p>",
-     '<p>ScreenDock ist ein AirPlay-Empfänger für Android. Android kann AirPlay von sich aus nicht empfangen; ScreenDock rüstet es nach. Dein Android-Smartphone, Tablet, Android TV oder Google TV erscheint dann in der Liste „Bildschirmsynchronisierung“ auf Mac, iPhone oder iPad. Die App spiegelt den Bildschirm in H.264 oder H.265 bis 4K mit 60 fps, spielt AirPlay-Musik auch in Apple Lossless und läuft über dein WLAN, ohne dass du auf dem Apple-Gerät etwas installieren musst. Sie ist kostenlos mit Sitzungen von 10 Minuten, kostet einmalig 9,99 €, um das Limit aufzuheben, zeigt keine Werbung und ist Open Source unter der GPLv3.</p>'),
+    ("<p>ScreenDock is an AirPlay receiver for Android. Android can't receive AirPlay on its own; ScreenDock adds it, so an Android phone, tablet, Android TV or Google TV appears in the Screen Mirroring list on a Mac, iPhone or iPad. It mirrors the screen in H.264 or H.265 up to 4K at 60 fps, plays AirPlay music including Apple Lossless, and works over your Wi-Fi with nothing to install on the Apple side. It's free with 5-minute sessions, $9.99 once to remove the limit, has no ads, and is open source under GPLv3.</p>",
+     '<p>ScreenDock ist ein AirPlay-Empfänger für Android. Android kann AirPlay von sich aus nicht empfangen; ScreenDock rüstet es nach. Dein Android-Smartphone, Tablet, Android TV oder Google TV erscheint dann in der Liste „Bildschirmsynchronisierung“ auf Mac, iPhone oder iPad. Die App spiegelt den Bildschirm in H.264 oder H.265 bis 4K mit 60 fps, spielt AirPlay-Musik auch in Apple Lossless und läuft über dein WLAN, ohne dass du auf dem Apple-Gerät etwas installieren musst. Sie ist kostenlos mit Sitzungen von 5 Minuten, kostet einmalig 9,99 €, um das Limit aufzuheben, zeigt keine Werbung und ist Open Source unter der GPLv3.</p>'),
     ('<div><dt>Latest version</dt><dd>0.3.13 on Google Play, updated <time datetime="2026-12-05">December 2026</time></dd></div>',
      '<div><dt>Aktuelle Version</dt><dd>0.3.13 bei Google Play, aktualisiert im <time datetime="2026-12-05">Dezember 2026</time></dd></div>'),
     ('<div><dt>Extras</dt><dd>Picture-in-picture, and a Fast mirroring option for lower delay (no lip-sync hold)</dd></div>',
@@ -207,8 +207,8 @@ PAIRS = [
     ('Touch control for your Mac (new)</li>', 'Touch-Steuerung für deinen Mac (neu)</li>'),
     ('<h3>Free</h3>', '<h3>Kostenlos</h3>'),
     ('<p class="price">$0</p>', '<p class="price">0 €</p>'),
-    ('<p>Mirroring, music and video, in 10-minute sessions.</p>', '<p>Spiegelung, Musik und Video, in Sitzungen von 10 Minuten.</p>'),
-    ('10 minutes of mirroring or video, then a 30-minute break</li>', '10 Minuten Spiegelung oder Video, danach 30 Minuten Pause</li>'),
+    ('<p>Mirroring, music and video, in 5-minute sessions.</p>', '<p>Spiegelung, Musik und Video, in Sitzungen von 5 Minuten.</p>'),
+    ('5 minutes of mirroring or video, then a 30-minute break</li>', '5 Minuten Spiegelung oder Video, danach 30 Minuten Pause</li>'),
     ('Music streaming is always unlimited</li>', 'Musik-Streaming ist immer unbegrenzt</li>'),
     ('No ads, ever</li>', 'Niemals Werbung</li>'),
     ('<p class="price">$9.99<small>once</small></p>', '<p class="price">9,99 €<small>einmalig</small></p>'),

@@ -66,7 +66,7 @@
 
 ## Free and Pro
 
-The app on Google Play is free. It gives you 10 minutes of mirroring or video, then a
+The app on Google Play is free. It gives you 5 minutes of mirroring or video, then a
 30-minute break. Music streaming is always free. **ScreenDock Pro** is a single
 one-time in-app purchase that removes the limit. There's no subscription.
 

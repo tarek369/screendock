@@ -49,7 +49,7 @@ PIKAT KRYESORE
 - Me burim të hapur, i ndërtuar mbi bërthamën UxPlay
 
 FALAS DHE PRO
-Falas: 10 minuta pasqyrim ose video, pastaj një pushim 30-minutësh. Transmetimi i muzikës është gjithmonë falas. ScreenDock Pro është një blerje e vetme, një herë e përgjithmonë, pa abonim dhe pa reklama.
+Falas: 5 minuta pasqyrim ose video, pastaj një pushim 30-minutësh. Transmetimi i muzikës është gjithmonë falas. ScreenDock Pro është një blerje e vetme, një herë e përgjithmonë, pa abonim dhe pa reklama.
 
 KËRKESAT
 - Dërguesi dhe marrësi në të njëjtin rrjet Wi-Fi (rekomandohet 5 GHz për vonesën më të ulët)

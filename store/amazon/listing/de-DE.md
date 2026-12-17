@@ -6,7 +6,7 @@ Same limits and rules as en-US.md. Apple's German UI terms: "Kontrollzentrum", "
 ScreenDock: Screen-Mirroring-Empfänger
 
 ## Short description
-Mach deinen Fire TV zum AirPlay-Empfänger: Spiegle dein iPhone, iPad oder deinen Mac per WLAN auf den Fernseher, streame Musik von Apple-Geräten und spiele AirPlay-Videos ab. Öffne ScreenDock und wähle es auf deinem Apple-Gerät im Kontrollzentrum unter Bildschirmsynchronisierung. Gratis: 10 Minuten Spiegelung oder Video, dann 30 Minuten Pause; Musik ist immer gratis. ScreenDock Pro ist ein einmaliger Kauf ohne Abo und ohne Werbung. DRM-geschützte Apps (Netflix, Disney+, Apple TV+) können nicht gespiegelt werden. Nicht mit Apple Inc. verbunden.
+Mach deinen Fire TV zum AirPlay-Empfänger: Spiegle dein iPhone, iPad oder deinen Mac per WLAN auf den Fernseher, streame Musik von Apple-Geräten und spiele AirPlay-Videos ab. Öffne ScreenDock und wähle es auf deinem Apple-Gerät im Kontrollzentrum unter Bildschirmsynchronisierung. Gratis: 5 Minuten Spiegelung oder Video, dann 30 Minuten Pause; Musik ist immer gratis. ScreenDock Pro ist ein einmaliger Kauf ohne Abo und ohne Werbung. DRM-geschützte Apps (Netflix, Disney+, Apple TV+) können nicht gespiegelt werden. Nicht mit Apple Inc. verbunden.
 
 ## Long description
 ScreenDock macht deinen Fire TV oder dein Fire-Tablet zum AirPlay-Empfänger. Spiegle dein iPhone, iPad oder deinen Mac per WLAN, streame Musik von Apple-Geräten und sende Videos aus unterstützten Apps.
@@ -41,7 +41,7 @@ HIGHLIGHTS
 - Open Source, basiert auf dem UxPlay-Kern
 
 GRATIS UND PRO
-Gratis: 10 Minuten Spiegelung oder Video, dann 30 Minuten Pause. Musik-Streaming ist immer gratis. ScreenDock Pro ist ein einmaliger Kauf über Amazon, ohne Abo und ohne Werbung. Es gilt auf allen Fire TV-Geräten und Fire-Tablets mit deinem Amazon-Konto. Käufe aus anderen App-Stores werden nicht übernommen.
+Gratis: 5 Minuten Spiegelung oder Video, dann 30 Minuten Pause. Musik-Streaming ist immer gratis. ScreenDock Pro ist ein einmaliger Kauf über Amazon, ohne Abo und ohne Werbung. Es gilt auf allen Fire TV-Geräten und Fire-Tablets mit deinem Amazon-Konto. Käufe aus anderen App-Stores werden nicht übernommen.
 
 VORAUSSETZUNGEN
 - Ein Fire TV-Gerät mit Fire OS (Fire TV Stick, Fire TV Stick 4K / 4K Max, Fire TV Cube, Fire TV-Smart-TVs) oder ein Fire-Tablet
@@ -57,7 +57,7 @@ Spiegle iPhone, iPad oder Mac per WLAN auf deinen Fire TV, mit bis zu 4K und 60 
 Streame Musik von Apple-Geräten verlustfrei, mit Titelinfos und Cover
 Spiele YouTube- und Web-Videos ab, die mit der AirPlay-Taste gesendet werden
 Für die Fire TV-Fernbedienung gemacht, mit optionaler PIN für neue Sender
-Gratis-Sitzungen von 10 Minuten; ScreenDock Pro ist ein einmaliger Kauf ohne Abo und ohne Werbung
+Gratis-Sitzungen von 5 Minuten; ScreenDock Pro ist ein einmaliger Kauf ohne Abo und ohne Werbung
 
 ## Keywords
 airplay, airplay empfänger, bildschirm spiegeln, iphone auf fernseher, ipad spiegeln, mac spiegeln, airplay fire tv, airplay fire stick, bildschirmsynchronisierung, musik streamen, alac

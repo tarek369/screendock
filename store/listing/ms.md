@@ -49,7 +49,7 @@ CIRI UTAMA
 - Sumber terbuka, dibina di atas teras UxPlay
 
 PERCUMA DAN PRO
-Percuma: 10 minit pencerminan atau video, kemudian rehat 30 minit. Penstriman muzik sentiasa percuma. ScreenDock Pro ialah pembelian sekali sahaja tanpa langganan dan tanpa iklan.
+Percuma: 5 minit pencerminan atau video, kemudian rehat 30 minit. Penstriman muzik sentiasa percuma. ScreenDock Pro ialah pembelian sekali sahaja tanpa langganan dan tanpa iklan.
 
 KEPERLUAN
 - Penghantar dan penerima pada rangkaian Wi-Fi yang sama (5 GHz disyorkan untuk kependaman paling rendah)

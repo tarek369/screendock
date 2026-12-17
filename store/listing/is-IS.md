@@ -49,7 +49,7 @@ HELSTU EIGINLEIKAR
 - Opinn hugbúnaður, byggður á UxPlay-kjarnanum
 
 ÓKEYPIS OG PRO
-Ókeypis: 10 mínútur af speglun eða myndskeiði, síðan 30 mínútna hlé. Tónlistarstreymi er alltaf ókeypis. ScreenDock Pro eru stök kaup í eitt skipti, án áskriftar og án auglýsinga.
+Ókeypis: 5 mínútur af speglun eða myndskeiði, síðan 30 mínútna hlé. Tónlistarstreymi er alltaf ókeypis. ScreenDock Pro eru stök kaup í eitt skipti, án áskriftar og án auglýsinga.
 
 KRÖFUR
 - Sendir og móttakari á sama Wi-Fi-neti (mælt er með 5 GHz fyrir minnstu töf)
