@@ -919,7 +919,7 @@ class AirPlayService : Service(), RaopCallbackHandler {
         const val EXTRA_FROM_BOOT = "from_boot"
 
         /** Free-tier mirroring/video minutes per usage window (Pro = unlimited). */
-        const val FREE_SESSION_MINUTES = 10L
+        const val FREE_SESSION_MINUTES = SessionLimiter.DEFAULT_BUDGET_MS / 60_000L
 
         private const val MIN_SUCCESS_SESSION_MS = 120_000L
         /** How long a summon may take to show the UI before the tap-to-open alert is posted. */

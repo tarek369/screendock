@@ -107,7 +107,8 @@ class SessionLimiter(
     }
 
     companion object {
-        const val DEFAULT_BUDGET_MS = 10L * 60_000L
+        /** Free mirroring/video time per usage window. The app's texts read it via AirPlayService.FREE_SESSION_MINUTES. */
+        const val DEFAULT_BUDGET_MS = 5L * 60_000L
         const val DEFAULT_COOLDOWN_MS = 30L * 60_000L
     }
 }
