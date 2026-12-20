@@ -11,6 +11,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 #include "android_raop_callbacks.h"
+#include "raop_stream_log.h"
 
 #include <errno.h>
 #include <pthread.h>
@@ -237,7 +238,7 @@ static void cb_conn_destroy(void *cls)
     android_callback_ctx_t *ctx = (android_callback_ctx_t *) cls;
     JNIEnv *env = cb_get_env(ctx);
     if (env) { (*env)->CallVoidMethod(env, ctx->callback_ref, ctx->on_connection_destroy); cb_check(env, "onConnectionDestroy"); }
-    LOGI("conn_destroy");
+    LOGI("conn_destroy (sender closed the AirPlay connection)");
 }
 
 static void cb_conn_reset(void *cls, int reason)
@@ -252,6 +253,7 @@ static void cb_conn_teardown(void *cls, bool *teardown_96, bool *teardown_110)
 {
     /* v1: tear down both audio (96) and video (110) on teardown. */
     (void) cls;
+    LOGI("conn_teardown: stopping audio and mirror video");
     if (teardown_96)  *teardown_96  = true;
     if (teardown_110) *teardown_110 = true;
 }
@@ -271,9 +273,24 @@ static void cb_video_process(void *cls, raop_ntp_t *ntp, video_decode_struct *vd
         return;
     }
     (*env)->SetByteArrayRegion(env, arr, 0, vdata->data_len, (jbyte *) vdata->data);
+    struct timespec t0, t1;
+    clock_gettime(CLOCK_MONOTONIC, &t0);
     (*env)->CallVoidMethod(env, ctx->callback_ref, ctx->on_video_data, arr,
                            (jlong) vdata->ntp_time_local, (jboolean) vdata->is_h265);
     cb_check(env, "onVideoData");
+    clock_gettime(CLOCK_MONOTONIC, &t1);
+    long took_ms = (long) ((t1.tv_sec - t0.tv_sec) * 1000L + (t1.tv_nsec - t0.tv_nsec) / 1000000L);
+    if (took_ms >= RAOP_SLOW_CALLBACK_MS) {
+        /* The mirror thread is blocked in here, so the sender's TCP stream backs up. Rate-limited. */
+        static long last_log_ms = -1000000L;
+        long now_ms = (long) (t1.tv_sec * 1000L + t1.tv_nsec / 1000000L);
+        if (now_ms - last_log_ms >= 1000L) {
+            char line[160];
+            raop_format_slow_callback(line, sizeof(line), "onVideoData (Kotlin feedFrame)", took_ms);
+            LOGW("%s", line);
+            last_log_ms = now_ms;
+        }
+    }
     (*env)->DeleteLocalRef(env, arr);
 }
 

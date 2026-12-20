@@ -46,7 +46,9 @@ import java.util.Date
 import java.util.Locale
 import com.cressu.screendock.R
 import com.cressu.screendock.discovery.DiscoveryStatus
+import com.cressu.screendock.logs.ExitReasons
 import com.cressu.screendock.logs.LogCapture
+import com.cressu.screendock.service.LastSessionStore
 import com.cressu.screendock.logs.LogFiles
 import com.cressu.screendock.logs.LogRedactor
 import com.cressu.screendock.logs.LogReport
@@ -119,7 +121,7 @@ fun TellUsCard(diagnostics: () -> SupportDiagnostics) {
                 val d = diagnostics()
                 val subject = SupportEmail.subject(problem, sender)
                 val body = SupportEmail.body(prompt, problem, sender, d)
-                val logs = if (includeLogs) captureSupportLogs(SupportEmail.diagnosticLines(problem, sender, d)) else null
+                val logs = if (includeLogs) captureSupportLogs(SupportEmail.reportHeader(problem, sender, d)) else null
                 if (!launchSupportEmail(context, subject, body, logs)) {
                     Toast.makeText(context, noEmailApp, Toast.LENGTH_LONG).show()
                 }
@@ -167,7 +169,7 @@ fun captureSupportLogs(header: List<String>): SupportLogs {
     val stamp = SimpleDateFormat("yyyy-MM-dd HH:mm:ss Z", Locale.US).format(Date())
     return SupportLogs(
         report = LogReport.format(header, lines, stamp),
-        tail = SupportEmail.tailLines(lines).map { LogRedactor.redact(it.raw) },
+        tail = SupportEmail.tailLines(lines, LogCapture.buffer.keyEvents()).map { LogRedactor.redact(it.raw) },
     )
 }
 
@@ -255,6 +257,10 @@ fun supportDiagnostics(
         discovery = if (receiverRunning) DiscoveryStatus.current().describe() else emptyList(),
         video = VideoStatus.current().describe(),
         logStatus = LogCapture.statusLine(),
+        logNoise = LogCapture.noiseLine(),
+        lastExit = ExitReasons.line(context),
+        lastSession = LastSessionStore(context).read()?.describe(System.currentTimeMillis()),
+        exitTrace = ExitReasons.anrTrace(context),
         store = com.cressu.screendock.BuildConfig.FLAVOR,
     )
 }

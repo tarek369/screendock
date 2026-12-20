@@ -125,6 +125,13 @@ class AirPlayService : Service(), RaopCallbackHandler {
     private val activity = AtomicLong(0)   // bumps on conn_init and first media; reset-watchdog input
     private val trackGen = AtomicInteger(0)
     @Volatile private var sessionStartElapsed = 0L
+    // Last-session record (survives process death; see [LastSession]).
+    private val lastSessionStore by lazy { LastSessionStore(applicationContext) }
+    @Volatile private var sessionStartWall = 0L
+    private var sessionRecorder: Job? = null
+    private val recordLock = Any()
+    /** Why the next [teardown] ends a running session; set by whoever queues [Op.Restart]. */
+    @Volatile private var restartReason: String? = null
     @Volatile private var sessionAlerted = false
     @Volatile private var lastNotifKey: Any? = null
 
@@ -185,11 +192,12 @@ class AirPlayService : Service(), RaopCallbackHandler {
                 notifier.cancelStopped()
                 ops.trySend(Op.Start)
             }
-            ACTION_RESTART -> ops.trySend(Op.Restart)
+            ACTION_RESTART -> { restartReason = EndReason.SETTINGS; ops.trySend(Op.Restart) }
             ACTION_LOWER_QUALITY -> scope.launch { lowerQuality(automatic = false) }
             ACTION_STOP_STREAMING -> {
                 Log.i(TAG, "user stopped streaming")
                 refuseUntilMs = SystemClock.elapsedRealtime() + STOP_REFUSE_MS
+                restartReason = EndReason.STOP_STREAMING
                 ops.trySend(Op.Restart)
             }
             ACTION_APPROVE -> gate.answer(true)
@@ -399,6 +407,8 @@ class AirPlayService : Service(), RaopCallbackHandler {
     /** Stops native first (joins its threads), THEN releases renderers. Idempotent; IO thread only. */
     private fun teardown() {
         Log.i(TAG, "teardown")
+        finishSessionRecorder(restartReason ?: EndReason.RECEIVER_STOPPED)
+        restartReason = null
         gate.cancelAll()
         networkWatcher?.stop(); networkWatcher = null
         nsdManager?.stop(); nsdManager = null
@@ -457,6 +467,7 @@ class AirPlayService : Service(), RaopCallbackHandler {
     private fun onLimitExhausted() {
         Log.i(TAG, "free session limit reached; ending session")
         _sessionLimitHit.value = true
+        restartReason = EndReason.FREE_LIMIT
         ops.trySend(Op.Restart) // internal: no startForegroundService from the background
     }
 
@@ -674,6 +685,7 @@ class AirPlayService : Service(), RaopCallbackHandler {
         }.onFailure { Log.e(TAG, "saving lower quality failed", it); return }
         _qualityNotice.value = step.reason
         _noPictureHint.value = false
+        restartReason = EndReason.lowerQuality(step.reason)
         ops.trySend(Op.Restart)
     }
 
@@ -760,6 +772,7 @@ class AirPlayService : Service(), RaopCallbackHandler {
         if (n == 1) {
             sessionStartElapsed = SystemClock.elapsedRealtime()
             VideoStatus.newSession()
+            startSessionRecorder()
             _noPictureHint.value = false
             synchronized(stateLock) {
                 _state.value = ReceiverState.CONNECTED
@@ -773,10 +786,11 @@ class AirPlayService : Service(), RaopCallbackHandler {
     override fun onConnectionDestroy() {
         val n = connCount.updateAndGet { (it - 1).coerceAtLeast(0) }
         Log.i(TAG, "sender disconnected (conns=$n)")
-        if (n == 0) endSession(countSuccess = true)
+        if (n == 0) endSession(countSuccess = true, EndReason.SENDER_DISCONNECTED)
     }
 
-    private fun endSession(countSuccess: Boolean) {
+    private fun endSession(countSuccess: Boolean, reason: String) {
+        finishSessionRecorder(reason)
         hls.stop()
         videoRenderer?.reset()
         audioRenderer?.reset()
@@ -793,7 +807,39 @@ class AirPlayService : Service(), RaopCallbackHandler {
     override fun onConnectionReset(reason: Int) {
         Log.w(TAG, "connection reset reason=$reason")
         connCount.set(0)
-        endSession(countSuccess = false)
+        endSession(countSuccess = false, EndReason.connReset(reason))
+    }
+
+    /** Writes the "last session" record at start and about once a second while it runs. */
+    private fun startSessionRecorder() {
+        sessionStartWall = System.currentTimeMillis()
+        sessionRecorder?.cancel()
+        sessionRecorder = scope.launch {
+            while (isActive) {
+                writeLastSession(null)
+                delay(SESSION_RECORD_MS)
+            }
+        }
+    }
+
+    /** Closes the record with [reason]; a no-op when no session is being recorded (first reason wins). */
+    private fun finishSessionRecorder(reason: String) {
+        synchronized(recordLock) {
+            if (sessionStartWall == 0L) return
+            sessionRecorder?.cancel()
+            sessionRecorder = null
+            writeLastSession(reason)
+            Log.i(TAG, "session ended: $reason")
+            sessionStartWall = 0L
+        }
+    }
+
+    private fun writeLastSession(endReason: String?) {
+        synchronized(recordLock) {
+            val started = sessionStartWall.takeIf { it > 0L } ?: return
+            val rec = LastSession.from(VideoStatus.current(), started, System.currentTimeMillis(), endReason)
+            runCatching { lastSessionStore.write(rec) }.onFailure { Log.w(TAG, "could not save last session", it) }
+        }
     }
 
     override fun onVideoData(data: ByteArray, ntpTimeNs: Long, isH265: Boolean) {
@@ -969,6 +1015,7 @@ class AirPlayService : Service(), RaopCallbackHandler {
 
         const val QUALITY_NOTICE_LOWEST = "lowest"
         private const val PICTURE_WATCH_MS = 1_000L
+        private const val SESSION_RECORD_MS = 1_000L
 
         private val _remoteControlsReady = MutableStateFlow(false)
         /** True when play/pause/next can be sent back to the sender (DACP endpoint resolved). */

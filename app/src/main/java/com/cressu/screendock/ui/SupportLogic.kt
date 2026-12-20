@@ -1,6 +1,7 @@
 package com.cressu.screendock.ui
 
 import com.cressu.screendock.logs.LogLevel
+import com.cressu.screendock.logs.LogNoise
 import com.cressu.screendock.logs.LogLine
 import java.net.URLEncoder
 
@@ -63,6 +64,14 @@ data class SupportDiagnostics(
     val video: String? = null,
     /** [com.cressu.screendock.logs.LogCapture.statusLine]; null while log capture is healthy. */
     val logStatus: String? = null,
+    /** [com.cressu.screendock.logs.LogCapture.noiseLine]; null when no noise lines were hidden. */
+    val logNoise: String? = null,
+    /** [com.cressu.screendock.logs.ExitReasons.line]: why the app's previous process ended; null if unknown. */
+    val lastExit: String? = null,
+    /** [com.cressu.screendock.service.LastSession.describe]; null before any session. */
+    val lastSession: String? = null,
+    /** First lines of an ANR trace; only added to the attached log report, not the email body. */
+    val exitTrace: List<String> = emptyList(),
     /** Store build: "play" or "amazon" (BuildConfig.FLAVOR); empty in tests. */
     val store: String = "",
 )
@@ -94,26 +103,37 @@ object SupportEmail {
             "Network: ${d.network}, VPN ${if (d.vpnOn) "on" else "off"}",
             "Receiver: $receiver",
             "Successful sessions: ${d.successfulSessions}",
-        ) + d.discovery + listOfNotNull(d.video, d.logStatus)
+        ) + listOfNotNull(d.lastExit, d.lastSession) + d.discovery + listOfNotNull(d.video, d.logStatus, d.logNoise)
     }
+
+    /** Header of the attached log report: the email lines plus the (longer) exit trace. */
+    fun reportHeader(problem: SupportProblem, sender: SenderKind, d: SupportDiagnostics): List<String> =
+        diagnosticLines(problem, sender, d) + d.exitTrace
 
     /** Lines inlined into the email body when no email app accepts an attachment. */
     const val LOG_TAIL_LINES = 60
-
-    /** Log tags written by ScreenDock itself (Kotlin + native), matched by prefix. */
-    private val APP_TAG_PREFIXES = listOf("Airplay", "AirPlay", "ScreenDock", "UsbMdns")
 
     /**
      * The lines worth inlining: ScreenDock's own tags plus any error (crashes come from other
      * tags), so UI touch noise can't push receiver lines out. Falls back to all lines when the
      * app logged nothing. At most [LOG_TAIL_LINES], newest last.
+     *
+     * [keyEvents] is the log buffer's flood-proof ring of ScreenDock's own INFO+ lines. When it
+     * has lines they replace the app-tag lines of [lines] (the ring survives floods that evict
+     * them from the main buffer); errors from other tags (crashes) still come from [lines], and
+     * the two are merged by timestamp.
      */
-    fun tailLines(lines: List<LogLine>): List<LogLine> {
-        val useful = lines.filter { line ->
-            line.level == LogLevel.ERROR || APP_TAG_PREFIXES.any { line.tag.startsWith(it) }
+    fun tailLines(lines: List<LogLine>, keyEvents: List<LogLine> = emptyList()): List<LogLine> {
+        if (keyEvents.isNotEmpty()) {
+            val errors = lines.filter { it.level == LogLevel.ERROR && !LogNoise.isAppTag(it.tag) }
+            // threadtime lines start with "MM-DD HH:MM:SS.mmm", which sorts chronologically.
+            return (keyEvents + errors).sortedBy { it.raw.take(TIMESTAMP_CHARS) }.takeLast(LOG_TAIL_LINES)
         }
+        val useful = lines.filter { line -> line.level == LogLevel.ERROR || LogNoise.isAppTag(line.tag) }
         return useful.ifEmpty { lines }.takeLast(LOG_TAIL_LINES)
     }
+
+    private const val TIMESTAMP_CHARS = 18
 
     /** Appends the last [LOG_TAIL_LINES] (already redacted) log lines to [body]; unchanged when there are none. */
     fun withLogTail(body: String, redactedLines: List<String>): String {

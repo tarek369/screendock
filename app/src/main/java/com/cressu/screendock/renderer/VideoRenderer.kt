@@ -21,6 +21,7 @@ private const val FPS_WINDOW_NS = 1_000_000_000L
 private const val MAX_QUEUED_FRAMES = 240
 private const val MAX_QUEUED_BYTES = 24L * 1024 * 1024
 private const val RESTART_BACKOFF_NS = 500_000_000L
+private const val STATS_WINDOW_NS = 5_000_000_000L
 
 /**
  * Decodes decrypted Annex-B NAL bundles (H.264 or H.265) with an **asynchronous**
@@ -68,6 +69,15 @@ class VideoRenderer {
     private var lastFpsTimeNs = 0L
     private var framesSinceLastFps = 0
     private var frameDbgCount = 0L
+    // Per-session diagnostics (guarded by codecLock; reset() clears them).
+    private var statsWindowStartNs = 0L
+    private var statsInFrames = 0
+    private var statsOutFrames = 0L
+    private var statsOutAtWindowStart = 0L
+    private var overflowCount = 0
+    private var restartCount = 0
+    private var codecStartsThisSession = 0
+    private var maxFeedNs = 0L
     private var pumpScheduled = false
     // Audio measurably lands ~40-60 ms after its slot (AudioTrack + output path), so
     // video targets the same slot shifted by that much to line up with what is heard.
@@ -122,6 +132,7 @@ class VideoRenderer {
                 firstFrameAtMs = if (it.firstFrameAtMs == 0L) SystemClock.elapsedRealtime() else it.firstFrameAtMs,
             )
         }
+        val startNs = System.nanoTime()
         synchronized(codecLock) {
             if (released) return
             try {
@@ -130,7 +141,37 @@ class VideoRenderer {
                 Log.e(TAG, "feedFrame error; will restart on next keyframe", t)
                 invalidateCodecLocked()
             }
+            recordFeedLocked(System.nanoTime() - startNs)
         }
+    }
+
+    /** Longest feed duration and the 5 s "in/out fps" log line. Caller holds [codecLock]. */
+    private fun recordFeedLocked(feedNs: Long) {
+        val now = System.nanoTime()
+        statsInFrames++
+        if (feedNs > maxFeedNs) {
+            maxFeedNs = feedNs
+            val ms = feedNs / 1_000_000L
+            if (ms >= SLOW_FEED_MS) {
+                VideoStatus.update { it.copy(maxFeedMs = maxOf(it.maxFeedMs, ms)) }
+                Log.w(TAG, "feedFrame held the network thread for $ms ms")
+            }
+        }
+        if (statsWindowStartNs == 0L) {
+            statsWindowStartNs = now
+            statsOutAtWindowStart = frameCount
+            statsInFrames = 0
+            return
+        }
+        val elapsedNs = now - statsWindowStartNs
+        if (elapsedNs < STATS_WINDOW_NS) return
+        val secs = elapsedNs / 1e9
+        val outFrames = frameCount - statsOutAtWindowStart
+        Log.i(TAG, "video: in ${"%.1f".format(statsInFrames / secs)} fps, out ${"%.1f".format(outFrames / secs)} fps, " +
+            "queue ${frameQueue.size()}, overflows $overflowCount, restarts $restartCount")
+        statsWindowStartNs = now
+        statsInFrames = 0
+        statsOutAtWindowStart = frameCount
     }
 
     /** Reset codec on session boundaries (drops the decoder and cached keyframe). */
@@ -142,6 +183,12 @@ class VideoRenderer {
             lastKeyframeMime = null
             lastFpsTimeNs = 0L
             framesSinceLastFps = 0
+            statsWindowStartNs = 0L
+            statsInFrames = 0
+            overflowCount = 0
+            restartCount = 0
+            codecStartsThisSession = 0
+            maxFeedNs = 0L
         }
     }
 
@@ -204,7 +251,9 @@ class VideoRenderer {
         if (frameQueue.offer(VideoFrame(data, ptsUs, key)) == OfferResult.OVERFLOWED) {
             // Don't wait for a fresh IDR (macOS may never send one): restart from the
             // last keyframe on the next frame. A brief glitch beats a black screen.
-            Log.w(TAG, "decoder backlog overflow; restarting from last keyframe")
+            overflowCount++
+            VideoStatus.update { it.copy(overflows = it.overflows + 1) }
+            Log.w(TAG, "decoder backlog overflow #$overflowCount; restarting from last keyframe")
             invalidateCodecLocked()
             frameQueue.clear()
             return
@@ -269,7 +318,11 @@ class VideoRenderer {
         codecMime = mime
         codecValid = true
         val decName = runCatching { dec.name }.getOrNull()
-        VideoStatus.update { it.copy(decoderName = decName) }
+        val isRestart = codecStartsThisSession++ > 0
+        if (isRestart) restartCount++
+        VideoStatus.update {
+            it.copy(decoderName = decName, codecRestarts = if (isRestart) it.codecRestarts + 1 else it.codecRestarts)
+        }
         configuredParams = AnnexB.paramSets(keyData, isH265)
         freeInputs.clear()
         Log.i(TAG, "Created $mime decoder (async, render-immediately)")
