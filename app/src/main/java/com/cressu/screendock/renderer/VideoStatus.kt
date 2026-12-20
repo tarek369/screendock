@@ -113,19 +113,34 @@ object QualityFallback {
     private const val SAFE_FPS = 30
 
     /**
-     * Next safer request given the current settings and what was advertised:
-     * H.265 off (H.264 is the most robust) -> at most 1080p -> 30 fps.
-     * [maxWidth]/[maxHeight] 0 = "Native" (advertised size decides).
+     * Next safer request: H.265 off (H.264 is the most robust) -> at most 1080p -> 30 fps.
+     *
+     * Each step is judged against what was really ADVERTISED, not against the settings: the
+     * mode chooser may already have dropped H.265, capped the size or lowered the rate, and a
+     * step that changes only the stored setting changes nothing for the sender (issue #7: on the
+     * A03s "h265_off" and "30fps" were both no-ops). [advertisedW]/[advertisedH]/[advertisedFps]
+     * 0 = unknown (the settings decide); [maxWidth]/[maxHeight] 0 = "Native".
      */
-    fun next(maxWidth: Int, maxHeight: Int, maxFps: Int, h265: Boolean, advertisedW: Int, advertisedH: Int): QualityStep? {
-        val w = if (maxWidth > 0) maxWidth else advertisedW
-        val h = if (maxHeight > 0) maxHeight else advertisedH
+    fun next(
+        maxWidth: Int,
+        maxHeight: Int,
+        maxFps: Int,
+        h265: Boolean,
+        advertisedW: Int,
+        advertisedH: Int,
+        advertisedFps: Int = 0,
+        h265Advertised: Boolean = h265,
+    ): QualityStep? {
+        val w = if (advertisedW > 0) advertisedW else maxWidth
+        val h = if (advertisedH > 0) advertisedH else maxHeight
+        val fps = if (advertisedFps > 0) advertisedFps else maxFps
         val big = maxOf(w, h) > SAFE_W || minOf(w, h) > SAFE_H
-        if (h265) {
-            return QualityStep(if (big) SAFE_W else maxWidth, if (big) SAFE_H else maxHeight, maxFps, false, "h265_off")
+        if (h265Advertised) {
+            return QualityStep(if (big) SAFE_W else maxWidth, if (big) SAFE_H else maxHeight, fps, false, "h265_off")
         }
-        if (big) return QualityStep(SAFE_W, SAFE_H, maxFps, false, "1080p")
-        if (maxFps > SAFE_FPS) return QualityStep(maxWidth, maxHeight, SAFE_FPS, false, "30fps")
+        // The effective rate is kept: saving the settings' 60 here would raise the load when 30 was advertised.
+        if (big) return QualityStep(SAFE_W, SAFE_H, fps, false, "1080p")
+        if (fps > SAFE_FPS) return QualityStep(maxWidth, maxHeight, SAFE_FPS, false, "30fps")
         return null
     }
 }

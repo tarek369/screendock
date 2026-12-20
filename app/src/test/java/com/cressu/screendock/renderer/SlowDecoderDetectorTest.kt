@@ -59,4 +59,17 @@ class SlowDecoderDetectorTest {
         assertNull(d.verdict)
         assertNull(d.onTick(59.0, 58.0, 0))
     }
+
+    @Test fun `no frame shown yet is the no-picture case, not a slow decoder`() {
+        val d = SlowDecoderDetector()
+        repeat(5) { assertNull(d.onTick(59.0, 0.0, 5, anyFrameShown = false)) }
+        assertNull(d.verdict)
+    }
+
+    @Test fun `frames shown then frozen is a slow decoder`() {
+        val d = SlowDecoderDetector()
+        assertNull(d.onTick(59.0, 58.0, 0))
+        assertNull(d.onTick(59.0, 0.0, 0))
+        assertEquals(Reason.OUTPUT_BEHIND, d.onTick(59.0, 0.0, 0))
+    }
 }

@@ -57,6 +57,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicLong
 
@@ -113,6 +114,8 @@ class AirPlayService : Service(), RaopCallbackHandler {
     private val dacp by lazy { DacpController(applicationContext) }
     private var pictureWatch: Job? = null
     private var slowWatch: Job? = null
+    /** At most ONE automatic quality step per session (slow decoder and no-picture could both fire). */
+    private val autoLoweredThisSession = AtomicBoolean(false)
     /** Touch control of a mirroring Mac via the ScreenDock Touch helper (Pro). */
     private val touchLink by lazy { MacTouchLink(applicationContext) }
     /** After "Stop streaming": refuse senders until this elapsedRealtime (they auto-reconnect). */
@@ -680,12 +683,20 @@ class AirPlayService : Service(), RaopCallbackHandler {
 
     /** Persist one quality step down and restart the receiver so senders get the new caps. */
     private suspend fun lowerQuality(automatic: Boolean, restart: Boolean = true) {
+        if (automatic && !autoLoweredThisSession.compareAndSet(false, true)) {
+            Log.i(TAG, "quality already lowered automatically this session; not lowering again")
+            return
+        }
         val s = settingsNow
         val v = VideoStatus.current()
-        val step = QualityFallback.next(s.maxWidth, s.maxHeight, s.maxFps, s.h265Enabled, v.advertisedWidth, v.advertisedHeight)
+        val step = QualityFallback.next(
+            s.maxWidth, s.maxHeight, s.maxFps, s.h265Enabled,
+            v.advertisedWidth, v.advertisedHeight, v.advertisedFps, v.h265Advertised,
+        )
         if (step == null) {
-            Log.w(TAG, "no picture, and quality is already at the lowest step")
-            _qualityNotice.value = QUALITY_NOTICE_LOWEST
+            Log.w(TAG, "quality is already at the lowest step (${v.advertisedWidth}x${v.advertisedHeight}@${v.advertisedFps})")
+            // The slow-decoder path (restart = false) stays silent; only the no-picture and user paths say so.
+            if (restart) _qualityNotice.value = QUALITY_NOTICE_LOWEST
             return
         }
         Log.w(TAG, "lowering quality (${if (automatic) "automatic" else "user"}" +
@@ -786,6 +797,7 @@ class AirPlayService : Service(), RaopCallbackHandler {
         if (n == 1) {
             sessionStartElapsed = SystemClock.elapsedRealtime()
             VideoStatus.newSession()
+            autoLoweredThisSession.set(false)
             startSessionRecorder()
             _noPictureHint.value = false
             synchronized(stateLock) {
@@ -824,7 +836,7 @@ class AirPlayService : Service(), RaopCallbackHandler {
         endSession(countSuccess = false, EndReason.connReset(reason))
     }
 
-    /** Writes the "last session" record at start and about once a second while it runs. */
+    /** Writes the "last session" record at start and every [SESSION_RECORD_MS] while it runs. */
     private fun startSessionRecorder() {
         sessionStartWall = System.currentTimeMillis()
         sessionRecorder?.cancel()
@@ -852,7 +864,10 @@ class AirPlayService : Service(), RaopCallbackHandler {
         synchronized(recordLock) {
             val started = sessionStartWall.takeIf { it > 0L } ?: return
             val rec = LastSession.from(VideoStatus.current(), started, System.currentTimeMillis(), endReason)
-            runCatching { lastSessionStore.write(rec) }.onFailure { Log.w(TAG, "could not save last session", it) }
+            // Queued under recordLock, so records reach the disk in the order they were made (a late
+            // periodic tick can never overwrite the final one). The disk write itself runs on the
+            // store's own thread: endSession is called on the native connection thread.
+            lastSessionStore.writeAsync(rec)
         }
     }
 
@@ -1029,7 +1044,7 @@ class AirPlayService : Service(), RaopCallbackHandler {
 
         const val QUALITY_NOTICE_LOWEST = "lowest"
         private const val PICTURE_WATCH_MS = 1_000L
-        private const val SESSION_RECORD_MS = 1_000L
+        private const val SESSION_RECORD_MS = 5_000L
 
         private val _remoteControlsReady = MutableStateFlow(false)
         /** True when play/pause/next can be sent back to the sender (DACP endpoint resolved). */
