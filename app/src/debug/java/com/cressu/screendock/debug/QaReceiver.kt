@@ -16,6 +16,8 @@ import com.cressu.screendock.service.DebugOverride
  *  - Force a mode (restarts the receiver so it is advertised):
  *    `adb shell am broadcast -n com.cressu.screendock/.debug.QaReceiver -a com.cressu.screendock.debug.FORCE_MODE --ei w 1048 --ei h 468 --ei fps 60 --ez h265 true`
  *  - Back to the normal mode: `... -a com.cressu.screendock.debug.CLEAR_MODE`
+ *  - Kill while a session runs (a plain `am kill` does nothing while the foreground service runs):
+ *    `adb shell run-as com.cressu.screendock kill -9 $(adb shell pidof com.cressu.screendock)`
  *  - Crashes for the "Last exit" lines: `... -a com.cressu.screendock.debug.CRASH_JAVA` / `CRASH_NATIVE`
  *  - Log flood (about 30 IMGMapper-style lines/s for 20 s): `... -a com.cressu.screendock.debug.FLOOD_LOGS`
  */
@@ -52,10 +54,11 @@ class QaReceiver : BroadcastReceiver() {
 
     private fun flood() {
         // Same shape as the real noise: HDR metadata lines from a system tag, many per second.
+        // Only DEBUG lines from a non-app tag: no INFO app lines, which are key events and would
+        // themselves fill the support tail and push out the connect lines QA wants to see.
         repeat(600) { i ->
             Log.d("IMGMapper", "SMPTE2086 Metadata: $i")
             Log.d("IMGMapper", "CTA861_3 Metadata: $i")
-            if (i % 10 == 0) Log.i("AirplayVideo", "QA flood marker $i")
             Thread.sleep(33)
         }
     }
