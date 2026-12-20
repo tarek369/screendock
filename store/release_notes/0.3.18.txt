@@ -1,0 +1,1 @@
+Auto video quality: ScreenDock tests what this device plays smoothly and picks the best picture; new 720p step when playback stutters
