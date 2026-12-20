@@ -19,29 +19,50 @@ object DecoderCaps {
     /** True when any decoder (hardware or software) handles H.265. */
     fun hasDecoder(mime: String): Boolean = decoders(mime, MediaCodecList.ALL_CODECS).isNotEmpty()
 
+    /** What the receiver tells senders it can take (size, rate and whether H.265 is offered). */
+    data class Advertised(val width: Int, val height: Int, val fps: Int, val h265: Boolean)
+
     /**
-     * Cap a wanted mirroring size to what the decoder(s) the sender may use can decode.
-     * H.264 is always considered; H.265 only when it will be advertised.
+     * Chooses the advertised size, frame rate and codec for the wanted panel size.
+     *
+     * The mode comes from the H.264 decoder (always available to the sender): native size at the
+     * wanted rate, then at 30 fps unless the user chose the rate, then smaller aligned sizes
+     * ([DecoderSizing.chooseMode]). H.265 is offered only when the user wants it AND the default
+     * HEVC decoder is a hardware one that accepts that final size and rate; otherwise H.264 only.
+     * (Support case: Galaxy A03s, Helio P35, advertised 1048x468@60 +H.265 and dropped iPhones.)
      */
-    fun capAdvertisedSize(width: Int, height: Int, h265: Boolean, fps: Int = 0): Pair<Int, Int> {
-        val mimes = listOfNotNull(MIME_AVC, MIME_HEVC.takeIf { h265 })
-        val caps = mimes.map { defaultVideoCaps(it) }
+    fun chooseAdvertised(width: Int, height: Int, fps: Int, fpsExplicit: Boolean, h265Wanted: Boolean): Advertised {
+        val avc = defaultVideoCaps(MIME_AVC)
         val limits = DecoderSizing.combine(
-            caps.map { c -> c?.let { DecoderSizing.Limits(it.supportedWidths.upper, it.supportedHeights.upper) } },
+            listOf(avc?.let { DecoderSizing.Limits(it.supportedWidths.upper, it.supportedHeights.upper) }),
         )
-        val sizeOk: (Int, Int) -> Boolean = { w, h ->
-            // With the frame rate too: a Snapdragon 665 decodes 4K, but not 4K at 60 fps
-            // (support case: OPPO A5 2020 set to 3840x2160@60 -> black screen / drops).
-            caps.all { c ->
-                c == null || runCatching {
-                    if (fps > 0) c.areSizeAndRateSupported(w, h, fps.toDouble()) else c.isSizeSupported(w, h)
-                }.getOrDefault(true)
-            }
-        }
-        val out = DecoderSizing.capToDecoder(width, height, limits, sizeOk)
-        if (out != width to height) Log.i(TAG, "advertised size capped to decoder: ${width}x$height@$fps -> ${out.first}x${out.second}")
-        return out
+        val mode = DecoderSizing.chooseMode(
+            width, height, fps, fpsExplicit, limits,
+            alignW = avc?.widthAlignment ?: 1, alignH = avc?.heightAlignment ?: 1,
+        ) { w, h, f -> accepts(avc, w, h, f) }
+        val h265 = h265Wanted && hevcUsable(mode)
+        Log.i(TAG, "advertised mode: ${width}x$height@$fps (fps ${if (fpsExplicit) "chosen" else "default"}) -> " +
+            "${mode.width}x${mode.height}@${mode.fps} h265=$h265 (wanted=$h265Wanted)")
+        return Advertised(mode.width, mode.height, mode.fps, h265)
     }
+
+    /** True when the default HEVC decoder is hardware and accepts [mode]. */
+    private fun hevcUsable(mode: DecoderSizing.Mode): Boolean {
+        val info = decoders(MIME_HEVC, MediaCodecList.REGULAR_CODECS).firstOrNull() ?: return false
+        val hardware = isHardware(info)
+        val caps = runCatching { info.getCapabilitiesForType(MIME_HEVC).videoCapabilities }.getOrNull()
+        val ok = DecoderSizing.advertiseH265(true, hardware, accepts(caps, mode.width, mode.height, mode.fps))
+        if (!ok) Log.i(TAG, "H.265 not advertised: decoder ${info.name} hardware=$hardware, " +
+            "accepts ${mode.width}x${mode.height}@${mode.fps}=${accepts(caps, mode.width, mode.height, mode.fps)}")
+        return ok
+    }
+
+    private fun accepts(caps: MediaCodecInfo.VideoCapabilities?, w: Int, h: Int, fps: Int): Boolean =
+        caps == null || runCatching { caps.areSizeAndRateSupported(w, h, fps.toDouble()) }.getOrDefault(true)
+
+    private fun isHardware(info: MediaCodecInfo): Boolean =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) info.isHardwareAccelerated
+        else !DecoderSizing.isSoftwareName(info.name)
 
     /** Name of the decoder createDecoderByType would pick (first regular decoder for [mime]). */
     fun defaultDecoderName(mime: String): String? = decoders(mime, MediaCodecList.REGULAR_CODECS).firstOrNull()?.name

@@ -24,6 +24,8 @@ data class VideoSnapshot(
     val codecRestarts: Int = 0,
     /** Longest time one [VideoRenderer.feedFrame] call kept the native network thread, in ms. */
     val maxFeedMs: Long = 0L,
+    /** The decoder could not keep up with the stream this session (see [SlowDecoderDetector]). */
+    val slowDecoder: Boolean = false,
     /** No decoder at all could be started for the stream. */
     val decoderStartFailed: Boolean = false,
     /** SystemClock.elapsedRealtime of the session's first received frame; 0 = none yet. */
@@ -46,6 +48,7 @@ data class VideoSnapshot(
         if (overflows > 0) parts += "$overflows backlog overflow(s)"
         if (codecRestarts > 0) parts += "$codecRestarts decoder restart(s)"
         if (maxFeedMs >= SLOW_FEED_MS) parts += "longest feed ${maxFeedMs} ms"
+        if (slowDecoder) parts += "decoder too slow for this stream"
         if (decoderStartFailed) parts += "no decoder could start"
         return "Video: " + parts.joinToString(", ")
     }

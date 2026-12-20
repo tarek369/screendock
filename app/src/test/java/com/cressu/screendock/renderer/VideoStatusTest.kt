@@ -56,3 +56,10 @@ class VideoStatusTest {
         assertEquals(false, adv.copy(framesReceived = 10, maxFeedMs = 3).describe()!!.contains("longest feed"))
     }
 }
+
+class SlowDecoderStatusTest {
+    @org.junit.Test fun `describe mentions a slow decoder`() {
+        val line = VideoSnapshot(advertisedWidth = 1600, advertisedHeight = 720, advertisedFps = 30, slowDecoder = true).describe()
+        org.junit.Assert.assertTrue(line!!.contains("decoder too slow for this stream"))
+    }
+}

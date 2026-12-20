@@ -112,6 +112,7 @@ class AirPlayService : Service(), RaopCallbackHandler {
     /** Play/pause/next back to the sender (DACP); one per service. */
     private val dacp by lazy { DacpController(applicationContext) }
     private var pictureWatch: Job? = null
+    private var slowWatch: Job? = null
     /** Touch control of a mirroring Mac via the ScreenDock Touch helper (Pro). */
     private val touchLink by lazy { MacTouchLink(applicationContext) }
     /** After "Stop streaming": refuse senders until this elapsedRealtime (they auto-reconnect). */
@@ -376,14 +377,13 @@ class AirPlayService : Service(), RaopCallbackHandler {
     }
 
     private fun configureNative(h: Long, s: AirPlaySettings) {
-        // Only advertise H.265 when a decoder exists, whatever the toggle says (PR #31).
-        val h265 = s.h265Enabled && DecoderCaps.hasDecoder(DecoderCaps.MIME_HEVC)
-        if (s.h265Enabled && !h265) Log.i(TAG, "H.265 enabled but no HEVC decoder: advertising H.264 only")
-        NativeBridge.setH265Enabled(h, h265)
-        val (w, hgt) = resolveAdvertisedSize(s, h265)
-        NativeBridge.setDisplaySize(h, w, hgt, s.maxFps)
+        val (wantW, wantH) = wantedAdvertisedSize(s)
+        var adv = DecoderCaps.chooseAdvertised(wantW, wantH, s.maxFps, s.fpsExplicit, s.h265Enabled)
+        if (BuildConfig.DEBUG) adv = DebugOverride.apply(applicationContext, adv)
+        NativeBridge.setH265Enabled(h, adv.h265)
+        NativeBridge.setDisplaySize(h, adv.width, adv.height, adv.fps)
         VideoStatus.update {
-            it.copy(advertisedWidth = w, advertisedHeight = hgt, advertisedFps = s.maxFps, h265Advertised = h265)
+            it.copy(advertisedWidth = adv.width, advertisedHeight = adv.height, advertisedFps = adv.fps, h265Advertised = adv.h265)
         }
         NativeBridge.setHlsEnabled(h, s.hlsEnabled)
         val pin = when (s.pinMode) {
@@ -472,17 +472,11 @@ class AirPlayService : Service(), RaopCallbackHandler {
     }
 
     /**
-     * Resolve the advertised mirroring size from settings. The 0×0 "Native" sentinel maps to the
-     * real panel resolution (landscape-oriented), capped at 4K. Either way the result is capped to
-     * what the H.264 (and, when advertised, H.265) decoder supports, keeping the aspect ratio:
-     * strict decoders stay black on streams beyond their limits. (Adapted from
-     * jqssun/android-airplay-server PR #31, GPL-3.0.)
+     * The size the user asked for. The 0x0 "Native" sentinel maps to the real panel resolution
+     * (landscape-oriented), capped at 4K; [DecoderCaps.chooseAdvertised] then fits it to what the
+     * decoders can really do (strict decoders stay black on streams beyond their limits;
+     * adapted from jqssun/android-airplay-server PR #31, GPL-3.0).
      */
-    private fun resolveAdvertisedSize(settings: AirPlaySettings, h265: Boolean): Pair<Int, Int> {
-        val (w, h) = wantedAdvertisedSize(settings)
-        return DecoderCaps.capAdvertisedSize(w, h, h265, settings.maxFps)
-    }
-
     private fun wantedAdvertisedSize(settings: AirPlaySettings): Pair<Int, Int> {
         if (settings.maxWidth > 0 && settings.maxHeight > 0) return settings.maxWidth to settings.maxHeight
         val (w, h) = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -618,7 +612,7 @@ class AirPlayService : Service(), RaopCallbackHandler {
             if (mode == MediaMode.NONE || mode == MediaMode.MIRROR) _nowPlaying.value = null
         }
         applyAudioPacing()
-        if (mode == MediaMode.MIRROR) watchPicture() else _noPictureHint.value = false
+        if (mode == MediaMode.MIRROR) { watchPicture(); watchDecoderSpeed() } else { _noPictureHint.value = false; slowWatch?.cancel() }
         updateTouchLink()
         if (mode != MediaMode.NONE) { activity.incrementAndGet(); _currentPin.value = null }
         if (mode == MediaMode.MIRROR || mode == MediaMode.VIDEO) maybeSummonUi()
@@ -651,6 +645,24 @@ class AirPlayService : Service(), RaopCallbackHandler {
         }
     }
 
+    /**
+     * A decoder that cannot keep up with the stream (support case #7) gets ONE lower quality step
+     * saved for the NEXT connection. The running session is left alone: restarting the receiver
+     * mid-session would drop the sender, which is exactly what the user complained about.
+     */
+    private fun watchDecoderSpeed() {
+        slowWatch?.cancel()
+        slowWatch = scope.launch {
+            while (isActive && _mediaMode.value == MediaMode.MIRROR && connCount.get() > 0) {
+                if (VideoStatus.current().slowDecoder) {
+                    lowerQuality(automatic = true, restart = false)
+                    return@launch
+                }
+                delay(PICTURE_WATCH_MS)
+            }
+        }
+    }
+
     /** Run the touch link only while a Mac mirrors to us and Pro is unlocked. */
     private fun updateTouchLink() {
         val pro = proUnlocked.value || BuildConfig.TOUCH_DEV_UNLOCK
@@ -667,7 +679,7 @@ class AirPlayService : Service(), RaopCallbackHandler {
     }
 
     /** Persist one quality step down and restart the receiver so senders get the new caps. */
-    private suspend fun lowerQuality(automatic: Boolean) {
+    private suspend fun lowerQuality(automatic: Boolean, restart: Boolean = true) {
         val s = settingsNow
         val v = VideoStatus.current()
         val step = QualityFallback.next(s.maxWidth, s.maxHeight, s.maxFps, s.h265Enabled, v.advertisedWidth, v.advertisedHeight)
@@ -676,13 +688,15 @@ class AirPlayService : Service(), RaopCallbackHandler {
             _qualityNotice.value = QUALITY_NOTICE_LOWEST
             return
         }
-        Log.w(TAG, "lowering quality (${if (automatic) "automatic" else "user"}): ${step.reason} -> " +
+        Log.w(TAG, "lowering quality (${if (automatic) "automatic" else "user"}" +
+            "${if (restart) "" else ", for the next connection only"}): ${step.reason} -> " +
             "${step.maxWidth}x${step.maxHeight}@${step.maxFps} h265=${step.h265}")
         runCatching {
             settingsRepo.updateResolution(step.maxWidth, step.maxHeight)
-            settingsRepo.updateFps(step.maxFps)
+            settingsRepo.updateFps(step.maxFps, byUser = false)
             settingsRepo.updateH265(step.h265)
         }.onFailure { Log.e(TAG, "saving lower quality failed", it); return }
+        if (!restart) return // takes effect on the next connection; no mid-session restart
         _qualityNotice.value = step.reason
         _noPictureHint.value = false
         restartReason = EndReason.lowerQuality(step.reason)

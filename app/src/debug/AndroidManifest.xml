@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- QA hooks for debug builds only; driven with `adb shell am broadcast`. -->
+        <receiver
+            android:name=".debug.QaReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.cressu.screendock.debug.FORCE_MODE" />
+                <action android:name="com.cressu.screendock.debug.CLEAR_MODE" />
+                <action android:name="com.cressu.screendock.debug.CRASH_JAVA" />
+                <action android:name="com.cressu.screendock.debug.CRASH_NATIVE" />
+                <action android:name="com.cressu.screendock.debug.FLOOD_LOGS" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

@@ -74,4 +74,58 @@ class DecoderSizingTest {
         assertFalse(DecoderSizing.isSoftwareName("OMX.qcom.video.decoder.avc"))
         assertFalse(DecoderSizing.isSoftwareName("c2.exynos.h264.decoder"))
     }
+
+    // ---- chooseMode / advertiseH265 (issue #7) ------------------------------------------------
+
+    private val noLimit = Limits(4096, 4096)
+
+    @Test fun `decoder accepting the native size at the wanted rate is untouched`() {
+        val m = DecoderSizing.chooseMode(1600, 720, 60, false, noLimit) { _, _, _ -> true }
+        assertEquals(DecoderSizing.Mode(1600, 720, 60), m)
+    }
+
+    @Test fun `A03s case - 1600x720 at 60 is rejected so native size is kept at 30`() {
+        // Helio P35: 1080p30 class decoder. Old behaviour shrank to 1048x468 at 60 fps.
+        val m = DecoderSizing.chooseMode(1600, 720, 60, false, noLimit) { w, h, f -> w * h * f <= 1920 * 1080 * 30 }
+        assertEquals(DecoderSizing.Mode(1600, 720, 30), m)
+    }
+
+    @Test fun `explicit fps is honoured and the size shrinks instead`() {
+        val m = DecoderSizing.chooseMode(1600, 720, 60, true, noLimit) { w, h, f -> w * h * f <= 1920 * 1080 * 30 }
+        assertEquals(60, m.fps)
+        assertTrue(m.width < 1600)
+        assertTrue(m.width * m.height * 60 <= 1920 * 1080 * 30)
+    }
+
+    @Test fun `shrunk sizes are 16-aligned and keep the aspect`() {
+        val m = DecoderSizing.chooseMode(3392, 2400, 60, false, noLimit) { w, h, f -> w * h * f <= 1280 * 720 * 30 }
+        assertEquals(0, m.width % 16)
+        assertEquals(0, m.height % 16)
+        assertEquals(3392.0 / 2400.0, m.width.toDouble() / m.height, 0.05)
+        assertEquals(30, m.fps)
+    }
+
+    @Test fun `shrink honours a coarser decoder alignment`() {
+        val m = DecoderSizing.chooseMode(2000, 1000, 30, true, noLimit, alignW = 32, alignH = 32) { w, h, _ -> w * h <= 1000 * 500 }
+        assertEquals(0, m.width % 32)
+        assertEquals(0, m.height % 32)
+    }
+
+    @Test fun `size over the decoder limit is fitted first`() {
+        val m = DecoderSizing.chooseMode(3840, 2160, 60, false, Limits(1920, 1088)) { _, _, _ -> true }
+        assertEquals(1920 to 1080, m.width to m.height)
+    }
+
+    @Test fun `shrinking stops at the minimum edge and terminates`() {
+        val m = DecoderSizing.chooseMode(1920, 1080, 60, false, noLimit) { _, _, _ -> false }
+        assertTrue(minOf(m.width, m.height) >= 16)
+        assertEquals(30, m.fps)
+    }
+
+    @Test fun `h265 needs the user, a hardware decoder and a supported mode`() {
+        assertTrue(DecoderSizing.advertiseH265(true, true, true))
+        assertFalse(DecoderSizing.advertiseH265(false, true, true))
+        assertFalse(DecoderSizing.advertiseH265(true, false, true)) // software-only HEVC
+        assertFalse(DecoderSizing.advertiseH265(true, true, false)) // hardware rejects the final mode
+    }
 }

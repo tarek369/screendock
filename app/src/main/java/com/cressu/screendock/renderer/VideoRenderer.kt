@@ -8,6 +8,8 @@ import android.os.SystemClock
 import android.util.Log
 import android.view.Surface
 import java.nio.ByteBuffer
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -21,7 +23,10 @@ private const val FPS_WINDOW_NS = 1_000_000_000L
 private const val MAX_QUEUED_FRAMES = 240
 private const val MAX_QUEUED_BYTES = 24L * 1024 * 1024
 private const val RESTART_BACKOFF_NS = 500_000_000L
-private const val STATS_WINDOW_NS = 5_000_000_000L
+private const val STATS_WINDOW_MS = 5_000L
+
+/** A codec start waiting for (or running on) the "VideoDecoder" thread. */
+private class PendingStart(val mime: String, val seed: ByteArray, val isH265: Boolean)
 
 /**
  * Decodes decrypted Annex-B NAL bundles (H.264 or H.265) with an **asynchronous**
@@ -35,56 +40,76 @@ private const val STATS_WINDOW_NS = 5_000_000_000L
  * when the next input arrives) would hold the last update back.
  *
  * **Overflow**: incoming frames go through a [BoundedFrameQueue]; if the decoder
- * falls behind, the backlog is dropped and decoding resumes at the next keyframe
+ * falls behind, the backlog is dropped and the decoder restarts from the last keyframe
  * rather than feeding a gapped P-frame chain.
  *
  * **Recovery**: the last keyframe bundle is refreshed on every IDR. A codec error
  * (or a parameter-set change, e.g. rotation) restarts the decoder from it.
  *
- * **Threading**: [feedFrame] runs on a native pthread; codec callbacks run on the
- * "VideoDecoder" [HandlerThread]. All codec state is guarded by [codecLock]. No
- * exception is ever propagated to native (NFR-6).
+ * **Threading** (support case #7: starting/stopping a codec on the network thread stalled the
+ * TCP stream and the iPhone dropped the connection):
+ *  - [feedFrame] runs on a native pthread and only takes [queueLock] for a few field updates:
+ *    it queues the frame and, when the decoder must (re)start, posts a start request. It never
+ *    touches the codec and never waits for it.
+ *  - Every codec start/stop/restart, the input pump and the stats tick run on the "VideoDecoder"
+ *    [HandlerThread], with codec state guarded by [codecLock].
+ *  - Lock order is always [codecLock] then [queueLock]; neither is held across the other thread's work.
+ * No exception is ever propagated to native (NFR-6).
  */
 class VideoRenderer {
 
     private val pipeline = VideoPipeline()
 
+    /** Guards codec objects and input buffers. Held on the decoder thread (and by [release]). */
     private val codecLock = Any()
+    /** Guards the hand-off from the network thread: frame queue, keyframe seed and start requests. */
+    private val queueLock = Any()
     private val callbackThread = HandlerThread("VideoDecoder").apply { start() }
     private val callbackHandler = Handler(callbackThread.looper)
 
     // ---- guarded by codecLock ----------------------------------------------
     private var codec: MediaCodec? = null
-    private var codecMime: String? = null
-    private var codecValid = false
-    private var released = false
-    private var configuredParams: ByteArray? = null
+    @Volatile private var released = false
     private val freeInputs = ArrayDeque<Int>()
-    private val frameQueue = BoundedFrameQueue(MAX_QUEUED_FRAMES, MAX_QUEUED_BYTES)
-    private var lastKeyframe: ByteArray? = null
-    private var lastKeyframeMime: String? = null
-    private var lastStartFailNs = 0L
     /** Decoder that worked after the default one failed to start; tried first next time (per MIME). */
     private val fallbackDecoder = HashMap<String, String>()
     private var lastFpsTimeNs = 0L
     private var framesSinceLastFps = 0
-    private var frameDbgCount = 0L
-    // Per-session diagnostics (guarded by codecLock; reset() clears them).
-    private var statsWindowStartNs = 0L
-    private var statsInFrames = 0
-    private var statsOutFrames = 0L
-    private var statsOutAtWindowStart = 0L
-    private var overflowCount = 0
-    private var restartCount = 0
     private var codecStartsThisSession = 0
-    private var maxFeedNs = 0L
     private var pumpScheduled = false
     // Audio measurably lands ~40-60 ms after its slot (AudioTrack + output path), so
     // video targets the same slot shifted by that much to line up with what is heard.
     private val playoutClock = PlayoutClock(PlayoutClock.DEFAULT_LATENCY_NS + AUDIO_PATH_LAG_NS)
     private var syncDbgCount = 0
-    /** Guarded by [codecLock] (feedFrameLocked). */
+
+    // ---- written under codecLock, read lock-free by the network thread ---------
+    @Volatile private var codecReady = false
+    @Volatile private var activeMime: String? = null
+    @Volatile private var activeParams: ByteArray? = null
+
+    // ---- guarded by queueLock ------------------------------------------------
+    private val frameQueue = BoundedFrameQueue(MAX_QUEUED_FRAMES, MAX_QUEUED_BYTES)
+    private var lastKeyframe: ByteArray? = null
+    private var lastKeyframeMime: String? = null
+    private var lastStartFailNs = 0L
+    private var pendingStart: PendingStart? = null
+    /** Start requests posted and not finished yet (queued or running on the decoder thread). */
+    private var startsOutstanding = 0
+
+    // ---- network thread only ----------------------------------------------------
+    private var frameDbgCount = 0L
     private val arrivalStats = ArrivalStats()
+
+    // ---- diagnostics ---------------------------------------------------------------
+    private val statsInFrames = AtomicInteger()
+    private val overflowCount = AtomicInteger()
+    private val restartCount = AtomicInteger()
+    @Volatile private var maxFeedNs = 0L
+    private val tickStarted = AtomicBoolean(false)
+    private val pumpPosted = AtomicBoolean(false)
+    private var statsOutAtWindowStart = 0L
+    private var statsWindowStartNs = 0L
+    private val slowDetector = SlowDecoderDetector()
 
     /**
      * True while the sender is streaming audio. Only then is video held back to the
@@ -124,7 +149,7 @@ class VideoRenderer {
      * Called on a NATIVE thread. Never blocks on the decoder.
      */
     fun feedFrame(data: ByteArray, ptsNs: Long, isH265: Boolean) {
-        if (data.isEmpty()) return
+        if (data.isEmpty() || released) return
         VideoStatus.update {
             it.copy(
                 framesReceived = it.framesReceived + 1,
@@ -133,63 +158,57 @@ class VideoRenderer {
             )
         }
         val startNs = System.nanoTime()
-        synchronized(codecLock) {
-            if (released) return
-            try {
-                feedFrameLocked(data, ptsNs / 1000L, isH265)
-            } catch (t: Throwable) {
-                Log.e(TAG, "feedFrame error; will restart on next keyframe", t)
-                invalidateCodecLocked()
-            }
-            recordFeedLocked(System.nanoTime() - startNs)
+        try {
+            enqueue(data, ptsNs / 1000L, isH265)
+        } catch (t: Throwable) {
+            Log.e(TAG, "feedFrame error; restarting decoder from last keyframe", t)
+            runCatching { requestRestart() }
+        }
+        statsInFrames.incrementAndGet()
+        recordFeed(System.nanoTime() - startNs)
+        ensureStatsTick()
+    }
+
+    /** Longest feed duration (a call that holds the network thread is what #7 was about). */
+    private fun recordFeed(feedNs: Long) {
+        if (feedNs <= maxFeedNs) return
+        maxFeedNs = feedNs
+        val ms = feedNs / 1_000_000L
+        if (ms >= SLOW_FEED_MS) {
+            VideoStatus.update { it.copy(maxFeedMs = maxOf(it.maxFeedMs, ms)) }
+            Log.w(TAG, "feedFrame held the network thread for $ms ms")
         }
     }
 
-    /** Longest feed duration and the 5 s "in/out fps" log line. Caller holds [codecLock]. */
-    private fun recordFeedLocked(feedNs: Long) {
-        val now = System.nanoTime()
-        statsInFrames++
-        if (feedNs > maxFeedNs) {
-            maxFeedNs = feedNs
-            val ms = feedNs / 1_000_000L
-            if (ms >= SLOW_FEED_MS) {
-                VideoStatus.update { it.copy(maxFeedMs = maxOf(it.maxFeedMs, ms)) }
-                Log.w(TAG, "feedFrame held the network thread for $ms ms")
-            }
-        }
-        if (statsWindowStartNs == 0L) {
-            statsWindowStartNs = now
-            statsOutAtWindowStart = frameCount
-            statsInFrames = 0
-            return
-        }
-        val elapsedNs = now - statsWindowStartNs
-        if (elapsedNs < STATS_WINDOW_NS) return
-        val secs = elapsedNs / 1e9
-        val outFrames = frameCount - statsOutAtWindowStart
-        Log.i(TAG, "video: in ${"%.1f".format(statsInFrames / secs)} fps, out ${"%.1f".format(outFrames / secs)} fps, " +
-            "queue ${frameQueue.size()}, overflows $overflowCount, restarts $restartCount")
-        statsWindowStartNs = now
-        statsInFrames = 0
-        statsOutAtWindowStart = frameCount
-    }
-
-    /** Reset codec on session boundaries (drops the decoder and cached keyframe). */
+    /** Reset codec on session boundaries (drops the decoder and cached keyframe). Returns at once. */
     fun reset() {
-        synchronized(codecLock) {
-            invalidateCodecLocked()
+        synchronized(queueLock) {
             frameQueue.clear()
             lastKeyframe = null
             lastKeyframeMime = null
+            pendingStart = null
+            lastStartFailNs = 0L
+            // Posted while holding queueLock so it runs before any start the next session requests.
+            callbackHandler.post(resetTask)
+        }
+    }
+
+    /** Runs on the decoder thread. */
+    private val resetTask = Runnable {
+        callbackHandler.removeCallbacks(statsTick)
+        tickStarted.set(false)
+        synchronized(codecLock) {
+            if (released) return@Runnable
+            invalidateCodecLocked()
             lastFpsTimeNs = 0L
             framesSinceLastFps = 0
-            statsWindowStartNs = 0L
-            statsInFrames = 0
-            overflowCount = 0
-            restartCount = 0
             codecStartsThisSession = 0
-            maxFeedNs = 0L
         }
+        statsInFrames.set(0)
+        overflowCount.set(0)
+        restartCount.set(0)
+        maxFeedNs = 0L
+        slowDetector.reset()
     }
 
     /** Release the codec, callback thread and EGL pipeline. Idempotent. */
@@ -198,74 +217,183 @@ class VideoRenderer {
             if (released) return
             released = true
             invalidateCodecLocked()
-            frameQueue.clear()
         }
+        synchronized(queueLock) {
+            frameQueue.clear()
+            pendingStart = null
+        }
+        callbackHandler.removeCallbacksAndMessages(null)
         callbackThread.quitSafely()
         pipeline.release()
     }
 
-    // ---- feed path -----------------------------------------------------------
+    // ---- feed path (network thread; never touches the codec) ------------------------
 
-    private fun feedFrameLocked(data: ByteArray, ptsUs: Long, isH265: Boolean) {
+    private fun enqueue(data: ByteArray, ptsUs: Long, isH265: Boolean) {
         arrivalStats.record(ptsUs * 1000L, System.currentTimeMillis() * 1_000_000L, System.nanoTime())?.let {
             Log.i(TAG, "video arrival lead: min=${it.minMs}ms avg=${it.avgMs}ms max=${it.maxMs}ms (${it.count} frames)")
         }
         val mime = if (isH265) MIME_HEVC else MIME_AVC
         val key = AnnexB.isKeyframe(data, isH265)
+        val newParams = if (key) AnnexB.paramSets(data, isH265) else null
+        val frame = VideoFrame(data, ptsUs, key)
 
         if (frameDbgCount < 30 || frameDbgCount % 256 == 0L) {
             Log.d(TAG, "frame dbg #$frameDbgCount len=${data.size} h265=$isH265 key=$key " +
-                "codec=${codec != null}/$codecValid q=${frameQueue.size()}")
+                "codec=$codecReady q=${frameQueue.size()}")
         }
         frameDbgCount++
 
-        // Refresh the recovery seed on EVERY keyframe (rotation changes the SPS).
-        if (key) {
-            lastKeyframe = data
-            lastKeyframeMime = mime
-        }
-
-        val paramsChanged = key && codecValid && codecMime == mime &&
-            AnnexB.paramSets(data, isH265)?.let { !it.contentEquals(configuredParams) } == true
-        val needsStart = codec == null || !codecValid || codecMime != mime || paramsChanged
-        if (needsStart) {
-            val seed = if (key) data else lastKeyframe?.takeIf { lastKeyframeMime == mime }
-            if (seed == null) return // never saw a keyframe; wait for one
-            val now = System.nanoTime()
-            if (!key && now - lastStartFailNs < RESTART_BACKOFF_NS) return
-            invalidateCodecLocked()
-            frameQueue.clear()
-            if (!startCodecLocked(mime, seed, isH265)) {
-                lastStartFailNs = now
+        var postStart = false
+        synchronized(queueLock) {
+            // Refresh the recovery seed on EVERY keyframe (rotation changes the SPS).
+            if (key) {
+                lastKeyframe = data
+                lastKeyframeMime = mime
+            }
+            val paramsChanged = key && codecReady && activeMime == mime &&
+                newParams?.let { !it.contentEquals(activeParams) } == true
+            val needsStart = !codecReady || activeMime != mime || paramsChanged
+            if (needsStart) {
+                if (startsOutstanding > 0) {
+                    // A start is already queued or running. A newer keyframe makes a better seed.
+                    if (key && pendingStart != null) {
+                        pendingStart = PendingStart(mime, data, isH265)
+                        frameQueue.clear()
+                    }
+                    frameQueue.offer(frame)
+                    return
+                }
+                val seed = if (key) data else lastKeyframe?.takeIf { lastKeyframeMime == mime }
+                if (seed == null) return // never saw a keyframe; wait for one
+                val now = System.nanoTime()
+                if (!key && now - lastStartFailNs < RESTART_BACKOFF_NS) return
+                frameQueue.clear()
+                if (!key) {
+                    // Re-prime the decoder with the stale keyframe so it has a reference.
+                    Log.w(TAG, "codec restarting from stale keyframe; picture may glitch until next IDR")
+                    frameQueue.offer(VideoFrame(seed, ptsUs, true))
+                } else if (paramsChanged) {
+                    Log.i(TAG, "parameter sets changed; decoder restarting")
+                }
+                frameQueue.offer(frame)
+                postStartLocked(PendingStart(mime, seed, isH265))
                 return
             }
-            if (!key) {
-                // Re-prime the decoder with the stale keyframe so it has a reference.
-                Log.w(TAG, "codec restarted from stale keyframe; picture may glitch until next IDR")
-                frameQueue.offer(VideoFrame(seed, ptsUs, true))
-            } else if (paramsChanged) {
-                Log.i(TAG, "parameter sets changed; decoder restarted")
+            if (frameQueue.offer(frame) == OfferResult.OVERFLOWED) {
+                // Don't wait for a fresh IDR (macOS may never send one): restart from the
+                // last keyframe. A brief glitch beats a black screen.
+                val n = overflowCount.incrementAndGet()
+                VideoStatus.update { it.copy(overflows = it.overflows + 1) }
+                Log.w(TAG, "decoder backlog overflow #$n; restarting from last keyframe")
+                postStart = restartFromLastKeyframeLocked()
+                if (postStart) return
             }
         }
+        requestPump()
+    }
 
-        if (frameQueue.offer(VideoFrame(data, ptsUs, key)) == OfferResult.OVERFLOWED) {
-            // Don't wait for a fresh IDR (macOS may never send one): restart from the
-            // last keyframe on the next frame. A brief glitch beats a black screen.
-            overflowCount++
-            VideoStatus.update { it.copy(overflows = it.overflows + 1) }
-            Log.w(TAG, "decoder backlog overflow #$overflowCount; restarting from last keyframe")
-            invalidateCodecLocked()
-            frameQueue.clear()
-            return
+    /** Queue a start request for the decoder thread. Caller holds [queueLock]. */
+    private fun postStartLocked(p: PendingStart) {
+        pendingStart = p
+        startsOutstanding++
+        callbackHandler.post(startTask)
+    }
+
+    /**
+     * Drop the backlog and restart the decoder from the last keyframe (overflow, codec error).
+     * Caller holds [queueLock]. Returns true when a start was posted.
+     */
+    private fun restartFromLastKeyframeLocked(): Boolean {
+        frameQueue.clear()
+        val seed = lastKeyframe ?: return false
+        val mime = lastKeyframeMime ?: return false
+        frameQueue.offer(VideoFrame(seed, 0L, true))
+        if (startsOutstanding > 0 && pendingStart != null) return true // the queued start uses a seed already
+        if (startsOutstanding > 0) return false // running now; it will pump the re-queued keyframe
+        postStartLocked(PendingStart(mime, seed, mime == MIME_HEVC))
+        return true
+    }
+
+    private fun requestRestart() {
+        synchronized(queueLock) { restartFromLastKeyframeLocked() }
+    }
+
+    private fun requestPump() {
+        if (pumpPosted.compareAndSet(false, true)) callbackHandler.post(pumpTask)
+    }
+
+    // ---- decoder thread tasks --------------------------------------------------------
+
+    private val startTask = Runnable {
+        var ok = false
+        try {
+            synchronized(codecLock) {
+                val p = synchronized(queueLock) { pendingStart.also { pendingStart = null } }
+                if (p != null && !released) {
+                    try {
+                        invalidateCodecLocked()
+                        ok = startCodecLocked(p.mime, p.seed, p.isH265)
+                    } catch (t: Throwable) {
+                        Log.e(TAG, "decoder start failed", t)
+                        runCatching { invalidateCodecLocked() }
+                    }
+                } else {
+                    ok = true // nothing to do: superseded by reset/release
+                }
+            }
+        } finally {
+            synchronized(queueLock) {
+                startsOutstanding = (startsOutstanding - 1).coerceAtLeast(0)
+                if (!ok) lastStartFailNs = System.nanoTime()
+            }
         }
-        pumpInputLocked()
+        if (ok) pumpTask.run()
+    }
+
+    private val pumpTask = Runnable {
+        pumpPosted.set(false)
+        synchronized(codecLock) {
+            if (!released) runCatching { pumpInputLocked() }.onFailure { Log.e(TAG, "pump failed", it) }
+        }
+    }
+
+    /** Every [STATS_WINDOW_MS]: the "video: in/out fps" line and the slow-decoder check. */
+    private val statsTick = object : Runnable {
+        override fun run() {
+            if (released || !tickStarted.get()) return
+            val now = System.nanoTime()
+            val secs = ((now - statsWindowStartNs) / 1e9).coerceAtLeast(0.001)
+            val inFps = statsInFrames.getAndSet(0) / secs
+            val shown = frameCount
+            val outFps = (shown - statsOutAtWindowStart) / secs
+            statsOutAtWindowStart = shown
+            statsWindowStartNs = now
+            val queued = frameQueue.size()
+            Log.i(TAG, "video: in ${"%.1f".format(inFps)} fps, out ${"%.1f".format(outFps)} fps, " +
+                "queue $queued, overflows ${overflowCount.get()}, restarts ${restartCount.get()}")
+            slowDetector.onTick(inFps, outFps, overflowCount.get())?.let { reason ->
+                Log.w(TAG, "decoder cannot keep up ($reason): in ${"%.1f".format(inFps)} fps, " +
+                    "out ${"%.1f".format(outFps)} fps, overflows ${overflowCount.get()}")
+                VideoStatus.update { it.copy(slowDecoder = true) }
+            }
+            callbackHandler.postDelayed(this, STATS_WINDOW_MS)
+        }
+    }
+
+    private fun ensureStatsTick() {
+        if (!tickStarted.compareAndSet(false, true)) return
+        statsWindowStartNs = System.nanoTime()
+        statsOutAtWindowStart = frameCount
+        callbackHandler.postDelayed(statsTick, STATS_WINDOW_MS)
     }
 
     /** Move queued frames into free codec input buffers. Caller holds [codecLock]. */
     private fun pumpInputLocked() {
         val c = codec ?: return
         while (freeInputs.isNotEmpty()) {
-            val head = frameQueue.peek() ?: return
+            // A queued start will clear the backlog and replace this codec: don't feed the old one.
+            val head = synchronized(queueLock) { if (pendingStart != null) return; frameQueue.peek() } ?: return
             // Lip sync: feed the decoder just before the frame's slot on the shared
             // playout clock (holding compressed input never starves output buffers).
             val delayNs = playoutClock.delayNs(head.ptsUs * 1000L)
@@ -278,7 +406,7 @@ class VideoRenderer {
                 schedulePumpLocked(holdMs)
                 return
             }
-            val frame = frameQueue.poll() ?: return
+            val frame = synchronized(queueLock) { if (pendingStart != null) return; frameQueue.poll() } ?: return
             val idx = freeInputs.removeFirst()
             val buf = c.getInputBuffer(idx)
             if (buf == null || buf.capacity() < frame.data.size) {
@@ -314,17 +442,17 @@ class VideoRenderer {
             return false
         }
         val dec = createWithFallback(mime, keyData, isH265, surface) ?: return false
-        codec = dec
-        codecMime = mime
-        codecValid = true
         val decName = runCatching { dec.name }.getOrNull()
         val isRestart = codecStartsThisSession++ > 0
-        if (isRestart) restartCount++
+        if (isRestart) restartCount.incrementAndGet()
         VideoStatus.update {
             it.copy(decoderName = decName, codecRestarts = if (isRestart) it.codecRestarts + 1 else it.codecRestarts)
         }
-        configuredParams = AnnexB.paramSets(keyData, isH265)
         freeInputs.clear()
+        codec = dec
+        activeMime = mime
+        activeParams = AnnexB.paramSets(keyData, isH265)
+        codecReady = true // last: the network thread reads these without a lock
         Log.i(TAG, "Created $mime decoder (async, render-immediately)")
         return true
     }
@@ -409,29 +537,15 @@ class VideoRenderer {
 
     /** Stop + release the current codec. Safe to call repeatedly. Caller holds [codecLock]. */
     private fun invalidateCodecLocked() {
-        codecValid = false
+        codecReady = false
         val c = codec
         codec = null
-        codecMime = null
-        configuredParams = null
+        activeMime = null
+        activeParams = null
         freeInputs.clear()
         if (c != null) {
             runCatching { c.stop() }.onFailure { Log.w(TAG, "codec.stop failed", it) }
             runCatching { c.release() }.onFailure { Log.w(TAG, "codec.release failed", it) }
-        }
-    }
-
-    /** Restart from the cached keyframe after a codec error (runs on the callback thread). */
-    private fun recoverFromErrorLocked() {
-        invalidateCodecLocked()
-        frameQueue.clear()
-        val seed = lastKeyframe ?: return
-        val mime = lastKeyframeMime ?: return
-        if (startCodecLocked(mime, seed, mime == MIME_HEVC)) {
-            frameQueue.offer(VideoFrame(seed, 0L, true))
-            Log.w(TAG, "codec recovered from last keyframe")
-        } else {
-            lastStartFailNs = System.nanoTime()
         }
     }
 
@@ -469,18 +583,9 @@ class VideoRenderer {
         override fun onError(c: MediaCodec, e: MediaCodec.CodecException) {
             Log.e(TAG, "MediaCodec error (recoverable=${e.isRecoverable} transient=${e.isTransient})", e)
             VideoStatus.update { it.copy(decoderErrors = it.decoderErrors + 1) }
-            synchronized(codecLock) {
-                if (released || c !== codec) return
-                // Defer to a fresh message: don't tear the codec down inside its own callback.
-                callbackHandler.post {
-                    synchronized(codecLock) {
-                        if (!released && c === codec) {
-                            runCatching { recoverFromErrorLocked() }
-                                .onFailure { Log.e(TAG, "codec recovery failed", it) }
-                        }
-                    }
-                }
-            }
+            synchronized(codecLock) { if (released || c !== codec) return }
+            // Queued as a separate task: don't tear the codec down inside its own callback.
+            runCatching { requestRestart() }.onFailure { Log.e(TAG, "codec recovery failed", it) }
         }
 
         private inline fun guarded(c: MediaCodec, block: () -> Unit) {
