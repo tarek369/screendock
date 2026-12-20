@@ -19,7 +19,7 @@ import com.cressu.screendock.service.DebugOverride
  *  - Kill while a session runs (a plain `am kill` does nothing while the foreground service runs):
  *    `adb shell run-as com.cressu.screendock kill -9 $(adb shell pidof com.cressu.screendock)`
  *  - Crashes for the "Last exit" lines: `... -a com.cressu.screendock.debug.CRASH_JAVA` / `CRASH_NATIVE`
- *  - Log flood (about 30 IMGMapper-style lines/s for 20 s): `... -a com.cressu.screendock.debug.FLOOD_LOGS`
+ *  - Log flood (about 60 IMGMapper DEBUG lines/s for 20 s): `... -a com.cressu.screendock.debug.FLOOD_LOGS`
  */
 class QaReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
