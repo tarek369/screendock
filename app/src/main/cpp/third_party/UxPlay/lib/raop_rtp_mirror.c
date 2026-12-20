@@ -37,6 +37,7 @@
 #include "mirror_buffer.h"
 #include "stream.h"
 #include "utils.h"
+#include "raop_stream_log.h"
 #include "plist/plist.h"
 
 #ifdef _WIN32
@@ -204,7 +205,13 @@ raop_rtp_mirror_thread(void *arg)
     bool unsupported_codec = false;
     bool video_stream_suspended = false;
     bool first_packet = true;
-    
+    /* Why the loop ended, for the INFO line at exit (see raop_stream_log.h). */
+    const char *end_reason = "stop_requested";
+    int end_errno = 0;
+    unsigned long video_packets = 0;
+    float last_size_w = -1.0f, last_size_h = -1.0f;
+    char linebuf[160];
+
     while (1) {
         fd_set rfds;
         struct timeval tv;
@@ -238,6 +245,7 @@ raop_rtp_mirror_thread(void *arg)
             int sock_err = SOCKET_GET_ERROR();
             logger_log(raop_rtp_mirror->logger, LOGGER_ERR,
                        "raop_rtp_mirror error in select %d %s", sock_err, SOCKET_ERROR_STRING(sock_err));
+            end_reason = "select_error"; end_errno = sock_err;
             break;
         }
 
@@ -253,6 +261,7 @@ raop_rtp_mirror_thread(void *arg)
                 int sock_err = SOCKET_GET_ERROR();
                 logger_log(raop_rtp_mirror->logger, LOGGER_ERR,
                            "raop_rtp_mirror error in accept %d %s", sock_err, SOCKET_ERROR_STRING(sock_err));
+                end_reason = "accept_error"; end_errno = sock_err;
                 break;
             }
 
@@ -264,6 +273,7 @@ raop_rtp_mirror_thread(void *arg)
                 int sock_err = SOCKET_GET_ERROR();
                 logger_log(raop_rtp_mirror->logger, LOGGER_ERR,
                            "raop_rtp_mirror could not set stream socket timeout %d %s", sock_err, SOCKET_ERROR_STRING(sock_err));
+                end_reason = "setsockopt_error"; end_errno = sock_err;
                 break;
             }
 
@@ -308,7 +318,7 @@ raop_rtp_mirror_thread(void *arg)
             }
 
             if (payload == NULL && ret == 0) {
-                logger_log(raop_rtp_mirror->logger, LOGGER_DEBUG,
+                logger_log(raop_rtp_mirror->logger, LOGGER_INFO,
                            "raop_rtp_mirror tcp socket was closed by client (recv returned 0); got %d bytes of 128 byte header",readstart);
                 FD_CLR(stream_fd, &rfds);
                 stream_fd = -1;
@@ -318,7 +328,8 @@ raop_rtp_mirror_thread(void *arg)
                 if (sock_err == SOCKET_ERRORNAME(EAGAIN) || sock_err == SOCKET_ERRORNAME(EWOULDBLOCK)) continue; // Timeouts can happen even if the connection is fine
                 logger_log(raop_rtp_mirror->logger, LOGGER_ERR,
                            "raop_rtp_mirror error  in header recv: %d %s", sock_err, SOCKET_ERROR_STRING(sock_err));
-                if (sock_err == SOCKET_ERRORNAME(ECONNRESET)) conn_reset = true;; 
+                if (sock_err == SOCKET_ERRORNAME(ECONNRESET)) conn_reset = true;;
+                end_reason = "recv_error_header"; end_errno = sock_err;
                 break;
             }
 
@@ -387,12 +398,14 @@ raop_rtp_mirror_thread(void *arg)
 
             if (ret == 0) {
                 logger_log(raop_rtp_mirror->logger, LOGGER_ERR, "raop_rtp_mirror tcp socket was closed by client (recv returned 0)");
+                end_reason = "peer_closed_payload";
                 break;
             } else if (ret == -1) {
                 int sock_err = SOCKET_GET_ERROR();
                 if (sock_err == SOCKET_ERRORNAME(EAGAIN) || sock_err == SOCKET_ERRORNAME(EWOULDBLOCK)) continue; // Timeouts can happen even if the connection is fine
                 logger_log(raop_rtp_mirror->logger, LOGGER_ERR, "raop_rtp_mirror error in recv: %d %s", sock_err, SOCKET_ERROR_STRING(sock_err));
                 if (errno == SOCKET_ERRORNAME(ECONNRESET)) conn_reset = true;
+                end_reason = "recv_error_payload"; end_errno = sock_err;
                 break;
             }
 
@@ -578,6 +591,7 @@ raop_rtp_mirror_thread(void *arg)
                 }
 
                 raop_rtp_mirror->callbacks.video_process(raop_rtp_mirror->callbacks.cls, raop_rtp_mirror->ntp, &video_data);
+                video_packets++;
                 free(payload_out);
                 break;
             case 0x01:
@@ -639,6 +653,10 @@ raop_rtp_mirror_thread(void *arg)
                 }
                 logger_log(raop_rtp_mirror->logger, LOGGER_DEBUG, "raop_rtp_mirror width_source = %f height_source = %f width = %f height = %f",
                            width_source, height_source, width, height);
+                if (raop_stream_size_changed(&last_size_w, &last_size_h, width, height)) {
+                    raop_format_stream_size(linebuf, sizeof(linebuf), width, height, width_source, height_source);
+                    logger_log(raop_rtp_mirror->logger, LOGGER_INFO, "%s", linebuf);
+                }
 
                 if (payload_size == 0) {
                     logger_log(raop_rtp_mirror->logger, LOGGER_ERR, "raop_rtp_mirror: received type 0x01 packet with no payload:\n"
@@ -886,10 +904,12 @@ raop_rtp_mirror_thread(void *arg)
             memset(packet, 0, 128);
             readstart = 0;
             if (unsupported_codec) {
+                end_reason = "unsupported_codec";
                 break;
             }
         }
     }
+    if (conn_reset && strcmp(end_reason, "stop_requested") == 0) end_reason = "conn_reset";
     /* Free a partially-read payload and an un-prepended SPS/PPS left over when the
      * loop exits (leak fixes adapted from FDH2/UxPlay 517cbb1 + 78d73e1, GPL-3.0) */
     free(payload);
@@ -909,6 +929,8 @@ raop_rtp_mirror_thread(void *arg)
         raop_rtp_mirror->callbacks.mirror_video_running(raop_rtp_mirror->callbacks.cls, false);
     }
 
+    raop_format_mirror_end(linebuf, sizeof(linebuf), end_reason, end_errno, video_packets);
+    logger_log(raop_rtp_mirror->logger, LOGGER_INFO, "%s", linebuf);
     logger_log(raop_rtp_mirror->logger, LOGGER_DEBUG, "raop_rtp_mirror exiting TCP thread");
     if (conn_reset&& raop_rtp_mirror->callbacks.conn_reset) {
         raop_rtp_mirror->callbacks.conn_reset(raop_rtp_mirror->callbacks.cls, 1);

@@ -37,6 +37,10 @@ echo "== direct-URL wait_ready"
 $CC $FLAGS -I"$OUT" -I"$HERE" "$HERE/test_wait_ready.c" -lpthread -o "$OUT/test_wait_ready"
 "$OUT/test_wait_ready" || status=1
 
+echo "== mirror session INFO-line formatters"
+$CC $FLAGS -I"$LIB" -I"$HERE" "$HERE/test_stream_log.c" -lm -o "$OUT/test_stream_log"
+"$OUT/test_stream_log" || status=1
+
 echo "== paired-sender registry"
 $CC $FLAGS -I"$CPP" -I"$HERE" "$HERE/test_paired_clients.c" "$CPP/paired_clients.c" -lpthread \
     -o "$OUT/test_paired_clients"

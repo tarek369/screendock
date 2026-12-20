@@ -18,6 +18,14 @@ data class VideoSnapshot(
     val framesReceived: Long = 0L,
     val framesShown: Long = 0L,
     val decoderErrors: Int = 0,
+    /** Times the decoder backlog overflowed (frames dropped, decoder restarted) this session. */
+    val overflows: Int = 0,
+    /** Times the decoder was stopped and created again this session (overflow, error, new SPS). */
+    val codecRestarts: Int = 0,
+    /** Longest time one [VideoRenderer.feedFrame] call kept the native network thread, in ms. */
+    val maxFeedMs: Long = 0L,
+    /** The decoder could not keep up with the stream this session (see [SlowDecoderDetector]). */
+    val slowDecoder: Boolean = false,
     /** No decoder at all could be started for the stream. */
     val decoderStartFailed: Boolean = false,
     /** SystemClock.elapsedRealtime of the session's first received frame; 0 = none yet. */
@@ -37,10 +45,17 @@ data class VideoSnapshot(
             parts += "$framesReceived frames received, $framesShown shown"
         }
         if (decoderErrors > 0) parts += "$decoderErrors decoder error(s)"
+        if (overflows > 0) parts += "$overflows backlog overflow(s)"
+        if (codecRestarts > 0) parts += "$codecRestarts decoder restart(s)"
+        if (maxFeedMs >= SLOW_FEED_MS) parts += "longest feed ${maxFeedMs} ms"
+        if (slowDecoder) parts += "decoder too slow for this stream"
         if (decoderStartFailed) parts += "no decoder could start"
         return "Video: " + parts.joinToString(", ")
     }
 }
+
+/** A feed call that held the network thread this long (ms) is worth mentioning in a report. */
+const val SLOW_FEED_MS = 50L
 
 /** Process-wide holder; every write replaces the snapshot. */
 object VideoStatus {

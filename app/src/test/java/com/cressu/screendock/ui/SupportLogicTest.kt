@@ -140,4 +140,41 @@ class SupportLogicTest {
         val uri = SupportEmail.mailtoUri("a b&c", "x\ny")
         assertEquals("mailto:${SupportEmail.ADDRESS}?subject=a%20b%26c&body=x%0Ay", uri)
     }
+
+    @Test fun emailBodyCarriesLastExitAndLastSessionAfterTheBasics() {
+        val d = diag.copy(
+            lastExit = "Last exit: native crash, signal 11 (SIGSEGV), 2 min ago, was foreground service",
+            lastSession = "Last session: started 3 min ago, lasted 41 s, end=none",
+            logNoise = "Log filter: 4 repetitive IMGMapper HDR-metadata lines hidden",
+            exitTrace = listOf("ANR trace: main thread blocked"),
+        )
+        val lines = SupportEmail.diagnosticLines(SupportProblem.DROPS, SenderKind.IPHONE, d)
+        val sessions = lines.indexOfFirst { it.startsWith("Successful sessions:") }
+        assertEquals(d.lastExit, lines[sessions + 1])
+        assertEquals(d.lastSession, lines[sessions + 2])
+        assertEquals(d.logNoise, lines.last())
+        // the long trace goes to the attached report only, never into the mailto body
+        assertFalse(lines.any { it.startsWith("ANR trace") })
+        assertTrue(SupportEmail.reportHeader(SupportProblem.DROPS, SenderKind.IPHONE, d).contains("ANR trace: main thread blocked"))
+    }
+
+    @Test fun missingExitAndSessionAddNoLines() {
+        val base = SupportEmail.diagnosticLines(SupportProblem.DROPS, SenderKind.IPHONE, diag)
+        assertFalse(base.any { it.startsWith("Last exit") || it.startsWith("Last session") })
+    }
+
+    @Test fun tailUsesFloodProofKeyEventsAndKeepsOtherTagErrors() {
+        fun l(ts: String, level: LogLevel, tag: String, msg: String) =
+            LogLine(level, tag, "10-30 12:00:$ts  1  2 ${level.letter} $tag: $msg")
+        val key = listOf(
+            l("01.000", LogLevel.INFO, "AirplayNative", "stream size 1048x468"),
+            l("05.000", LogLevel.INFO, "AirPlayService", "session ended: conn_reset:2"),
+        )
+        val main = listOf(
+            l("03.000", LogLevel.ERROR, "AndroidRuntime", "FATAL EXCEPTION"),
+            l("04.000", LogLevel.INFO, "IMGMapper", "noise"),
+        )
+        val out = SupportEmail.tailLines(main, key)
+        assertEquals(listOf("AirplayNative", "AndroidRuntime", "AirPlayService"), out.map { it.tag })
+    }
 }

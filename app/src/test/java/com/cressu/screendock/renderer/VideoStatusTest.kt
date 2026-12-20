@@ -48,4 +48,18 @@ class VideoStatusTest {
         assertNull(QualityFallback.next(1920, 1080, 30, false, 1920, 1080))
         assertNull(QualityFallback.next(0, 0, 30, false, 1600, 720))
     }
+
+    @Test fun describeMentionsOverflowsRestartsAndSlowFeeds() {
+        val s = adv.copy(framesReceived = 10, framesShown = 10, overflows = 3, codecRestarts = 3, maxFeedMs = 850)
+        assertTrue(s.describe()!!.endsWith("3 backlog overflow(s), 3 decoder restart(s), longest feed 850 ms"))
+        // a quick feed is not worth a line
+        assertEquals(false, adv.copy(framesReceived = 10, maxFeedMs = 3).describe()!!.contains("longest feed"))
+    }
+}
+
+class SlowDecoderStatusTest {
+    @org.junit.Test fun `describe mentions a slow decoder`() {
+        val line = VideoSnapshot(advertisedWidth = 1600, advertisedHeight = 720, advertisedFps = 30, slowDecoder = true).describe()
+        org.junit.Assert.assertTrue(line!!.contains("decoder too slow for this stream"))
+    }
 }

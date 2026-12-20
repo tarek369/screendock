@@ -20,6 +20,7 @@
 
 #include "dnssdint.h"
 #include "utils.h"
+#include "raop_stream_log.h"
 #include <ctype.h>
 #include <stdlib.h>
 #include <inttypes.h>
@@ -1491,7 +1492,11 @@ raop_handler_teardown(raop_conn_t *conn,
         }
     }
     plist_free(req_root_node);
-    logger_log(raop->logger, LOGGER_DEBUG, "TEARDOWN request,  96=%d, 110=%d", teardown_96, teardown_110);
+    {
+        char teardown_line[120];
+        raop_format_teardown(teardown_line, sizeof(teardown_line), teardown_96, teardown_110);
+        logger_log(raop->logger, LOGGER_INFO, "%s", teardown_line);
+    }
   
     http_response_add_header(response, "Connection", "close");
   
