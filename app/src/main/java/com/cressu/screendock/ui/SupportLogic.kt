@@ -70,6 +70,8 @@ data class SupportDiagnostics(
     val lastExit: String? = null,
     /** [com.cressu.screendock.service.LastSession.describe]; null before any session. */
     val lastSession: String? = null,
+    /** "Auto quality: …" (test result, limit); null in Custom. */
+    val quality: String? = null,
     /** First lines of an ANR trace; only added to the attached log report, not the email body. */
     val exitTrace: List<String> = emptyList(),
     /** Store build: "play" or "amazon" (BuildConfig.FLAVOR); empty in tests. */
@@ -103,7 +105,7 @@ object SupportEmail {
             "Network: ${d.network}, VPN ${if (d.vpnOn) "on" else "off"}",
             "Receiver: $receiver",
             "Successful sessions: ${d.successfulSessions}",
-        ) + listOfNotNull(d.lastExit, d.lastSession) + d.discovery + listOfNotNull(d.video, d.logStatus, d.logNoise)
+        ) + listOfNotNull(d.lastExit, d.lastSession, d.quality) + d.discovery + listOfNotNull(d.video, d.logStatus, d.logNoise)
     }
 
     /** Header of the attached log report: the email lines plus the (longer) exit trace. */

@@ -76,6 +76,7 @@ object ExitReasons {
 
     /** "Last exit:" line for the support email; null when unavailable. */
     fun line(context: Context): String? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null
         val info = latest(context) ?: return null
         return describe(Exit(info.reason, info.description, info.timestamp, info.importance), System.currentTimeMillis())
     }

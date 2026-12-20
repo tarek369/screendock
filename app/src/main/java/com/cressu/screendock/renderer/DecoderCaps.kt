@@ -46,6 +46,9 @@ object DecoderCaps {
         return Advertised(mode.width, mode.height, mode.fps, h265)
     }
 
+    /** True when the default HEVC decoder is a hardware one. */
+    fun hevcHardware(): Boolean = decoders(MIME_HEVC, MediaCodecList.REGULAR_CODECS).firstOrNull()?.let(::isHardware) == true
+
     /** True when the default HEVC decoder is hardware and accepts [mode]. */
     private fun hevcUsable(mode: DecoderSizing.Mode): Boolean {
         val info = decoders(MIME_HEVC, MediaCodecList.REGULAR_CODECS).firstOrNull() ?: return false

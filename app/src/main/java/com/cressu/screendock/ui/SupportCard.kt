@@ -251,7 +251,11 @@ fun supportDiagnostics(
         network = network,
         vpnOn = net.vpnOn,
         receiverRunning = receiverRunning,
-        resolution = if (settings.maxWidth == 0) "native" else "${settings.maxWidth}x${settings.maxHeight}",
+        resolution = when {
+            settings.qualityAuto -> "auto"
+            settings.maxWidth == 0 -> "native"
+            else -> "${settings.maxWidth}x${settings.maxHeight}"
+        },
         fps = settings.maxFps,
         successfulSessions = settings.successfulSessions,
         discovery = if (receiverRunning) DiscoveryStatus.current().describe() else emptyList(),
@@ -260,6 +264,7 @@ fun supportDiagnostics(
         logNoise = LogCapture.noiseLine(),
         lastExit = ExitReasons.line(context),
         lastSession = LastSessionStore(context).read()?.describe(System.currentTimeMillis()),
+        quality = if (settings.qualityAuto) com.cressu.screendock.service.AutoQualityController.describe(context) else null,
         exitTrace = ExitReasons.anrTrace(context),
         store = com.cressu.screendock.BuildConfig.FLAVOR,
     )

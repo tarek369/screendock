@@ -111,9 +111,11 @@ object QualityFallback {
     private const val SAFE_W = 1920
     private const val SAFE_H = 1080
     private const val SAFE_FPS = 30
+    private const val LOW_W = 1280
+    private const val LOW_H = 720
 
     /**
-     * Next safer request: H.265 off (H.264 is the most robust) -> at most 1080p -> 30 fps.
+     * Next safer request: H.265 off (H.264 is the most robust) -> at most 1080p -> 30 fps -> at most 720p.
      *
      * Each step is judged against what was really ADVERTISED, not against the settings: the
      * mode chooser may already have dropped H.265, capped the size or lowered the rate, and a
@@ -141,6 +143,8 @@ object QualityFallback {
         // The effective rate is kept: saving the settings' 60 here would raise the load when 30 was advertised.
         if (big) return QualityStep(SAFE_W, SAFE_H, fps, false, "1080p")
         if (fps > SAFE_FPS) return QualityStep(maxWidth, maxHeight, SAFE_FPS, false, "30fps")
+        // A 1280x720 box: the sender fits its own screen inside (a 1600x720 phone gets ~1280x576).
+        if (maxOf(w, h) > LOW_W || minOf(w, h) > LOW_H) return QualityStep(LOW_W, LOW_H, fps, false, "720p")
         return null
     }
 }

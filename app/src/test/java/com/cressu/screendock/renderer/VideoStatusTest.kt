@@ -45,14 +45,18 @@ class VideoStatusTest {
         val smallH265 = QualityFallback.next(0, 0, 60, true, 1600, 720)!!
         assertEquals(QualityStep(0, 0, 60, false, "h265_off"), smallH265)
         assertEquals(QualityStep(1920, 1080, 30, false, "30fps"), QualityFallback.next(1920, 1080, 60, false, 1920, 1080))
-        assertNull(QualityFallback.next(1920, 1080, 30, false, 1920, 1080))
-        assertNull(QualityFallback.next(0, 0, 30, false, 1600, 720))
+        assertEquals(QualityStep(1280, 720, 30, false, "720p"), QualityFallback.next(1920, 1080, 30, false, 1920, 1080))
+        assertEquals(QualityStep(1280, 720, 30, false, "720p"), QualityFallback.next(0, 0, 30, false, 1600, 720))
+        assertNull(QualityFallback.next(1280, 720, 30, false, 1280, 720))
     }
 
     @Test fun `fallback steps from what was advertised, not from the settings`() {
         // A03s: settings say Native + H.265 + 60 fps, but 1600x720@30 without H.265 was advertised.
-        // Neither "h265_off" nor "30fps" would change anything: there is no step left.
-        assertNull(QualityFallback.next(0, 0, 60, true, 1600, 720, advertisedFps = 30, h265Advertised = false))
+        // "h265_off" and "30fps" would change nothing: the real step is 720p.
+        assertEquals(
+            QualityStep(1280, 720, 30, false, "720p"),
+            QualityFallback.next(0, 0, 60, true, 1600, 720, advertisedFps = 30, h265Advertised = false),
+        )
         // H.265 wanted but not advertised, 60 fps advertised: the effective step is the frame rate.
         assertEquals(
             QualityStep(0, 0, 30, false, "30fps"),
