@@ -45,8 +45,37 @@ class VideoStatusTest {
         val smallH265 = QualityFallback.next(0, 0, 60, true, 1600, 720)!!
         assertEquals(QualityStep(0, 0, 60, false, "h265_off"), smallH265)
         assertEquals(QualityStep(1920, 1080, 30, false, "30fps"), QualityFallback.next(1920, 1080, 60, false, 1920, 1080))
-        assertNull(QualityFallback.next(1920, 1080, 30, false, 1920, 1080))
-        assertNull(QualityFallback.next(0, 0, 30, false, 1600, 720))
+        assertEquals(QualityStep(1280, 720, 30, false, "720p"), QualityFallback.next(1920, 1080, 30, false, 1920, 1080))
+        assertEquals(QualityStep(1280, 720, 30, false, "720p"), QualityFallback.next(0, 0, 30, false, 1600, 720))
+        assertNull(QualityFallback.next(1280, 720, 30, false, 1280, 720))
+    }
+
+    @Test fun `fallback steps from what was advertised, not from the settings`() {
+        // A03s: settings say Native + H.265 + 60 fps, but 1600x720@30 without H.265 was advertised.
+        // "h265_off" and "30fps" would change nothing: the real step is 720p.
+        assertEquals(
+            QualityStep(1280, 720, 30, false, "720p"),
+            QualityFallback.next(0, 0, 60, true, 1600, 720, advertisedFps = 30, h265Advertised = false),
+        )
+        // H.265 wanted but not advertised, 60 fps advertised: the effective step is the frame rate.
+        assertEquals(
+            QualityStep(0, 0, 30, false, "30fps"),
+            QualityFallback.next(0, 0, 60, true, 1600, 720, advertisedFps = 60, h265Advertised = false),
+        )
+        // 4K requested, decoder capped it to 1080p: "1080p" would be a no-op, so lower the rate.
+        assertEquals(
+            QualityStep(3840, 2160, 30, false, "30fps"),
+            QualityFallback.next(3840, 2160, 60, false, 1920, 1080, advertisedFps = 60, h265Advertised = false),
+        )
+        // Native 2400x1080 advertised at 30: "1080p" keeps 30, it must not save the settings' 60.
+        assertEquals(
+            QualityStep(1920, 1080, 30, false, "1080p"),
+            QualityFallback.next(0, 0, 60, false, 2400, 1080, advertisedFps = 30, h265Advertised = false),
+        )
+        assertEquals(
+            QualityStep(0, 0, 30, false, "h265_off"),
+            QualityFallback.next(0, 0, 60, true, 1600, 720, advertisedFps = 30, h265Advertised = true),
+        )
     }
 
     @Test fun describeMentionsOverflowsRestartsAndSlowFeeds() {

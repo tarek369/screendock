@@ -1,13 +1,16 @@
 package com.cressu.screendock.service
 
 import android.content.Context
+import android.util.Log
 import com.cressu.screendock.renderer.VideoSnapshot
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
 
 /**
  * What the last mirroring session looked like and how it ended, kept across process death so a
  * support email can say "the app was killed 41 s into a session" instead of nothing.
  *
- * Written when a session starts, about once a second while it runs, and when it ends. A session
+ * Written when a session starts, every 5 s while it runs, and when it ends. A session
  * that was never closed (`endReason == null`) means the process died under it: `end=none`.
  * Holds no addresses, names or identifiers.
  */
@@ -131,5 +134,23 @@ class LastSessionStore(context: Context) {
         e.commit()
     }
 
-    private companion object { const val FILE = "last_session" }
+    /**
+     * Queues [write] on one background thread and returns at once. Writes run in call order.
+     * Safe to call from the native connection thread: a commit (fsync) on a low-end phone's
+     * storage can take tens of ms, which must never stall the AirPlay connection (issue #7).
+     */
+    fun writeAsync(s: LastSession) {
+        writer.execute {
+            runCatching { write(s) }.onFailure { Log.w(TAG, "could not save last session", it) }
+        }
+    }
+
+    private companion object {
+        const val FILE = "last_session"
+        const val TAG = "AirPlayService"
+        /** Shared by every store instance so all writes to the one file stay in order. */
+        val writer: ExecutorService = Executors.newSingleThreadExecutor { r ->
+            Thread(r, "LastSessionWriter").apply { isDaemon = true }
+        }
+    }
 }

@@ -372,7 +372,7 @@ class VideoRenderer {
             val queued = frameQueue.size()
             Log.i(TAG, "video: in ${"%.1f".format(inFps)} fps, out ${"%.1f".format(outFps)} fps, " +
                 "queue $queued, overflows ${overflowCount.get()}, restarts ${restartCount.get()}")
-            slowDetector.onTick(inFps, outFps, overflowCount.get())?.let { reason ->
+            slowDetector.onTick(inFps, outFps, overflowCount.get(), anyFrameShown = VideoStatus.current().framesShown > 0)?.let { reason ->
                 Log.w(TAG, "decoder cannot keep up ($reason): in ${"%.1f".format(inFps)} fps, " +
                     "out ${"%.1f".format(outFps)} fps, overflows ${overflowCount.get()}")
                 VideoStatus.update { it.copy(slowDecoder = true) }

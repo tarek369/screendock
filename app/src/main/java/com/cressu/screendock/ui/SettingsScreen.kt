@@ -195,7 +195,12 @@ fun SettingsScreen(
                         },
                     )
 
-                    VideoQualityCard(settings = settings, onChange = { settings = it })
+                    VideoQualityCard(
+                        settings = settings,
+                        receiverRunning = receiverEnabled && receiverState != ReceiverState.IDLE,
+                        onChange = { settings = it },
+                        onRetest = { AirPlayService.retestQuality(context) },
+                    )
 
                     MediaCard(settings = settings, onChange = { settings = it })
 
@@ -321,6 +326,7 @@ private fun RestartBar(pinOk: Boolean, connected: Boolean, onRestart: () -> Unit
 
 private suspend fun persist(repo: SettingsRepository, s: AirPlaySettings) {
     repo.updateDisplayName(s.displayName.ifBlank { "ScreenDock" })
+    repo.updateQualityAuto(s.qualityAuto)
     repo.updateResolution(s.maxWidth, s.maxHeight)
     repo.updateFps(s.maxFps)
     repo.updateH265(s.h265Enabled)
@@ -369,38 +375,6 @@ private fun ProCard(pro: ProUiState, onBuy: () -> Unit) {
             Spacer16()
             ProPurchaseButton(pro = pro, onBuy = onBuy)
         }
-    }
-}
-
-@Composable
-private fun VideoQualityCard(settings: AirPlaySettings, onChange: (AirPlaySettings) -> Unit) {
-    SettingsCard(title = stringResource(R.string.set_card_quality), icon = Icons.Rounded.Tv) {
-        Text(stringResource(R.string.set_max_res), style = MaterialTheme.typography.labelMedium, color = Palette.textSecondary)
-        Spacer8()
-        SegmentedControl(
-            selected = settings.maxWidth to settings.maxHeight,
-            segments = listOf(
-                Segment(0 to 0, "Native"),
-                Segment(1280 to 720, "720p"),
-                Segment(1920 to 1080, "1080p"),
-                Segment(3840 to 2160, "4K"),
-            ),
-            onSelect = { (w, h) -> onChange(settings.copy(maxWidth = w, maxHeight = h)) },
-        )
-        Spacer16()
-        Text(stringResource(R.string.set_fps), style = MaterialTheme.typography.labelMedium, color = Palette.textSecondary)
-        Spacer8()
-        SegmentedControl(
-            selected = settings.maxFps,
-            segments = listOf(Segment(30, "30 fps"), Segment(60, "60 fps")),
-            onSelect = { fps -> onChange(settings.copy(maxFps = fps)) },
-        )
-        Spacer(Modifier.height(8.dp))
-        Text(
-            stringResource(R.string.set_native_hint),
-            style = MaterialTheme.typography.bodySmall,
-            color = Palette.textTertiary,
-        )
     }
 }
 
