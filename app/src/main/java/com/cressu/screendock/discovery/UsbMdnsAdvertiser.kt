@@ -379,7 +379,7 @@ class UsbMdnsAdvertiser(
         fun isNeeded(sdkInt: Int = android.os.Build.VERSION.SDK_INT) = sdkInt <= MAX_SDK_NEEDING_RESPONDER
 
         /**
-         * Wi-Fi fallback responder for Android 7.x, 14+ and Huawei/Honor (see [isLegacyWifiFallbackNeeded]). It yields
+         * Wi-Fi fallback responder for Android 7.x, 14+, Huawei/Honor and Amazon Fire (see [isLegacyWifiFallbackNeeded]). It yields
          * whenever the system mdnsd answers for our names, so it only speaks when that failed.
          */
         fun forLegacyWifi(
