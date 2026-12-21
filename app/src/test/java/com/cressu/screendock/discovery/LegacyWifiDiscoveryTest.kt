@@ -30,6 +30,14 @@ class LegacyWifiDiscoveryTest {
     }
 
     @Test
+    fun `fallback on Amazon Fire devices (Fire OS 7 and 8)`() {
+        assertTrue(isLegacyWifiFallbackNeeded(28, "Amazon", "Amazon"))
+        assertTrue(isLegacyWifiFallbackNeeded(30, "Amazon", "Amazon"))
+        assertTrue(isLegacyWifiFallbackNeeded(30, "AMAZON", null))
+        assertFalse(isLegacyWifiFallbackNeeded(30, "Google", "google"))
+    }
+
+    @Test
     fun `wifi filter matches wlan only`() {
         assertTrue(isLegacyWifiIface("wlan0"))
         assertTrue(isLegacyWifiIface("wlan1"))
