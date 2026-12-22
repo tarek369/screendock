@@ -10,6 +10,24 @@ Screen mirroring (H.264/H.265) + audio (AAC/ALAC). GPLv3 (statically links
 UxPlay → whole app is GPLv3). v1 uses the APv1 / NTP-timing legacy mirroring
 path. DRM content is permanently unsupported (documented, not "fixed").
 
+## Docs
+- [docs/DESIGN.md](docs/DESIGN.md): architecture, data, outside services, and §13 "Where to change what".
+- [docs/DECISIONS.md](docs/DECISIONS.md): why things are the way they are (append-only).
+- [docs/RUNBOOK.md](docs/RUNBOOK.md): release, deploy, rollback, secret names, scheduled job, health checks. **A merge to `main` deploys nothing.**
+- [docs/AMAZON_APPSTORE.md](docs/AMAZON_APPSTORE.md): the Amazon build. [mac-touch/PROTOCOL.md](mac-touch/PROTOCOL.md): tablet ↔ Mac helper.
+- **The changelog is the "Changelog" section at the end of this file.** Add one entry per merged PR, at the bottom.
+
+## Folders
+| Folder | What it is |
+|---|---|
+| `app/src/main/java/…/screendock` | Shared app code (Kotlin, Compose) |
+| `app/src/main/cpp` | JNI bridge, own native code, UxPlay and other C libraries in `third_party/` |
+| `app/src/play`, `app/src/amazon`, `app/src/debug` | Store flavors; test hooks for debug builds |
+| `cloudflare-worker` | Website and the worker that records Play sales |
+| `mac-touch` | Mac helper app ScreenDock Touch (Swift) |
+| `store`, `tools` | Store texts and images; scripts for graphics and reports |
+| `docs/seo` | Search notes for the website |
+
 ## Working agreement (from project brief §0 — do NOT violate)
 1. **Study before building.** Reference impls first; don't reinvent protocol/FairPlay.
 2. **Build in milestone order.** Each milestone ends in a demoable checkpoint. Don't jump ahead *of the checkpoint*, but modules within the current scope may be parallelized.
@@ -25,8 +43,8 @@ the owner's hardware.** Do not claim a milestone "passed" without sender logs.
 ## Open questions for owner (§14 — still open)
 - ~~App name + package id~~ **RESOLVED (2026-09-19): app "ScreenDock", package `com.cressu.screendock` (company cressu.com).** The receiver default display name + notification title are now "ScreenDock"; logcat tags intentionally kept as Airplay*/AirPlay* for continuity with existing capture commands.
 - Priority sender OS versions for the M4 matrix.
-- v2 PIN + now-playing expectation (PIN surface designed-in; now-playing unwired).
-- **Input backchannel (touch→click): ⏳ IMPLEMENTED + INSTRUMENTED, but macOS does NOT acknowledge the events. Touch→Mac does NOT work today.**
+- ~~v2 PIN + now-playing~~ **RESOLVED: both shipped** (PIN in 0.3.0, Now Playing controls in 0.3.11).
+- **Input backchannel (touch→click): ⏳ IMPLEMENTED + INSTRUMENTED, but macOS does NOT acknowledge the events. Touch→Mac does NOT work over AirPlay.** It works since 0.3.12 through the Mac helper (`mac-touch/`). The findings below are kept so nobody repeats them.
   What works (live-verified): taps/drags fire the TouchForwardOverlay, letterbox-normalize, and are sent
   as reverse `POST /event` plists over the event channel; macOS CONNECTS to the advertised eventPort
   (dual-stack mandatory — see gotcha below) and its server demonstrably reads the socket (a minimal
@@ -53,8 +71,8 @@ App layer (Kotlin)
     ├─ NsdServiceManager   (advertise _airplay/_raop via NsdManager)
     ├─ VideoRenderer       (MediaCodec → VideoPipeline EGL OES blit)
     ├─ AudioRenderer       (MediaCodec AAC / SW-ALAC → AudioTrack)
-    ├─ SettingsRepository  (DataStore)
-    └─ SyncController      (NTP/PTS anchor)
+    ├─ HlsPlayerController (AirPlay video via Media3)
+    └─ SettingsRepository  (DataStore)
         ▲ JNI downward           ▲ JNI upward callbacks
 JNI bridge: native_bridge.cpp (down) · android_raop_callbacks.c (up)
         ▲ raop_*/dnssd_*         ▲ audio/video_process
@@ -85,7 +103,7 @@ Native core (C, NDK): UxPlay lib/*.c + android_dnssd_shim.c (TXT only, no net)
 - **M4 — Polish: ⏳ PARTIAL.**
   - Foreground service + notification: ✅ done.
   - Settings persistence (DataStore) + **Settings UI screen**: ✅ done (device name, resolution, fps, H.265 toggle, apply-and-restart).
-  - D-pad navigation on TV: ⏳ not tested.
+  - D-pad navigation on TV: tested on a Xiaomi TV Box (2026-12-05); not on Fire TV.
   - 30-min soak + reconnect stress (AC-6): ⏳ needs real hardware.
 
 ## ⚠️ HAND-OFF VALIDATION CHECKLIST (needs real Apple hardware)
@@ -97,7 +115,7 @@ Run these on a real Android device + an iPhone/Mac on the same Wi-Fi:
 5. **Lifecycle (AC-4):** Stop mirroring from the sender → app should return to "Ready to receive". Reconnect.
 6. **Soak (AC-6):** Leave mirroring on for 30 min. Check for memory growth / crashes.
 7. **DRM (AC-7):** Try mirroring the Apple TV app → should fail gracefully (not crash).
-Record the sender iOS/macOS version(s) in README §"Tested sender OS versions".
+Record the sender iOS/macOS version(s) in README §"Tested".
 
 ## USB cable mirroring (no Wi-Fi) — procedure + gotchas (2026-09-08)
 The receiver works over any IP network; USB tethering gives a wired Mac↔tablet link.
@@ -143,7 +161,7 @@ adb logcat -s AirplayNative AirplayMainActivity AirPlayService
 - **Amazon Appstore (Fire TV / Fire tablets):** `./gradlew :app:bundleAmazonRelease` → `app/build/outputs/bundle/amazonRelease/`. Needs `app/src/amazon/assets/AppstoreAuthenticationKey.pem` (gitignored; download from the Amazon console).
 - Both flavors share one versionCode/versionName: bump once, upload the same version to both stores.
 
-minSdk 24 · targetSdk 36 · AGP 9.3.3 · Gradle 9.5.1 · Kotlin 2.4.21 (built into AGP, no `kotlin-android` plugin) · ABIs arm64-v8a/armeabi-v7a/x86_64 · NDK 27.0.12077973 · CMake 3.22.1.
+minSdk 24 · targetSdk 36 · AGP 9.3.3 · Gradle 9.5.1 · Kotlin 2.4.21 (built into AGP, no `kotlin-android` plugin) · ABIs arm64-v8a/armeabi-v7a (x86_64 in debug builds only) · NDK 27.0.12077973 · CMake 3.22.1.
 Toolchain versions move together: before bumping one, check the AGP release notes (Gradle minimum) and the Kotlin "Apply the plugin" table (supported Gradle + AGP range). The Compose compiler plugin version in `libs.versions.toml` is what sets the Kotlin version.
 First build downloads+compiles OpenSSL (~2–3 min/ABI).
 
@@ -400,3 +418,4 @@ Source: `cloudflare-worker/` (static pages in `public/`, worker in `src/worker.j
   - Emulator (API 35): 2424x1080 test ~9-17 s; at 1600x720 the operating-rate hint gave 76 fps → 60 passes. NOT yet run on a real phone/TV or with a sender connecting mid-test; TV D-pad not checked (no TV AVD here).
 - 2026-12-20 (**0.3.18 / vc27 on Play INTERNAL only**): the two commits above (review fixes + Auto quality). Production stays 0.3.16 / vc25.
 - 2026-12-21 (**0.3.19 / vc29 on Play INTERNAL only**): `main` after PR #10 (Auto quality, #7 review fixes) and PR #11 (Wi-Fi fallback mDNS on Amazon Fire). vc28 = Amazon-only 0.3.14.1. Built with `bundlePlayRelease`, signed with the upload key, release APK smoke-tested on an API 35 emulator (receiver advertises, Auto test ran), uploaded with the how-to of 2026-12-13. Read back: internal = 0.3.19 / vc29, production = 0.3.16 / vc25 (unchanged). Release note `store/release_notes/0.3.19.txt`. Promote only after the real-sender test (Pad 3 + TV box, `adb logcat -s AirplayQuality`).
+- 2026-12-22 (docs only, no app or website change, PR #13): added `docs/DECISIONS.md` and `docs/RUNBOOK.md`; corrected `docs/DESIGN.md` to the current code and added data, outside services and "Where to change what"; fixed stale lines in README, `docs/AMAZON_APPSTORE.md` and this file.
