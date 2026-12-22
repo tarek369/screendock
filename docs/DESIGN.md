@@ -1,15 +1,17 @@
 # Technical Design — Android AirPlay Receiver (UxPlay-via-JNI)
 
-> **Status:** Proposed — awaiting owner review (per brief §0). No code written yet beyond this doc.
+> **Status:** Implemented and live. This is the architecture document of ScreenDock. Sections 1 to 11
+> started as the v1 design; statements that no longer matched the code were corrected on 2026-12-22.
+> Start with §13 "Where to change what". Reasons for choices: [DECISIONS.md](DECISIONS.md).
+> Release, deploy and rollback: [RUNBOOK.md](RUNBOOK.md).
 
-This document captures the architecture for v1 as scoped by the project brief
+This document captures the architecture, first scoped by the project brief
 (§3): a GPLv3 Android app that wraps UxPlay's C core via JNI to act as an
 AirPlay / RAOP receiver (screen mirroring + audio streaming). It is informed by
 study of the upstream UxPlay core (`FDH2/UxPlay`), the closest prior art
 (`jqssun/android-airplay-server`), and the AirPlay/RAOP protocol.
 
-Two corrections to the brief's working model surfaced during study and are worth
-calling out before review:
+Two corrections to the brief's working model surfaced during study:
 
 1. **UxPlay's FairPlay is a static reply table + stored key message, not a live
    elliptic-curve exchange.** The live Curve25519/Ed25519 math belongs to the
@@ -29,8 +31,12 @@ mirroring (FR-3), AAC+ALAC audio with sync (FR-4), clean connect/disconnect
 lifecycle (FR-5), idle/active UI (FR-6), settings (FR-7), foreground service
 (FR-8).
 
-**Non-goals (v1):** PIN pairing UI, now-playing/cover-art metadata, HomeKit /
-AirPlay 2 buffered playback, sender-side mirroring, and **DRM-protected content**
+**Added after v1:** PIN and "ask before allowing", Now Playing with cover art and
+playback controls (DACP), AirPlay video (HLS), touch control for a Mac through a
+helper app (`mac-touch/`), ScreenDock Pro, the Amazon flavor, Auto video quality.
+
+**Non-goals:** HomeKit / AirPlay 2 buffered playback and multi-room, sender-side
+mirroring, and **DRM-protected content**
 (FairPlay-DRM streams such as the Apple TV app are permanently undecryptable by
 the open-source stack — handled gracefully + documented, never "fixed").
 
@@ -40,21 +46,25 @@ the open-source stack — handled gracefully + documented, never "fixed").
 
 | Dependency | Source | How provided | License |
 |---|---|---|---|
-| UxPlay protocol core (`lib/*.c`, `lib/*.h`) | `FDH2/UxPlay` | Git submodule under `app/src/main/cpp/third_party/UxPlay` | GPLv3 |
+| UxPlay protocol core (`lib/*.c`, `lib/*.h`) | `FDH2/UxPlay` | Vendored (not a submodule) under `app/src/main/cpp/third_party/UxPlay`, because the app patches it | GPLv3 |
 | UxPlay `lib/mdnsd/` | vendored in UxPlay | **NOT compiled** — replaced by `android_dnssd_shim.c` (see §6) | LGPLv2.1+ |
 | UxPlay `lib/llhttp/` | vendored in UxPlay | Compiled as static lib (HTTP parser) | MIT |
 | UxPlay `lib/playfair/` | vendored in UxPlay | Compiled as static lib (FairPlay decrypt) | GPLv3 |
 | UxPlay `renderers/`, `uxplay.cpp`, `lib/dns_sd/` | upstream | **Excluded** — GStreamer/X11/desktop-only | — |
 | **libplist** | `libimobiledevice/libplist` | Git submodule, static lib | LGPLv2.1+ (see §9) |
-| **OpenSSL libcrypto** | `viaduck/openssl-cmake` (OpenSSL 3.4.x) | Git submodule, static lib. Used by `lib/crypto.c` (AES-CTR/CBC/GCM, X25519, Ed25519, SHA, RAND) | Apache-2.0 |
-| **ALAC** (software fallback) | `macosforge/alac` | Git submodule, compiled into the `.so` | Apache-2.0 |
-| mDNS advertisement | Android platform | `NsdManager` in Kotlin (no native mDNS) | — |
+| **OpenSSL libcrypto** | `viaduck/openssl-cmake` (OpenSSL 3.5.5) | Git submodule, static lib. Used by `lib/crypto.c` (AES-CTR/CBC/GCM, X25519, Ed25519, SHA, RAND) | Apache-2.0 |
+| **ALAC** (software fallback) | `macosforge/alac` | Vendored, compiled into the `.so` | Apache-2.0 |
+| **Oboe** (optional low-latency audio) | `google/oboe` | Git submodule | Apache-2.0 |
+| **Media3** (AirPlay video) | AndroidX | Gradle dependency, 1.6.1 | Apache-2.0 |
+| Store purchases | Google Play Billing (`play`), Amazon Appstore SDK (`amazon`) | Gradle dependency per flavor | proprietary |
+| mDNS advertisement | Android platform | `NsdManager` in Kotlin, plus our own Kotlin responder on some devices (see §6) | — |
 | Video decode | Android platform | `MediaCodec` → `Surface` | — |
 | Audio decode | Android platform | `MediaCodec` (AAC) + bundled ALAC fallback + `AudioTrack` | — |
 
 **Why this set:** the protocol core is GPLv3 and statically linked, so the whole
-app is a GPLv3 derivative (brief §2, hard constraint). Everything else is chosen
-to be license-compatible and to minimize the surface we maintain. No zlib
+app is a GPLv3 derivative (brief §2, hard constraint). The native and media parts
+are chosen to be license-compatible and to minimize the surface we maintain; the
+closed store SDKs are used only in their own store flavor. No zlib
 (UxPlay `lib/` does not use it). No Avahi/Bonjour.
 
 ---
@@ -66,10 +76,14 @@ Airplay/                                   # repo root (Gradle project)
 ├── settings.gradle.kts
 ├── build.gradle.kts                       # root
 ├── gradle/libs.versions.toml              # version catalog
-├── .gitmodules                            # 4 submodules (UxPlay, libplist, openssl-cmake, alac)
+├── .gitmodules                            # 3 submodules (libplist, openssl-cmake, oboe)
 ├── docs/
 │   ├── DESIGN.md                          # this file
-│   └── TEST-CHECKLIST.md                  # (M4) §10 of the brief
+│   ├── DECISIONS.md, RUNBOOK.md           # why; release, deploy, rollback
+│   └── AMAZON_APPSTORE.md                 # the Amazon build
+├── cloudflare-worker/                     # website, purchase worker (see §13)
+├── mac-touch/                             # Mac helper, PROTOCOL.md
+├── store/ , tools/                        # listings, graphics, reports
 ├── LICENSE                                # GPLv3 full text
 ├── NOTICE                                 # third-party attributions
 ├── README.md
@@ -84,27 +98,27 @@ Airplay/                                   # repo root (Gradle project)
         │   │   ├── native_bridge.cpp       # JNI downward surface (Java -> C)
         │   │   ├── android_raop_callbacks.{c,h}  # raop_callbacks_t impl (C -> Java)
         │   │   ├── android_dnssd_shim.c    # TXT-record builder, no networking
-        │   │   └── third_party/            # git submodules
-        │   │       ├── UxPlay/
-        │   │       ├── libplist/
-        │   │       ├── openssl-cmake/
-        │   │       └── alac/
-        │   ├── kotlin/com/<pkg>/          # ===== APP LAYER =====
+        │   │   └── third_party/            # vendored code and submodules
+        │   │       ├── UxPlay/ , alac/     # vendored
+        │   │       └── libplist/ , openssl-cmake/ , oboe/   # submodules
+        │   ├── java/com/cressu/screendock/ # ===== APP LAYER (Kotlin) =====
         │   │   ├── bridge/                 # NativeBridge, RaopCallbackHandler
-        │   │   ├── discovery/              # NsdServiceManager (mDNS advertise)
-        │   │   ├── service/               # AirPlayService (foreground service)
+        │   │   ├── discovery/              # NsdServiceManager, UsbMdnsAdvertiser (mDNS)
+        │   │   ├── service/               # AirPlayService (foreground service), session limit, HLS
         │   │   ├── renderer/              # VideoRenderer, VideoPipeline, AudioRenderer
-        │   │   ├── decode/                # codec config, NAL parsing helpers
-        │   │   ├── sync/                  # NTP/PTS clock anchor, A/V sync
+        │   │   ├── remote/ , touch/        # DACP controls; touch link to the Mac helper
+        │   │   ├── billing/                # ProBilling (store-neutral contract)
+        │   │   ├── logs/                   # in-app logs, support report
         │   │   ├── ui/                    # idle + render screens (Compose)
         │   │   ├── settings/              # DataStore-backed settings
-        │   │   └── model/                 # state holders, enums
+        │   │   └── model/                 # HwAddressProvider (device id)
         │   └── res/                       # drawables, strings, themes
-        └── test/ , androidTest/           # unit + instrumented tests (§10)
+        ├── play/ , amazon/                # store flavors: BillingManager, review, rating link
+        ├── debug/                         # QaReceiver (debug builds only)
+        └── test/ , androidTest/           # JVM, native (test/native) and instrumented tests
 ```
 
-Package id and app name are **open questions** (brief §14) — pending owner
-decision; placeholders below use `com.cressu.screendock`.
+App name and package id: **ScreenDock**, `com.cressu.screendock`.
 
 ---
 
@@ -122,7 +136,7 @@ decision; placeholders below use `com.cressu.screendock`.
 │   ├─ NsdServiceManager : advertise _airplay/_raop via NsdManager │
 │   ├─ VideoRenderer : MediaCodec(decode) → VideoPipeline (EGL)  │
 │   ├─ AudioRenderer : MediaCodec(AAC) / SW-ALAC → AudioTrack    │
-│   ├─ SyncController : NTP/PTS anchor, A/V scheduling          │
+│   ├─ HlsPlayerController : AirPlay video through Media3       │
 │   └─ SettingsRepository : DataStore                          │
 └───────────────▲───────────────────────────▲──────────────────┘
                 │ JNI downward calls         │ JNI upward callbacks
@@ -147,7 +161,7 @@ decision; placeholders below use `com.cressu.screendock`.
   FairPlay handshake, pairing, RTP receive, AES-CTR/CBC decryption, NAL/ALAC
   framing. Emits *plaintext* frames upward.
 - **JNI bridge** is the *only* coupling. Downward: start/stop/configure.
-  Upward: lifecycle, video frame, audio frame, format/size. No protocol types
+  Upward: lifecycle, video frame, audio frame, format/size, metadata, HLS commands. No protocol types
   leak across; structs are flattened to primitives + byte arrays.
 - **App layer** owns all platform policy: MediaCodec, AudioTrack, NsdManager,
   foreground service, permissions, UI. No business logic in native.
@@ -174,8 +188,10 @@ decision; placeholders below use `com.cressu.screendock`.
 | `nativeAlacDecode(handle: Long, input: ByteArray): ByteArray` | Decode one ALAC packet → PCM. |
 | `nativeAlacDestroy(handle: Long)` | Release ALAC decoder. |
 
-PIN (`nativeSetRequirePin`, client-allowlist) is **designed-in** but not wired to
-UI for v1 (brief §3).
+Added since v1 (exact signatures: `NativeBridge.kt`): `nativeGetVersion`,
+`nativeSelfTest`, `nativeGetSenderAddress`, `nativeSetPin`, `nativeSetHlsEnabled`,
+`nativeUpdateHlsPlaybackInfo`, `nativeSendTouchEvent`, and the Oboe engine
+(`nativeAudioOpen`, `Write`, `SetGain`, `Flush`, `Stats`, `Close`).
 
 ### 5.2 Upward (native → Java) — `RaopCallbackHandler.kt`
 
@@ -199,19 +215,35 @@ interface RaopCallbackHandler {
     fun onAudioFormat(ct: Int, samplesPerFrame: Int, usingScreen: Boolean)
     fun onVolumeChange(volume: Float)
 
-    // PIN (v2) — stubbed for v1
+    fun onAudioFlush()
+
+    // sender identity, PIN, approval
+    fun onDacpId(dacpId: String, activeRemote: String)
     fun onDisplayPin(pin: String)
+    fun onClientRequest(deviceId: String, model: String, name: String): Boolean
+
+    // Now Playing
+    fun onAudioMetadata(title: String?, artist: String?, album: String?)
+    fun onCoverArt(data: ByteArray)
+    fun onAudioProgress(positionSec: Float, durationSec: Float)
+
+    // AirPlay video (HLS)
+    fun onHlsPlay(location: String, startPositionSec: Float)
+    fun onHlsStop()
+    fun onHlsScrub(positionSec: Float)
+    fun onHlsRate(rate: Float)
+    fun getHlsPlaybackInfo(): FloatArray
 }
 ```
 
 ### 5.3 Marshalling decision
 
-- **v1: `byte[]` + `SetByteArrayRegion`.** Matches prior art, simplest, correct.
+- **In use: `byte[]` + `SetByteArrayRegion`.** Matches prior art, simplest, correct.
   Per-frame copy is acceptable at the bitrates mirroring produces (≤ ~30 Mbps
   HEVC).
-- **Deferred optimization:** if profiling (M4) shows NALU marshalling as a hot
+- **Deferred optimization (not built):** if profiling shows NALU marshalling as a hot
   spot on HEVC, switch the video path to a `DirectByteBuffer` ring with
-  `NewDirectByteBuffer` or `GetPrimitiveArrayCritical`. **Not in v1 scope** — the
+  `NewDirectByteBuffer` or `GetPrimitiveArrayCritical`. The
   JNI surface above is forward-compatible (an overload), so we can add it without
   rewriting the contract.
 
@@ -228,9 +260,9 @@ exception** before every up-call. A stale pending exception makes the next
 
 **Decision:** replicate the prior-art substitution, validated by study.
 
-- Compile UxPlay `lib/*.c` **except `dnssd.c`**.
-- Provide `android_dnssd_shim.c` implementing `lib/dnssd.h` so the core links,
-  but whose `register_*` functions only populate an in-memory TXT map + service
+- Compile all of UxPlay `lib/*.c`, including `dnssd.c` (it holds the public API and
+  calls a backend). Leave out the `lib/mdnsd/` and `lib/dns_sd/` backends.
+- `android_dnssd_shim.c` is our backend (`dnssd_private_init`). Its `register_*` functions only populate an in-memory TXT map + service
   name. No sockets.
 - Kotlin `NsdServiceManager` registers `_airplay._tcp` and `_raop._tcp` via
   `NsdManager`, applying TXT records fetched through
@@ -238,6 +270,12 @@ exception** before every up-call. A stale pending exception makes the next
 - **`WifiManager.MulticastLock`** (reference-counted=false, acquired for the
   service lifetime) is **mandatory** — without it Android drops mDNS multicast
   while dozing and the device never appears in the sender's list.
+
+- **Own responder (`UsbMdnsAdvertiser`)**, fed with the same TXT records, where
+  `NsdManager` is not enough: on USB tethering links up to API 36, and as a Wi-Fi
+  fallback on Android 7.x, Android 14 and later, Huawei/Honor and Amazon Fire
+  (`isLegacyWifiFallbackNeeded` in `MdnsCodec.kt`). The fallback stays quiet while
+  the system answers.
 
 This keeps the protocol-significant TXT construction (the part Apple changes
 across iOS versions) inside the maintained UxPlay core, and lets Android own
@@ -272,19 +310,20 @@ no-op in upstream.
    (`video/hevc`). Configure `MediaCodec` decoder for that MIME. We rely on
    MediaCodec's internal format detection from the first NALs (SPS/PPS arrive
    in-band as unencrypted type-7/8 NALs and are prepended to the next IDR by the
-   core); explicit CSD-0/CSD-1 optional.
+   core); `VideoRenderer` also passes them as CSD-0/CSD-1.
 2. `onVideoData` → `VideoRenderer.feedFrame`: detect keyframe (H.264 NAL type
-   5/7; H.265 type 19/20/21/32/33), (re)start codec on first keyframe, then
-   `dequeueInputBuffer` → copy → `queueInputBuffer(idx, 0, len, ptsUs, 0)`.
+   5/7; H.265 type 19/20/21/32/33) and put the frame in a `BoundedFrameQueue`. It
+   never touches the codec. The "VideoDecoder" thread starts the codec and feeds it
+   from the asynchronous `onInputBufferAvailable` callback. On overflow the backlog
+   is dropped and the decoder restarts from the last keyframe.
 3. Decode to an **`SurfaceTexture` owned by `VideoPipeline`** (an external OES
    texture), **not** directly to the display `Surface`. A dedicated EGL thread
    blits the texture onto the display surface. **Why:** this decouples codec
    lifecycle from Activity/Surface lifecycle (rotation, PiP, fullscreen toggle)
    — codec need not restart on surface changes.
-4. A/V sync: `releaseOutputBuffer(idx, renderTimestampNs)` where
-   `renderTimestampNs = wallBaseNs + (ptsUs - ptsBaseUs)*1000`, anchored to the
-   first frame. PTS comes from the 64-bit NTP timestamp at bytes `[8:15]` of the
-   mirror RTP record, converted via the NTP offset from `raop_ntp`.
+4. A/V sync: decoded frames are shown at once (`releaseOutputBuffer(idx, true)`).
+   Lip sync is done before decoding: `AvSyncPolicy.videoHoldMs` holds a frame while
+   audio is active. "Fast mirroring" (`responsiveMirroring`) turns the hold off.
 
 ### 7.2 Audio
 
@@ -294,12 +333,10 @@ no-op in upstream.
 2. Software ALAC fallback: if MediaCodec throws (no hardware ALAC, common on
    cheaper TV boxes), use `nativeAlacInit/Decode` (bundled ALAC) → write PCM to
    `AudioTrack`. Blacklist the failed `ct` so we don't retry-storm.
-3. `AudioTrack`: 44100 Hz, stereo, PCM-16, `MODE_STREAM`.
-4. **A/V sync gap acknowledged:** prior art schedules video by PTS but writes
-   audio as-decoded (no `AudioTimestamp` anchor). For v1 we accept this (good
-   enough for slideshow/UI mirroring); M3 budgets explicit time to add an
-   `AudioTimestamp`-based anchor if drift is perceptible. Brief NFR-1 explicitly
-   scopes sync to "non-gaming use."
+3. `AudioTrack`: 44100 Hz, stereo, PCM-16, `MODE_STREAM`. Optional: the Oboe engine
+   (`oboe_audio_engine.cpp`), off by default, which falls back to `AudioTrack`.
+4. **A/V sync:** audio and video are presented at the sender's NTP time plus one
+   fixed delay (`AvSync.kt`).
 
 ### 7.3 Resilience (NFR-6)
 
@@ -314,7 +351,8 @@ let the RAOP layer's `conn_reset`/`conn_teardown` return us to idle (FR-5).
 | Thread | Owner | Work |
 |---|---|---|
 | Native httpd / rtp_video / rtp_audio / ntp | UxPlay pthreads | protocol, decrypt, framing. Invoke `raop_callbacks_t` **synchronously** here. |
-| JNI callback dispatch | (rides the native threads) | `AttachCurrentThread`, clear exceptions, up-call into `RaopCallbackHandler`. **Media path is synchronous — no Handler posting** (lowest latency). |
+| JNI callback dispatch | (rides the native threads) | `AttachCurrentThread`, clear exceptions, up-call into `RaopCallbackHandler`. Video frames are only queued here; decoding runs on its own thread. |
+| VideoDecoder | app, `HandlerThread` in `VideoRenderer` | codec start, stop, restart and input. The network thread never waits for it (issue #7). |
 | VideoPipeline (EGL) | app, dedicated thread | `SurfaceTexture.onFrameAvailable` → blit to display. |
 | MediaCodec async | app / platform | decode callbacks. |
 | Main / UI | app | Compose, settings, notification. |
@@ -328,12 +366,14 @@ emission).
 ## 9. Build system (Gradle + CMake / externalNativeBuild)
 
 - **NDK:** 27.0.12077973 (installed). **CMake:** 3.22.1 (installed).
-- **ABIs (NFR-5):** `arm64-v8a`, `armeabi-v7a`, `x86_64`.
-- **`minSdk` 24**, `compileSdk` latest (35), `targetSdk` latest.
-- **Single `.so`** `libairplay_native.so` from: UxPlay `lib/*.c` (minus
-  `dnssd.c`) + `android_dnssd_shim.c` + `android_raop_callbacks.c` +
-  `native_bridge.cpp` + ALAC sources, linking static `playfair`, `llhttp`,
-  `libplist`, OpenSSL `libcrypto`, `log`, `android`. `-DANDROID_STL=c++_shared`.
+- **ABIs (NFR-5):** `arm64-v8a`, `armeabi-v7a`; `x86_64` in debug builds only (emulator).
+- **`minSdk` 24**, `compileSdk` 36, `targetSdk` 36.
+- **Flavors:** `play` (default) and `amazon`, with one shared `versionCode`.
+- **Single `.so`** `libairplay_native.so` from: UxPlay `lib/*.c` +
+  `android_dnssd_shim.c` + `android_raop_callbacks.c` +
+  `native_bridge.cpp` + `android_event_channel.c` + `paired_clients.c` +
+  `oboe_audio_engine.cpp` + ALAC sources, linking static `playfair`, `llhttp`,
+  `libplist`, OpenSSL `libcrypto`, `log`, `android`. `-DANDROID_STL=c++_static`.
 - **UxPlay compile defines:** `-DNOHOLD -DSTANDALONE -D__STDC_CONSTANT_MACROS
   -DTARGET_POSIX -D_LINUX -DPLIST_210 -DOPENSSL_API_COMPAT=0x10101000L
   -DTARGET_RT_LITTLE_ENDIAN=1`. **Do not** set `-DSYS_ENDIAN_H`, `-DDBUS`,
@@ -369,12 +409,12 @@ with versions recorded in README.
 
 - **Protocol drift (primary risk):** UxPlay rides the **APv1 / NTP** mirroring
   path. Apple has kept this fallback alive iOS 9→18, but a future iOS could drop
-  it. **Mitigation:** vendor UxPlay as an updatable submodule; pin a tested
-  commit; record sender OS versions in README.
-- **A/V sync:** classic hard part. **Mitigation:** M3 budget; expose a
-  low-latency toggle if drift is perceptible; consider `AudioTimestamp` anchor.
+  it. **Mitigation:** UxPlay is vendored at a tested version; upstream fixes are
+  picked by hand; tested senders are listed in README.
+- **A/V sync:** classic hard part. **Mitigation:** one shared time base (§7.2) and a
+  "Fast mirroring" setting.
 - **mDNS on aggressive OEMs:** some Android TV OEMs mangle multicast. **Mitigation:**
-  MulticastLock + foreground service (FR-8); document known-bad OEMs.
+  MulticastLock + foreground service (FR-8) + our own responder (§6).
 - **GPLv3:** hard constraint. Whole app GPLv3, source-available. NOTICE + LICENSE
   + per-component attribution shipped. No Apple trademarks/artwork.
 - **DRM content:** permanently unsupported; handled gracefully (session fails
@@ -385,11 +425,65 @@ with versions recorded in README.
 
 ---
 
-## 12. Open questions for owner (brief §14)
+## 12. Data and outside services
 
-1. **App name + package id?** (currently `com.cressu.screendock` placeholder.)
-2. **Priority sender OS versions?** (Drives M4 test matrix; default = latest iOS
-   + latest macOS.)
-3. **v2 PIN + now-playing expected?** (Affects JNI generality now. Current
-   surface is designed to add PIN without rework; now-playing metadata callbacks
-   are not wired.)
+**On the device** (there are no user accounts):
+
+| Store | Content | In Android backup |
+|---|---|---|
+| DataStore `airplay_settings` | Settings from `SettingsRepository` | yes |
+| DataStore `airplay_local_state` | Cached Pro status, free-session limiter, approved senders | no |
+| `airplay_key.pem`, `airplay_key.pem.clients` | Receiver key and paired senders | no |
+| Preferences `touch_link` | Pairing with the Mac helper | no |
+| Preferences `screendock_service` | Receiver on or off | no |
+| Preferences `auto_quality`, `last_session`, `ui_state` | Decoder test result, last session record, seen hints | yes |
+| `cacheDir` | Log report, only when the user shares it | no |
+
+**On the server:** the Cloudflare D1 database `screendock-revenue` holds the app's own Google Play
+sales: `purchases` (one row per purchase, no buyer name or email), `fx` (exchange rates) and `meta`.
+Schema: `cloudflare-worker/migrations/`.
+
+**Outside services**
+
+| Service | Used by | For |
+|---|---|---|
+| Google Play Billing, In-App Review | `src/play` | Pro purchase, rating prompt |
+| Amazon Appstore SDK | `src/amazon` | Pro purchase |
+| Google Play purchase messages (Pub/Sub) and orders API | `cloudflare-worker/src/rtdn.js` | Revenue log, sale messages |
+| ntfy | `cloudflare-worker/` | Sends sale messages and the daily summary to the owner |
+| Cloudflare Workers, D1 | `cloudflare-worker/` | Website and revenue log |
+| Sparkle, Homebrew | `mac-touch/` | Updates and installation of the Mac helper |
+
+**A Google Play sale:** Google Play → Pub/Sub → worker `/play-rtdn` → row in D1 → orders API for
+the revenue → message through ntfy. A job every five minutes sends what is still waiting. Amazon
+sales are not part of this.
+
+## 13. Where to change what
+
+App paths are under `app/src/main/java/com/cressu/screendock/`.
+
+| To change | Go to |
+|---|---|
+| Discovery: the sender does not see the receiver | `discovery/`; TXT records in `app/src/main/cpp/android_dnssd_shim.c` |
+| Connection, start and stop, notification, boot | `service/AirPlayService.kt`, `service/BootReceiver.kt`, `service/ReceiverNotification.kt` |
+| Calls between Kotlin and C | `bridge/` together with `native_bridge.cpp` and `android_raop_callbacks.c` (both sides in one change) |
+| AirPlay protocol | `app/src/main/cpp/third_party/UxPlay/lib/` |
+| Mirroring picture, decoder problems | `renderer/VideoRenderer.kt`, `renderer/VideoPipeline.kt` |
+| Which size, frame rate and codec is offered | `renderer/DecoderSizing.kt`, `renderer/DecoderProbe.kt`, `service/AutoQualityController.kt` |
+| Sound and lip sync | `renderer/AudioRenderer.kt`, `renderer/AvSync.kt`, `oboe_audio_engine.cpp` |
+| AirPlay video | `service/HlsPlayerController.kt` |
+| Now Playing and its buttons | `ui/NowPlayingScreen.kt`, `service/MediaSessionController.kt`, `remote/` |
+| Free session length | `service/SessionLimiter.kt`; then the store and website texts (see the runbook) |
+| Purchase | `billing/ProBilling.kt`, `BillingManager` in `app/src/play` and `app/src/amazon` |
+| Settings | `settings/SettingsRepository.kt`, `ui/SettingsScreen.kt` |
+| PIN and approval of senders | `service/ApprovalGate.kt`, `settings/`, `paired_clients.c` |
+| Touch control of the Mac | `touch/` and `mac-touch/`; the protocol is in `mac-touch/PROTOCOL.md` |
+| Logs and support email | `logs/`, `ui/SupportLogic.kt`, `service/LastSession.kt` |
+| Website texts | `cloudflare-worker/public/`; guide pages in `cloudflare-worker/pages/`; German in `cloudflare-worker/tools/make_de.py` |
+| Privacy policy | `cloudflare-worker/src/worker.js` |
+| Sale messages and daily summary | `cloudflare-worker/src/` |
+| Store texts and images | `store/`, `tools/store/` |
+
+## 14. Open question
+
+- Which sender OS versions have priority for testing? Until decided: the latest iOS and macOS.

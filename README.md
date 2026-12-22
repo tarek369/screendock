@@ -149,7 +149,9 @@ protocol, FairPlay handshake) through JNI. Kotlin handles the rest:
   plays it.
 - **UI:** Jetpack Compose, with a foreground service that owns the receiver lifecycle.
 
-See [`docs/DESIGN.md`](./docs/DESIGN.md) for the full design.
+See [`docs/DESIGN.md`](./docs/DESIGN.md) for the full design,
+[`docs/DECISIONS.md`](./docs/DECISIONS.md) for the reasons behind it, and
+[`docs/RUNBOOK.md`](./docs/RUNBOOK.md) for release and deploy.
 
 ## Build from source
 
@@ -161,7 +163,7 @@ Requirements:
 ```sh
 git clone https://github.com/tarek369/screendock.git
 cd screendock
-git submodule update --init --recursive   # libplist + openssl-cmake (UxPlay and ALAC are vendored)
+git submodule update --init --recursive   # libplist, openssl-cmake, oboe (UxPlay and ALAC are vendored)
 export JAVA_HOME=/path/to/jdk-17
 ./gradlew :app:assemblePlayDebug   # Fire TV / Amazon build: see docs/AMAZON_APPSTORE.md
 adb install -r app/build/outputs/apk/play/debug/app-play-debug.apk
@@ -172,7 +174,7 @@ The first build compiles OpenSSL for each ABI, which takes 2–3 minutes per ABI
 To run the tests:
 
 ```sh
-./gradlew :app:testDebugUnitTest          # JVM unit tests
+./gradlew :app:testPlayDebugUnitTest      # JVM unit tests (Amazon: testAmazonDebugUnitTest)
 sh app/src/test/native/run_tests.sh       # native tests (ASan/UBSan), macOS/Linux host
 ```
 

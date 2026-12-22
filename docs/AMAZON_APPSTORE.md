@@ -33,7 +33,8 @@ export ANDROID_NDK_ROOT=~/Library/Android/sdk/ndk/27.0.12077973
 
 `assembleAmazonRelease` / `bundleAmazonRelease` **fail on purpose** until
 `app/src/amazon/assets/AppstoreAuthenticationKey.pem` exists (Developer Console → your app →
-*Upload your app file* → *App public key* → download the .pem). The key is public; commit it.
+*Upload your app file* → *App public key* → download the .pem). The key is public, but the file is
+gitignored: download it again when a checkout does not have it.
 For a local sideload test only: `-PamazonKeyOptional=true`.
 Signing uses the same `keystore.properties` as Play (without it the APK is unsigned and will not
 install). Amazon re-signs submitted apps by default — that is fine; nothing depends on the signature.
@@ -48,9 +49,9 @@ The Play tasks are now flavored too: `bundlePlayRelease` → `app/build/outputs/
 2. `adb connect <ip>:5555`, accept the prompt on the TV, then
    `adb install -r app/build/outputs/apk/amazon/release/app-amazon-release.apk`.
 3. Test checklist (record results + Fire OS version in AGENTS.md):
-   - [ ] Discovery: iPhone and Mac see ScreenDock under Screen Mirroring. **Fire OS 7/8 (API 28/30)
-         rely on NsdManager only** (the fallback mDNS responder runs on ≤ 25 and ≥ 34) — if not
-         visible, capture `adb logcat -s AirplayNsd AirplayNative AirPlayService`.
+   - [ ] Discovery: iPhone and Mac see ScreenDock under Screen Mirroring. **Fire
+         devices also run our own mDNS responder** beside NsdManager (since 0.3.14.1 / 0.3.19; not yet
+         confirmed on Fire hardware) — if not visible, capture `adb logcat -s AirplayNsd AirplayNative AirPlayService`.
    - [ ] Mirroring video + audio, lip sync, 5-min free limit → cooldown.
    - [ ] AirPlay video (YouTube in Safari), music with cover art.
    - [ ] Remote: every screen reachable with D-pad, Back closes overlays, Settings → Rate opens the
@@ -78,7 +79,8 @@ The Play tasks are now flavored too: `bundlePlayRelease` → `app/build/outputs/
 
 ## Submit (Amazon Developer Console)
 
-Owner steps — there is no Amazon developer account yet:
+The account exists and the app was first submitted on 2026-12-08; the review history is in the
+Changelog of `AGENTS.md`. Steps 1, 2 and 4 are done once. For an update, start at step 3.
 
 1. Create the account at developer.amazon.com (company: Cressu OÜ; tax interview + payout bank).
 2. Apps & Services → Add new app → Android → title "ScreenDock: Screen Mirroring Receiver" (no "AirPlay" in the title: Amazon rejects it as Apple's trademark),
