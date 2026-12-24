@@ -133,7 +133,9 @@ class AirPlayService : Service(), RaopCallbackHandler {
     private val stateLock = Any()
     private val connCount = AtomicInteger(0)
     private val activity = AtomicLong(0)   // bumps on conn_init and first media; reset-watchdog input
-    private val trackGen = AtomicInteger(0)
+    /** Bumped whenever a cover still being decoded is no longer wanted. */
+    private val coverGen = AtomicInteger(0)
+    @Volatile private var coverArrivedAtMs = 0L
     @Volatile private var sessionStartElapsed = 0L
     // Last-session record (survives process death; see [LastSession]).
     private val lastSessionStore by lazy { LastSessionStore(applicationContext) }
@@ -809,7 +811,7 @@ class AirPlayService : Service(), RaopCallbackHandler {
         val started = sessionStartElapsed
         sessionStartElapsed = 0L
         sessionAlerted = false
-        trackGen.incrementAndGet()
+        coverGen.incrementAndGet()
         audioFocus.release()
         if (countSuccess && started > 0L && SystemClock.elapsedRealtime() - started >= MIN_SUCCESS_SESSION_MS) {
             scope.launch { runCatching { settingsRepo.incrementSuccessfulSessions() } }
@@ -1021,20 +1023,26 @@ class AirPlayService : Service(), RaopCallbackHandler {
     // ---- music metadata -------------------------------------------------------------------
 
     override fun onAudioMetadata(title: String?, artist: String?, album: String?) {
-        trackGen.incrementAndGet()
+        val now = SystemClock.elapsedRealtime()
+        // A cover that came just before the title is this track's own: let its decoding finish.
+        if (!NowPlayingReducer.sameBurst(coverArrivedAtMs, now)) coverGen.incrementAndGet()
         synchronized(stateLock) {
-            _nowPlaying.value = NowPlayingReducer.withMetadata(_nowPlaying.value, title, artist, album)
+            _nowPlaying.value = NowPlayingReducer.withMetadata(_nowPlaying.value, title, artist, album, now)
         }
         refreshAll()
     }
 
     override fun onCoverArt(data: ByteArray) {
-        val gen = trackGen.get()
+        val gen = coverGen.incrementAndGet()
+        val key = data.contentHashCode()
+        if (NowPlayingReducer.isShown(_nowPlaying.value, key)) return
+        val arrivedAt = SystemClock.elapsedRealtime()
+        coverArrivedAtMs = arrivedAt
         scope.launch {
             val bmp = CoverArtDecoder.decode(data) ?: return@launch
             synchronized(stateLock) {
-                if (trackGen.get() != gen) return@launch // a newer track arrived while decoding
-                _nowPlaying.value = NowPlayingReducer.withCover(_nowPlaying.value, bmp)
+                if (coverGen.get() != gen) return@launch // a newer cover or track arrived while decoding
+                _nowPlaying.value = NowPlayingReducer.withCover(_nowPlaying.value, bmp, arrivedAt, key)
             }
             refreshAll()
         }
