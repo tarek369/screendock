@@ -60,6 +60,10 @@ The Play tasks are now flavored too: `bundlePlayRelease` → `app/build/outputs/
 
 ### Test the Pro purchase (App Tester sandbox)
 
+App Tester opens its dialog through another path than the real store, so it cannot show the
+"button not responding" bug of vc28 (see AGENTS.md, 2026-12-25). Always also check on the release
+build: force-stop, start, Settings → Unlock Pro must open the window on the first tap.
+
 1. Install **Amazon App Tester** from the Appstore on the Fire TV.
    Then: `adb shell appops set com.amazon.sdktestclient SYSTEM_ALERT_WINDOW allow`.
 2. Push the item definition:
@@ -96,7 +100,10 @@ Owner steps — there is no Amazon developer account yet:
      (or the captioned `store/screenshots/tv_framed/*_en-US.png` / `*_de-DE.png`). These are 0.3.2
      captures — recapture on a real Fire TV when possible.
    - Small icon 114×114 + large icon 512×512: `small_icon_114.png`, `large_icon_512.png`
-   - Tablet screenshots: reuse `store/screenshots/v030/` tablet images.
+   - Tablet screenshots: `store/screenshots/v030/` tablet_1 and tablet_2, plus
+     `store/amazon/images/tablet_screenshot_3_settings_2560x1600.png`.
+   - The Settings picture for Fire TV is `store/amazon/images/firetv_screenshot_2_settings_1920x1080.png`
+     (the one in `tv_framed/` still says 10 minutes).
 6. Content rating: no violence, no user content, no ads; app uses the network (local only).
    Privacy policy URL: https://screendock.cressu.com/privacy (deploy the updated policy first —
    it now names the Amazon Appstore).

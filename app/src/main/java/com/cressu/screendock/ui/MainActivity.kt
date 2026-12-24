@@ -52,6 +52,7 @@ class MainActivity : ComponentActivity() {
         // postSplashScreenTheme (Theme.Airplay) at the right moment.
         installSplashScreen()
         super.onCreate(savedInstanceState)
+        BillingHolder.get(applicationContext, SettingsRepository(applicationContext)).onActivityCreate()
         com.cressu.screendock.logs.LogCapture.start()
         enableEdgeToEdge(
             // The UI is always dark — force light system-bar icons regardless

@@ -47,6 +47,9 @@ class BillingManager(
     companion object {
         const val TAG = "ScreenDockBilling"
         const val PRODUCT_ID = "unlock_pro"
+
+        /** How long Amazon may take to open its purchase window before we say it did not. */
+        private const val WINDOW_TIMEOUT_MS = 10_000L
     }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -74,19 +77,25 @@ class BillingManager(
     private val _purchaseState = MutableStateFlow<PurchaseUiState>(PurchaseUiState.Idle)
     override val purchaseState: StateFlow<PurchaseUiState> = _purchaseState.asStateFlow()
 
+    override fun onActivityCreate() {
+        register()
+    }
+
     override fun start() {
-        if (!registered) {
-            try {
-                PurchasingService.registerListener(context, this)
-                PurchasingService.enablePendingPurchases()
-                registered = true
-                Log.i(TAG, "Appstore IAP registered (SDK ${PurchasingService.SDK_VERSION})")
-            } catch (e: RuntimeException) {
-                Log.w(TAG, "Appstore IAP unavailable: ${e.message}")
-                return
-            }
+        if (register()) refresh()
+    }
+
+    private fun register(): Boolean {
+        if (registered) return true
+        try {
+            PurchasingService.registerListener(context, this)
+            PurchasingService.enablePendingPurchases()
+            registered = true
+            Log.i(TAG, "Appstore IAP registered (SDK ${PurchasingService.SDK_VERSION})")
+        } catch (e: RuntimeException) {
+            Log.w(TAG, "Appstore IAP unavailable: ${e.message}")
         }
-        refresh()
+        return registered
     }
 
     override fun refresh() {
@@ -122,6 +131,14 @@ class BillingManager(
         }
         _purchaseState.value = PurchaseUiState.Idle
         Log.i(TAG, "purchase requested: ${PurchasingService.purchase(PRODUCT_ID)}")
+        // The SDK only logs when it cannot open the purchase window; never leave a tap unanswered.
+        activity.window.decorView.postDelayed({
+            val unanswered = purchaseCallback.get() != null && _purchaseState.value is PurchaseUiState.Idle
+            if (unanswered && activity.hasWindowFocus()) {
+                Log.w(TAG, "no purchase window and no answer after $WINDOW_TIMEOUT_MS ms")
+                finishPurchase(false, PurchaseUiState.Error(AmazonBillingPolicy.userMessage(AmazonPurchaseStatus.FAILED)))
+            }
+        }, WINDOW_TIMEOUT_MS)
     }
 
     // --- Entitlement sync: full history, every page, before deciding ---
@@ -195,8 +212,9 @@ class BillingManager(
                 _purchaseState.value = PurchaseUiState.Pending
             }
             PurchaseAction.CANCELED -> {
-                Log.i(TAG, "purchase not completed (FAILED = customer left the purchase screen)")
-                finishPurchase(false, PurchaseUiState.Idle)
+                // FAILED = customer left the purchase screen, or Amazon could not open it: always say so.
+                Log.i(TAG, "purchase not completed")
+                finishPurchase(false, PurchaseUiState.Error(AmazonBillingPolicy.userMessage(status)))
             }
             PurchaseAction.REFRESH_OWNED -> syncEntitlement { owned ->
                 if (owned == true) {

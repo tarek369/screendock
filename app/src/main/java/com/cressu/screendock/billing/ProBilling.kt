@@ -26,6 +26,13 @@ interface ProBilling {
     val formattedPrice: StateFlow<String?>
     val purchaseState: StateFlow<PurchaseUiState>
 
+    /**
+     * Call from Activity.onCreate, before the activity resumes. The Amazon SDK opens its purchase
+     * window from the activity it saw resume after registration; registered later, a tap on Unlock
+     * does nothing until the user leaves the app and comes back. Play needs nothing here.
+     */
+    fun onActivityCreate() = Unit
+
     /** Connects to the store and loads entitlement + price. Safe to call repeatedly. */
     fun start()
 

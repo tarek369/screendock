@@ -59,6 +59,8 @@ class AmazonBillingPolicyTest {
     @Test fun userMessagesNameTheProblem() {
         assertTrue(AmazonBillingPolicy.userMessage(AmazonPurchaseStatus.NOT_SUPPORTED).contains("aren't available"))
         assertTrue(AmazonBillingPolicy.userMessage(AmazonPurchaseStatus.INVALID_SKU).contains("right now"))
+        // A tap must never end without a visible answer (Amazon review: "button not responding").
+        assertTrue(AmazonBillingPolicy.userMessage(AmazonPurchaseStatus.FAILED).contains("didn't complete"))
     }
 
     @Test fun productIsBuyableOnlyWhenTheAppstoreReturnedItsPrice() {
