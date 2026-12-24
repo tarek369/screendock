@@ -46,6 +46,17 @@ const char *get_language_code(airplay_video_t *airplay_video);
 int set_language_name(airplay_video_t *airplay_video, const char *language_name, size_t len);
 const char *get_language_name(airplay_video_t *airplay_video);
 
+/* true from POST /play until the sender has relayed all playlists (or that failed): nothing plays yet */
+void airplay_video_set_fetching(airplay_video_t *airplay_video, bool fetching);
+
+/* how to answer GET /playback-info; duration == -1 is the player's "nothing is playing" */
+typedef enum {
+    PLAYBACK_INFO_FINISHED,    /* disconnect: the video is over */
+    PLAYBACK_INFO_NOT_YET,     /* empty 200, keep the connection: the sender asks again */
+    PLAYBACK_INFO_AVAILABLE
+} playback_info_state_t;
+playback_info_state_t playback_info_state(const airplay_video_t *current, double duration, double position);
+
 int get_next_FCUP_RequestID(airplay_video_t *airplay_video);    
 void set_next_media_uri_id(airplay_video_t *airplay_video, int id);
 int get_next_media_uri_id(airplay_video_t *airplay_video);

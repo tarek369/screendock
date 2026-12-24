@@ -595,6 +595,14 @@ int android_dmap_parse(const unsigned char *buf, int len,
     return 0;
 }
 
+/* Seconds into the track. RTP timestamps wrap at 2^32, so subtract unsigned and read the result as
+ * signed: the sender may report a "now" slightly BEFORE the track starts (audio is sent ~2 s ahead). */
+float android_track_position(uint32_t start, uint32_t curr)
+{
+    int32_t ticks = (int32_t) (curr - start);
+    return ticks > 0 ? (float) ticks / AIRPLAY_RTP_RATE : 0.0f;
+}
+
 static void cb_audio_set_metadata(void *cls, const void *buffer, int buflen)
 {
     android_callback_ctx_t *ctx = (android_callback_ctx_t *) cls;
@@ -634,10 +642,8 @@ static void cb_audio_set_progress(void *cls, uint32_t *start, uint32_t *curr, ui
 {
     android_callback_ctx_t *ctx = (android_callback_ctx_t *) cls;
     if (!start || !curr || !end) return;
-    /* RTP timestamps wrap at 2^32: unsigned subtraction is wrap-safe. */
-    uint32_t pos_ticks = (uint32_t) (*curr - *start);
-    uint32_t dur_ticks = (uint32_t) (*end - *start);
-    float pos = (float) pos_ticks / AIRPLAY_RTP_RATE;
+    uint32_t dur_ticks = (uint32_t) (*end - *start);   /* unsigned: safe across the 2^32 wrap */
+    float pos = android_track_position(*start, *curr);
     float dur = (float) dur_ticks / AIRPLAY_RTP_RATE;
     JNIEnv *env = cb_get_env(ctx);
     if (!env) return;

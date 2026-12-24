@@ -192,6 +192,18 @@ static void test_store_and_live(void) {
     airplay_video_t *av = airplay_video_init((raop_t *) 0x1, 7000, NULL);
     CHECK(av != NULL);
     CHECK(airplay_video_init(NULL, 7000, NULL) == NULL);
+
+    /* GET /playback-info: -1 means "finished" only once the playlists are in and playback was started.
+     * Recorded: the iPhone YouTube app polls 0.3 s after /play, before it has sent any playlist. */
+    CHECK(playback_info_state(NULL, -1.0, -1.0) == PLAYBACK_INFO_FINISHED);
+    CHECK(playback_info_state(av, -1.0, -1.0) == PLAYBACK_INFO_FINISHED);
+    airplay_video_set_fetching(av, true);
+    CHECK(playback_info_state(av, -1.0, -1.0) == PLAYBACK_INFO_NOT_YET);
+    airplay_video_set_fetching(av, false);
+    CHECK(playback_info_state(av, -1.0, -1.0) == PLAYBACK_INFO_FINISHED);
+    CHECK(playback_info_state(av, 0.0, -1.0) == PLAYBACK_INFO_NOT_YET);
+    CHECK(playback_info_state(av, 0.0, 33.3) == PLAYBACK_INFO_AVAILABLE);
+    CHECK(playback_info_state(NULL, 200.0, 33.3) == PLAYBACK_INFO_AVAILABLE);
     CHECK(set_apple_session_id(av, "0123456789", 10) == 0);
     CHECK(set_playback_uuid(av, "", 0) < 0 && set_playback_uuid(av, NULL, 5) < 0);
     CHECK(set_uri_prefix(av, "x", 100000) < 0);
