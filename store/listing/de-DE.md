@@ -4,7 +4,7 @@
 ScreenDock: AirPlay-Empfänger
 
 ## Short description
-Bildschirm spiegeln per AirPlay: iPhone, iPad & Mac auf Android TV und Tablet
+AirPlay-Empfänger & Bildschirm spiegeln: Mac, iPhone, iPad auf Android & TV
 
 ## Full description
 ScreenDock macht dein Android-Smartphone, -Tablet oder deinen Android-Fernseher zum AirPlay-Empfänger. Spiegle den Bildschirm deines Mac, iPhone oder iPad über WLAN, streame Musik von Apple-Geräten und sende Videos aus unterstützten Apps.
