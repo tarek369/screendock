@@ -49,7 +49,7 @@ HLAVNÉ FUNKCIE
 - Otvorený zdrojový kód, postavený na jadre UxPlay
 
 ZADARMO A PRO
-Zadarmo: 10 minút zrkadlenia alebo videa, potom 30-minútová prestávka. Streamovanie hudby je vždy zadarmo. ScreenDock Pro je jednorazový nákup bez predplatného a bez reklám.
+Zadarmo: 5 minút zrkadlenia alebo videa, potom 30-minútová prestávka. Streamovanie hudby je vždy zadarmo. ScreenDock Pro je jednorazový nákup bez predplatného a bez reklám.
 
 POŽIADAVKY
 - Odosielateľ a prijímač v tej istej sieti Wi-Fi (pre najnižšiu odozvu odporúčame 5 GHz)

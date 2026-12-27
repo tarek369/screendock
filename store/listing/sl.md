@@ -49,7 +49,7 @@ POUDARKI
 - Odprta koda, zgrajeno na jedru UxPlay
 
 BREZPLAČNO IN PRO
-Brezplačno: 10 minut zrcaljenja ali videa, nato 30-minutni premor. Pretakanje glasbe je vedno brezplačno. ScreenDock Pro je enkraten nakup brez naročnine in brez oglasov.
+Brezplačno: 5 minut zrcaljenja ali videa, nato 30-minutni premor. Pretakanje glasbe je vedno brezplačno. ScreenDock Pro je enkraten nakup brez naročnine in brez oglasov.
 
 ZAHTEVE
 - Pošiljatelj in sprejemnik v istem omrežju Wi-Fi (za najmanjšo zakasnitev priporočamo 5 GHz)

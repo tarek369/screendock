@@ -49,7 +49,7 @@ SVARBIAUSIOS FUNKCIJOS
 - Atvirasis kodas, sukurtas UxPlay branduolio pagrindu
 
 NEMOKAMA IR PRO
-Nemokamai: 10 minučių dubliavimo ar vaizdo įrašų, tada 30 minučių pertrauka. Muzikos srautinis perdavimas visada nemokamas. ScreenDock Pro – vienkartinis pirkinys be prenumeratos ir be reklamų.
+Nemokamai: 5 minutės dubliavimo ar vaizdo įrašų, tada 30 minučių pertrauka. Muzikos srautinis perdavimas visada nemokamas. ScreenDock Pro – vienkartinis pirkinys be prenumeratos ir be reklamų.
 
 REIKALAVIMAI
 - Siuntėjas ir imtuvas tame pačiame Wi-Fi tinkle (mažiausiam vėlavimui rekomenduojama 5 GHz)

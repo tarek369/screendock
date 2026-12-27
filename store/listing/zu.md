@@ -49,7 +49,7 @@ OKUGQAMILE
 - Umthombo ovulekile, yakhelwe phezu komongo we-UxPlay
 
 MAHHALA NE-PRO
-Mahhala: imizuzu eyi-10 yokufanisa noma yevidiyo, bese kuba nekhefu lemizuzu engama-30. Ukusakaza umculo kuhlala kumahhala. I-ScreenDock Pro iwukuthenga okukodwa kuphela, akukho kubhalisela futhi azikho izikhangiso.
+Mahhala: imizuzu emi-5 yokufanisa noma yevidiyo, bese kuba nekhefu lemizuzu engama-30. Ukusakaza umculo kuhlala kumahhala. I-ScreenDock Pro iwukuthenga okukodwa kuphela, akukho kubhalisela futhi azikho izikhangiso.
 
 IZIDINGO
 - Umthumeli nesamukeli kunethiwekhi efanayo ye-Wi-Fi (i-5 GHz iyanconywa ukuze kube nokubambezeleka okuncane kakhulu)

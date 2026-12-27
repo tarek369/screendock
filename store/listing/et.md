@@ -49,7 +49,7 @@ ESILETÕSTETUD
 - Avatud lähtekoodiga, põhineb UxPlay tuumal
 
 TASUTA JA PRO
-Tasuta: 10 minutit peegeldamist või videot, seejärel 30-minutiline paus. Muusika voogesitus on alati tasuta. ScreenDock Pro on ühekordne ost, ilma tellimuse ja reklaamideta.
+Tasuta: 5 minutit peegeldamist või videot, seejärel 30-minutiline paus. Muusika voogesitus on alati tasuta. ScreenDock Pro on ühekordne ost, ilma tellimuse ja reklaamideta.
 
 NÕUDED
 - Saatja ja vastuvõtja samas Wi-Fi-võrgus (väikseima viivituse jaoks on soovitatav 5 GHz)

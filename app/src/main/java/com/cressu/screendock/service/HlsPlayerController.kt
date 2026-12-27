@@ -3,6 +3,7 @@ package com.cressu.screendock.service
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.util.Log
 import androidx.annotation.OptIn
 import androidx.media3.common.C
@@ -48,6 +49,7 @@ class HlsPlayerController(
     private var exo: ExoPlayer? = null
     private var generation = 0
     private var retriedWithH264 = false
+    private var seekGesture = SeekGesture()
 
     private val tick = object : Runnable {
         override fun run() {
@@ -94,6 +96,7 @@ class HlsPlayerController(
             releaseOnMain()
             val gen = ++generation
             retriedWithH264 = false
+            seekGesture = SeekGesture()
             // Decoder fallback: if the preferred decoder fails to init, try the next one for the
             // format. (Adapted from jqssun/android-airplay-server PR #68, GPL-3.0.)
             val renderers = DefaultRenderersFactory(appContext).setEnableDecoderFallback(true)
@@ -136,19 +139,31 @@ class HlsPlayerController(
     }
 
     fun scrub(positionSec: Float) {
-        main.post { exo?.seekTo((positionSec.coerceAtLeast(0f) * 1000f).toLong()) }
+        val now = SystemClock.elapsedRealtime()
+        main.post {
+            val p = exo ?: return@post
+            seekGesture = seekGesture.jumped(p.playWhenReady, now)
+            p.seekTo((positionSec.coerceAtLeast(0f) * 1000f).toLong())
+        }
     }
 
     /** rate 1.0 = play, 0.0 = pause (sender may send other positive rates). */
     fun setRate(rate: Float) {
+        val now = SystemClock.elapsedRealtime()
         main.post {
             val p = exo ?: return@post
             if (rate > 0f) {
+                seekGesture = SeekGesture()
                 // Paused at the end (see STATE_ENDED): "play" from the sender means replay.
                 if (p.playbackState == Player.STATE_ENDED) p.seekTo(0L)
                 p.setPlaybackSpeed(rate.coerceIn(0.25f, 4f))
                 p.playWhenReady = true
+            } else if (seekGesture.resumesOnPause(now)) {
+                Log.i(TAG, "pause right after a jump: continuing to play")
+                seekGesture = SeekGesture()
+                p.playWhenReady = true
             } else {
+                seekGesture = seekGesture.paused(p.playWhenReady, now)
                 p.playWhenReady = false
             }
             push(p)
@@ -198,6 +213,33 @@ class HlsPlayerController(
     private companion object {
         const val TAG = "AirPlayHls"
         const val TICK_MS = 250L
+    }
+}
+
+/**
+ * The iPhone YouTube app sends a jump as rate=0, /scrub, rate=0 and never a rate=1: the receiver is
+ * expected to continue by itself. Obeying that closing rate=0 left the video paused until the user
+ * pressed play. Only a jump in a video that was playing counts, and only the rate=0 right behind it.
+ * (Idea from serezhka/java-airplay, MIT, which also holds the pause open for a following jump.)
+ */
+internal data class SeekGesture(private val pausedAtMs: Long? = null, private val jumpedAtMs: Long? = null) {
+
+    fun paused(wasPlaying: Boolean, nowMs: Long): SeekGesture =
+        if (wasPlaying) SeekGesture(pausedAtMs = nowMs) else copy(jumpedAtMs = null)
+
+    fun jumped(playing: Boolean, nowMs: Long): SeekGesture {
+        val wasPlaying = playing || (pausedAtMs != null && nowMs - pausedAtMs <= PAUSE_TO_JUMP_MS)
+        return copy(jumpedAtMs = if (wasPlaying) nowMs else null)
+    }
+
+    /** True when a rate=0 arriving now only closes a jump. */
+    fun resumesOnPause(nowMs: Long): Boolean = jumpedAtMs != null && nowMs - jumpedAtMs <= JUMP_TO_PAUSE_MS
+
+    private companion object {
+        /** Recorded here: 100-150 ms; java-airplay saw up to 1.8 s. */
+        const val PAUSE_TO_JUMP_MS = 2_500L
+        /** Recorded: 14-21 ms. */
+        const val JUMP_TO_PAUSE_MS = 500L
     }
 }
 

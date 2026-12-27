@@ -422,13 +422,15 @@ http_handler_playback_info(raop_conn_t *conn, http_request_t *request, http_resp
         return;
     }
     raop->callbacks.on_video_acquire_playback_info(raop->callbacks.cls, &playback_info);
-    if (playback_info.duration == -1.0) {
+    airplay_video_t *current = raop->current_video >= 0 ? raop->airplay_video[raop->current_video] : NULL;
+    playback_info_state_t state = playback_info_state(current, playback_info.duration, playback_info.position);
+    if (state == PLAYBACK_INFO_FINISHED) {
         /* video has finished, reset */
         logger_log(raop->logger, LOGGER_DEBUG, "playback_info not available (finishing)");
         http_response_set_disconnect(response,1);
         raop->callbacks.video_reset(raop->callbacks.cls, RESET_TYPE_HLS_SHUTDOWN);
         return;
-    } else if (playback_info.position == -1.0) {
+    } else if (state == PLAYBACK_INFO_NOT_YET) {
         logger_log(raop->logger, LOGGER_DEBUG, "playback_info not available");
         return;
     }      
@@ -622,6 +624,7 @@ handle_fcup_response(raop_conn_t *conn, airplay_video_t *airplay_video, const ch
             }
             set_next_media_uri_id(airplay_video, ++uri_num);
         } else if (raop->callbacks.on_video_play) {
+            airplay_video_set_fetching(airplay_video, false);
             raop->callbacks.on_video_play(raop->callbacks.cls,
                                           get_playback_location(airplay_video),
                                           get_start_position_seconds(airplay_video));
@@ -751,6 +754,7 @@ http_handler_action(raop_conn_t *conn, http_request_t *request, http_response_t 
 
     } else if (!strcmp(type, "unhandledURLResponse")) {   
         if (handle_fcup_response(conn, airplay_video, apple_session_id, req_params_node) < 0) {
+            airplay_video_set_fetching(airplay_video, false);
             goto post_action_error;
         }
     } else {
@@ -925,6 +929,7 @@ http_handler_play(raop_conn_t *conn, http_request_t *request, http_response_t *r
             goto play_error;
         }
         raop->current_video = id;
+        airplay_video_set_fetching(airplay_video, false);   /* its first /play may have been cut short */
         float resume_pos = get_resume_position_seconds(airplay_video);
         float start_pos = get_start_position_seconds(airplay_video);
         play_request_free(&play);
@@ -1047,6 +1052,7 @@ http_handler_play(raop_conn_t *conn, http_request_t *request, http_response_t *r
     if (fcup_request((void *) conn, play.location, apple_session_id, get_next_FCUP_RequestID(airplay_video)) < 0) {
         goto play_error;
     }
+    airplay_video_set_fetching(airplay_video, true);
 
     play_request_free(&play);
     raop->video_play_conn = (void *) conn;

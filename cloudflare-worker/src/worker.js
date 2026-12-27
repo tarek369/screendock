@@ -1,10 +1,13 @@
-import { handleRtdn } from './rtdn.js';
+import { handleRtdn, notify } from './rtdn.js';
+import { handleRevenue } from './revenue_api.js';
+import { runCron } from './daily.js';
 /**
  * ScreenDock site — Cloudflare Worker (free plan).
  * The landing page and its media are static assets in ./public. This script
  * runs first: it forces HTTPS, serves the privacy policy, and hands every other
  * request to the assets binding.
- * No dependencies, no storage, no data collection (fitting, for this app).
+ * No dependencies. The only storage is the D1 revenue log of our own Play sales
+ * (no visitor or app-user data).
  */
 
 const PRIVACY = `<!DOCTYPE html>
@@ -89,7 +92,7 @@ const HTML = {
 };
 
 // Paths the worker answers itself; they never get a trailing-slash redirect.
-const WORKER_PATHS = new Set(['/privacy', '/privacypolicy', '/healthz', '/play-rtdn']);
+const WORKER_PATHS = new Set(['/privacy', '/privacypolicy', '/healthz', '/play-rtdn', '/revenue']);
 
 /** True for extensionless paths without a trailing slash, e.g. /de or /mac. */
 function needsTrailingSlash(pathname) {
@@ -99,7 +102,7 @@ function needsTrailingSlash(pathname) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     // Cloudflare terminates TLS; plain-HTTP requests still reach us, so force HTTPS here.
     if (url.protocol === 'http:') {
@@ -120,8 +123,14 @@ export default {
       return Response.redirect(url.toString(), 301);
     }
     if (path === '/healthz') return new Response('ok');
-    if (path === '/play-rtdn') return handleRtdn(request, env);
+    if (path === '/play-rtdn') return handleRtdn(request, env, ctx);
+    if (path === '/revenue') return handleRevenue(request, env);
     // Static site in ./public; unknown paths get public/404.html with a real 404 status.
     return env.ASSETS.fetch(request);
+  },
+
+  // Cron trigger (wrangler.toml): pending purchase pushes + the end-of-day summary.
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(runCron(env, notify));
   },
 };

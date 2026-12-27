@@ -26,6 +26,7 @@ class SettingsApplyTest {
         assertTrue(SettingsApply.needsRestart(base, base.copy(displayName = "Living room")))
         assertTrue(SettingsApply.needsRestart(base, base.copy(maxWidth = 1920, maxHeight = 1080)))
         assertTrue(SettingsApply.needsRestart(base, base.copy(maxFps = 30)))
+        assertTrue(SettingsApply.needsRestart(base, base.copy(qualityAuto = !base.qualityAuto)))
         assertTrue(SettingsApply.needsRestart(base, base.copy(h265Enabled = !base.h265Enabled)))
         assertTrue(SettingsApply.needsRestart(base, base.copy(pinMode = PinMode.RANDOM)))
         assertTrue(SettingsApply.needsRestart(base, base.copy(hlsEnabled = !base.hlsEnabled)))

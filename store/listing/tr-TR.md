@@ -49,7 +49,7 @@ Görünmüyor mu? İki dakika sonra uygulama Wi-Fi ve VPN ayarlarınızı kontro
 - Açık kaynak, UxPlay çekirdeği üzerine kurulu
 
 ÜCRETSİZ VE PRO
-Ücretsiz: 10 dakika ekran yansıtma veya video, ardından 30 dakikalık mola. Müzik aktarımı her zaman ücretsizdir. ScreenDock Pro, abonelik ve reklam içermeyen tek seferlik bir satın alımdır.
+Ücretsiz: 5 dakika ekran yansıtma veya video, ardından 30 dakikalık mola. Müzik aktarımı her zaman ücretsizdir. ScreenDock Pro, abonelik ve reklam içermeyen tek seferlik bir satın alımdır.
 
 GEREKSİNİMLER
 - Gönderici ve alıcının aynı Wi-Fi ağında olması (en düşük gecikme için 5 GHz önerilir)

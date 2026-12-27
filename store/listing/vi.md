@@ -49,7 +49,7 @@ Không thấy thiết bị? Sau hai phút, ứng dụng sẽ kiểm tra Wi-Fi v�
 - Mã nguồn mở, xây dựng trên lõi UxPlay
 
 MIỄN PHÍ VÀ PRO
-Miễn phí: 10 phút phản chiếu hoặc phát video, sau đó nghỉ 30 phút. Phát nhạc luôn miễn phí. ScreenDock Pro chỉ cần mua một lần, không thuê bao, không quảng cáo.
+Miễn phí: 5 phút phản chiếu hoặc phát video, sau đó nghỉ 30 phút. Phát nhạc luôn miễn phí. ScreenDock Pro chỉ cần mua một lần, không thuê bao, không quảng cáo.
 
 YÊU CẦU
 - Thiết bị gửi và thiết bị nhận dùng chung một mạng Wi-Fi (nên dùng băng tần 5 GHz để có độ trễ thấp nhất)

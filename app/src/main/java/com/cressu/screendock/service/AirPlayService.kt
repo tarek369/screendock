@@ -5,6 +5,7 @@ import com.cressu.screendock.BuildConfig
 import kotlinx.coroutines.isActive
 import com.cressu.screendock.renderer.QualityFallback
 import com.cressu.screendock.renderer.NoPicturePolicy
+import com.cressu.screendock.renderer.VideoSnapshot
 import com.cressu.screendock.renderer.VideoStatus
 import android.app.ActivityManager
 import android.app.Service
@@ -42,6 +43,7 @@ import com.cressu.screendock.renderer.queryDeviceAudioOutput
 import com.cressu.screendock.renderer.ScaleMode
 import com.cressu.screendock.renderer.VideoRenderer
 import com.cressu.screendock.settings.AirPlaySettings
+import com.cressu.screendock.settings.FpsPolicy
 import com.cressu.screendock.settings.PinMode
 import com.cressu.screendock.settings.SettingsRepository
 import com.cressu.screendock.ui.MainActivity
@@ -58,6 +60,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicLong
 
@@ -115,6 +118,13 @@ class AirPlayService : Service(), RaopCallbackHandler {
     /** Play/pause/next back to the sender (DACP); one per service. */
     private val dacp by lazy { DacpController(applicationContext) }
     private var pictureWatch: Job? = null
+    private var slowWatch: Job? = null
+    /** "Auto" quality: device test, result and limits. */
+    private val autoQuality by lazy { AutoQualityController(applicationContext, scope) }
+    /** A lower quality was saved during the session: restart once it ends so senders get it. */
+    @Volatile private var reAdvertiseAfterSession = false
+    /** At most ONE automatic quality step per session (slow decoder and no-picture could both fire). */
+    private val autoLoweredThisSession = AtomicBoolean(false)
     /** Touch control of a mirroring Mac via the ScreenDock Touch helper (Pro). */
     private val touchLink by lazy { MacTouchLink(applicationContext) }
     /** After "Stop streaming": refuse senders until this elapsedRealtime (they auto-reconnect). */
@@ -126,8 +136,17 @@ class AirPlayService : Service(), RaopCallbackHandler {
     private val stateLock = Any()
     private val connCount = AtomicInteger(0)
     private val activity = AtomicLong(0)   // bumps on conn_init and first media; reset-watchdog input
-    private val trackGen = AtomicInteger(0)
+    /** Bumped whenever a cover still being decoded is no longer wanted. */
+    private val coverGen = AtomicInteger(0)
+    @Volatile private var coverArrivedAtMs = 0L
     @Volatile private var sessionStartElapsed = 0L
+    // Last-session record (survives process death; see [LastSession]).
+    private val lastSessionStore by lazy { LastSessionStore(applicationContext) }
+    @Volatile private var sessionStartWall = 0L
+    private var sessionRecorder: Job? = null
+    private val recordLock = Any()
+    /** Why the next [teardown] ends a running session; set by whoever queues [Op.Restart]. */
+    @Volatile private var restartReason: String? = null
     @Volatile private var sessionAlerted = false
     @Volatile private var lastNotifKey: Any? = null
 
@@ -188,11 +207,13 @@ class AirPlayService : Service(), RaopCallbackHandler {
                 notifier.cancelStopped()
                 ops.trySend(Op.Start)
             }
-            ACTION_RESTART -> ops.trySend(Op.Restart)
+            ACTION_RESTART -> { restartReason = EndReason.SETTINGS; ops.trySend(Op.Restart) }
             ACTION_LOWER_QUALITY -> scope.launch { lowerQuality(automatic = false) }
+            ACTION_RETEST_QUALITY -> scope.launch { retestQuality() }
             ACTION_STOP_STREAMING -> {
                 Log.i(TAG, "user stopped streaming")
                 refuseUntilMs = SystemClock.elapsedRealtime() + STOP_REFUSE_MS
+                restartReason = EndReason.STOP_STREAMING
                 ops.trySend(Op.Restart)
             }
             ACTION_APPROVE -> gate.answer(true)
@@ -356,8 +377,8 @@ class AirPlayService : Service(), RaopCallbackHandler {
                 Log.i(TAG, "USB link " + (iface?.let { "up on $it (${addr?.hostAddress})" } ?: "down"))
             }.also { it.start() }
         }
-        if (isLegacyWifiFallbackNeeded(Build.VERSION.SDK_INT)) {
-            // Android 7.x and 14+: our own responder beside NsdManager; yields while the system answers.
+        if (isLegacyWifiFallbackNeeded(Build.VERSION.SDK_INT, Build.MANUFACTURER, Build.BRAND)) {
+            // Android 7.x, 14+ and Huawei/Honor: our own responder beside NsdManager; yields while the system answers.
             wifiMdns = UsbMdnsAdvertiser.forLegacyWifi(
                 onAnswering = { answering -> DiscoveryStatus.update { it.copy(wifiFallbackAnswering = answering) } },
                 services = mdnsServices,
@@ -373,17 +394,19 @@ class AirPlayService : Service(), RaopCallbackHandler {
         _state.value = ReceiverState.WAITING
         refreshAll()
         Log.i(TAG, "Receiver advertising as \"${settings.displayName}\"")
+        maybeProbeQuality(PROBE_AFTER_START_MS)
     }
 
     private fun configureNative(h: Long, s: AirPlaySettings) {
-        // Only advertise H.265 when a decoder exists, whatever the toggle says (PR #31).
-        val h265 = s.h265Enabled && DecoderCaps.hasDecoder(DecoderCaps.MIME_HEVC)
-        if (s.h265Enabled && !h265) Log.i(TAG, "H.265 enabled but no HEVC decoder: advertising H.264 only")
-        NativeBridge.setH265Enabled(h, h265)
-        val (w, hgt) = resolveAdvertisedSize(s, h265)
-        NativeBridge.setDisplaySize(h, w, hgt, s.maxFps)
+        var adv = chooseAdvertised(s)
+        if (BuildConfig.DEBUG) adv = DebugOverride.apply(applicationContext, adv)
+        NativeBridge.setH265Enabled(h, adv.h265)
+        NativeBridge.setDisplaySize(h, adv.width, adv.height, adv.fps)
         VideoStatus.update {
-            it.copy(advertisedWidth = w, advertisedHeight = hgt, advertisedFps = s.maxFps, h265Advertised = h265)
+            it.copy(advertisedWidth = adv.width, advertisedHeight = adv.height, advertisedFps = adv.fps, h265Advertised = adv.h265)
+        }
+        AutoQualityStatus.update {
+            it.copy(advertisedWidth = adv.width, advertisedHeight = adv.height, advertisedFps = adv.fps, h265 = adv.h265)
         }
         NativeBridge.setHlsEnabled(h, s.hlsEnabled)
         val pin = when (s.pinMode) {
@@ -391,6 +414,47 @@ class AirPlayService : Service(), RaopCallbackHandler {
             else -> null // RANDOM (or FIXED with an invalid value): native generates one per pairing
         }
         NativeBridge.setPin(h, pin)
+    }
+
+    /**
+     * The mode to advertise. Custom: the user's size and rate, fitted to the decoder. Auto: the
+     * decoder-test result for this panel (or, before the first test, the native size at 60 fps
+     * fitted to the decoder, as before), with H.265 only where the test allowed it.
+     */
+    private fun chooseAdvertised(s: AirPlaySettings): DecoderCaps.Advertised {
+        if (!s.qualityAuto) {
+            val (wantW, wantH) = wantedAdvertisedSize(s)
+            return DecoderCaps.chooseAdvertised(wantW, wantH, s.maxFps, s.fpsExplicit, s.h265Enabled)
+        }
+        val (pw, ph) = panelSize()
+        autoQuality.publish(pw, ph)
+        val r = autoQuality.resolve(pw, ph)
+            ?: return DecoderCaps.chooseAdvertised(pw, ph, FpsPolicy.DEFAULT_FPS, false, s.h265Enabled)
+        Log.i(TAG, "auto quality: ${r.candidate.width}x${r.candidate.height}@${r.candidate.fps} (tier ${r.candidate.tier})")
+        return DecoderCaps.chooseAdvertised(
+            r.candidate.width, r.candidate.height, r.candidate.fps, false, s.h265Enabled && r.h265Allowed,
+        )
+    }
+
+    private fun panelSize(): Pair<Int, Int> = wantedAdvertisedSize(settingsNow.copy(maxWidth = 0, maxHeight = 0))
+
+    /** Runs the "Auto" decoder test while nobody is connected; re-advertises if the mode changes. */
+    private fun maybeProbeQuality(delayMs: Long) {
+        if (!settingsNow.qualityAuto || handle == 0L) return
+        val (pw, ph) = panelSize()
+        autoQuality.maybeProbe(pw, ph, delayMs, isIdle = { connCount.get() == 0 && handle != 0L }) {
+            val v = VideoStatus.current()
+            val r = autoQuality.resolve(pw, ph) ?: return@maybeProbe
+            val newAdv = DecoderCaps.chooseAdvertised(
+                r.candidate.width, r.candidate.height, r.candidate.fps, false, settingsNow.h265Enabled && r.h265Allowed,
+            )
+            val changed = newAdv.width != v.advertisedWidth || newAdv.height != v.advertisedHeight ||
+                newAdv.fps != v.advertisedFps || newAdv.h265 != v.h265Advertised
+            if (changed && connCount.get() == 0 && handle != 0L && _receiverEnabled.value) {
+                Log.i(TAG, "auto quality test done: re-advertising ${newAdv.width}x${newAdv.height}@${newAdv.fps} h265=${newAdv.h265}")
+                ops.trySend(Op.Restart)
+            }
+        }
     }
 
     private suspend fun doReadvertise() {
@@ -408,6 +472,9 @@ class AirPlayService : Service(), RaopCallbackHandler {
     /** Stops native first (joins its threads), THEN releases renderers. Idempotent; IO thread only. */
     private fun teardown() {
         Log.i(TAG, "teardown")
+        finishSessionRecorder(restartReason ?: EndReason.RECEIVER_STOPPED)
+        restartReason = null
+        autoQuality.cancelProbe()
         gate.cancelAll()
         networkWatcher?.stop(); networkWatcher = null
         nsdManager?.stop(); nsdManager = null
@@ -465,21 +532,16 @@ class AirPlayService : Service(), RaopCallbackHandler {
     private fun onLimitExhausted() {
         Log.i(TAG, "free session limit reached; ending session")
         _sessionLimitHit.value = true
+        restartReason = EndReason.FREE_LIMIT
         ops.trySend(Op.Restart) // internal: no startForegroundService from the background
     }
 
     /**
-     * Resolve the advertised mirroring size from settings. The 0×0 "Native" sentinel maps to the
-     * real panel resolution (landscape-oriented), capped at 4K. Either way the result is capped to
-     * what the H.264 (and, when advertised, H.265) decoder supports, keeping the aspect ratio:
-     * strict decoders stay black on streams beyond their limits. (Adapted from
-     * jqssun/android-airplay-server PR #31, GPL-3.0.)
+     * The size the user asked for. The 0x0 "Native" sentinel maps to the real panel resolution
+     * (landscape-oriented), capped at 4K; [DecoderCaps.chooseAdvertised] then fits it to what the
+     * decoders can really do (strict decoders stay black on streams beyond their limits;
+     * adapted from jqssun/android-airplay-server PR #31, GPL-3.0).
      */
-    private fun resolveAdvertisedSize(settings: AirPlaySettings, h265: Boolean): Pair<Int, Int> {
-        val (w, h) = wantedAdvertisedSize(settings)
-        return DecoderCaps.capAdvertisedSize(w, h, h265, settings.maxFps)
-    }
-
     private fun wantedAdvertisedSize(settings: AirPlaySettings): Pair<Int, Int> {
         if (settings.maxWidth > 0 && settings.maxHeight > 0) return settings.maxWidth to settings.maxHeight
         val (w, h) = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -615,7 +677,7 @@ class AirPlayService : Service(), RaopCallbackHandler {
             if (mode == MediaMode.NONE || mode == MediaMode.MIRROR) _nowPlaying.value = null
         }
         applyAudioPacing()
-        if (mode == MediaMode.MIRROR) watchPicture() else _noPictureHint.value = false
+        if (mode == MediaMode.MIRROR) { watchPicture(); watchDecoderSpeed() } else { _noPictureHint.value = false; slowWatch?.cancel() }
         updateTouchLink()
         if (mode != MediaMode.NONE) { activity.incrementAndGet(); _currentPin.value = null }
         if (mode == MediaMode.MIRROR || mode == MediaMode.VIDEO) maybeSummonUi()
@@ -648,6 +710,26 @@ class AirPlayService : Service(), RaopCallbackHandler {
         }
     }
 
+    /**
+     * A decoder that cannot keep up with the stream (support case #7) gets ONE lower quality step
+     * saved for the NEXT connection. The running session is left alone: restarting the receiver
+     * mid-session would drop the sender, which is exactly what the user complained about.
+     */
+    private fun watchDecoderSpeed() {
+        slowWatch?.cancel()
+        slowWatch = scope.launch {
+            while (isActive && _mediaMode.value == MediaMode.MIRROR && connCount.get() > 0) {
+                if (VideoStatus.current().slowDecoder) {
+                    // Custom quality is the user's choice: it is never lowered for slow playback.
+                    if (settingsNow.qualityAuto) lowerQuality(automatic = true, restart = false)
+                    else Log.i(TAG, "decoder cannot keep up, but quality is Custom: not changed")
+                    return@launch
+                }
+                delay(PICTURE_WATCH_MS)
+            }
+        }
+    }
+
     /** Run the touch link only while a Mac mirrors to us and Pro is unlocked. */
     private fun updateTouchLink() {
         val pro = proUnlocked.value || BuildConfig.TOUCH_DEV_UNLOCK
@@ -664,25 +746,63 @@ class AirPlayService : Service(), RaopCallbackHandler {
     }
 
     /** Persist one quality step down and restart the receiver so senders get the new caps. */
-    private suspend fun lowerQuality(automatic: Boolean) {
-        val s = settingsNow
-        val v = VideoStatus.current()
-        val step = QualityFallback.next(s.maxWidth, s.maxHeight, s.maxFps, s.h265Enabled, v.advertisedWidth, v.advertisedHeight)
-        if (step == null) {
-            Log.w(TAG, "no picture, and quality is already at the lowest step")
-            _qualityNotice.value = QUALITY_NOTICE_LOWEST
+    private suspend fun lowerQuality(automatic: Boolean, restart: Boolean = true) {
+        if (automatic && !autoLoweredThisSession.compareAndSet(false, true)) {
+            Log.i(TAG, "quality already lowered automatically this session; not lowering again")
             return
         }
-        Log.w(TAG, "lowering quality (${if (automatic) "automatic" else "user"}): ${step.reason} -> " +
+        val s = settingsNow
+        val v = VideoStatus.current()
+        if (s.qualityAuto) { lowerAutoQuality(v, automatic, restart); return }
+        val step = QualityFallback.next(
+            s.maxWidth, s.maxHeight, s.maxFps, s.h265Enabled,
+            v.advertisedWidth, v.advertisedHeight, v.advertisedFps, v.h265Advertised,
+        )
+        if (step == null) {
+            Log.w(TAG, "quality is already at the lowest step (${v.advertisedWidth}x${v.advertisedHeight}@${v.advertisedFps})")
+            // The slow-decoder path (restart = false) stays silent; only the no-picture and user paths say so.
+            if (restart) _qualityNotice.value = QUALITY_NOTICE_LOWEST
+            return
+        }
+        Log.w(TAG, "lowering quality (${if (automatic) "automatic" else "user"}" +
+            "${if (restart) "" else ", for the next connection only"}): ${step.reason} -> " +
             "${step.maxWidth}x${step.maxHeight}@${step.maxFps} h265=${step.h265}")
         runCatching {
             settingsRepo.updateResolution(step.maxWidth, step.maxHeight)
-            settingsRepo.updateFps(step.maxFps)
+            settingsRepo.updateFps(step.maxFps, byUser = false)
             settingsRepo.updateH265(step.h265)
         }.onFailure { Log.e(TAG, "saving lower quality failed", it); return }
+        if (!restart) return // takes effect on the next connection; no mid-session restart
         _qualityNotice.value = step.reason
         _noPictureHint.value = false
+        restartReason = EndReason.lowerQuality(step.reason)
         ops.trySend(Op.Restart)
+    }
+
+    /** "Auto": save a lower limit for this device instead of changing the user's settings. */
+    private fun lowerAutoQuality(v: VideoSnapshot, automatic: Boolean, restart: Boolean) {
+        val (pw, ph) = panelSize()
+        val lowered = autoQuality.lower(pw, ph, v.advertisedWidth, v.advertisedHeight, v.advertisedFps, v.h265Advertised)
+        if (!lowered) {
+            Log.w(TAG, "auto quality is already at the lowest step (${v.advertisedWidth}x${v.advertisedHeight}@${v.advertisedFps})")
+            if (restart) _qualityNotice.value = QUALITY_NOTICE_LOWEST
+            return
+        }
+        Log.w(TAG, "auto quality lowered (${if (automatic) "automatic" else "user"}" +
+            "${if (restart) "" else ", for the next connection only"})")
+        if (!restart) { reAdvertiseAfterSession = true; return }
+        _qualityNotice.value = QUALITY_NOTICE_AUTO
+        _noPictureHint.value = false
+        restartReason = EndReason.lowerQuality("auto")
+        ops.trySend(Op.Restart)
+    }
+
+    /** Settings "Test again": forget the result and the limit, then test as soon as nobody is connected. */
+    private fun retestQuality() {
+        autoQuality.retest()
+        val (pw, ph) = panelSize()
+        autoQuality.publish(pw, ph)
+        maybeProbeQuality(0L)
     }
 
     /**
@@ -699,7 +819,7 @@ class AirPlayService : Service(), RaopCallbackHandler {
         val started = sessionStartElapsed
         sessionStartElapsed = 0L
         sessionAlerted = false
-        trackGen.incrementAndGet()
+        coverGen.incrementAndGet()
         audioFocus.release()
         if (countSuccess && started > 0L && SystemClock.elapsedRealtime() - started >= MIN_SUCCESS_SESSION_MS) {
             scope.launch { runCatching { settingsRepo.incrementSuccessfulSessions() } }
@@ -766,8 +886,11 @@ class AirPlayService : Service(), RaopCallbackHandler {
         DiscoveryStatus.update { it.copy(senderConnections = it.senderConnections + 1) }
         Log.i(TAG, "sender connected (conns=$n)")
         if (n == 1) {
+            autoQuality.cancelProbe() // the decoder belongs to the sender now
             sessionStartElapsed = SystemClock.elapsedRealtime()
             VideoStatus.newSession()
+            autoLoweredThisSession.set(false)
+            startSessionRecorder()
             _noPictureHint.value = false
             synchronized(stateLock) {
                 _state.value = ReceiverState.CONNECTED
@@ -781,16 +904,23 @@ class AirPlayService : Service(), RaopCallbackHandler {
     override fun onConnectionDestroy() {
         val n = connCount.updateAndGet { (it - 1).coerceAtLeast(0) }
         Log.i(TAG, "sender disconnected (conns=$n)")
-        if (n == 0) endSession(countSuccess = true)
+        if (n == 0) endSession(countSuccess = true, EndReason.SENDER_DISCONNECTED)
     }
 
-    private fun endSession(countSuccess: Boolean) {
+    private fun endSession(countSuccess: Boolean, reason: String) {
+        finishSessionRecorder(reason)
+        maybeProbeQuality(PROBE_AFTER_SESSION_MS)
         hls.stop()
         videoRenderer?.reset()
         audioRenderer?.reset()
         resetSessionState(countSuccess)
         synchronized(stateLock) { if (handle != 0L) _state.value = ReceiverState.WAITING }
         refreshAll()
+        if (reAdvertiseAfterSession && connCount.get() == 0 && handle != 0L) {
+            reAdvertiseAfterSession = false
+            Log.i(TAG, "session over: restarting so senders get the lower quality saved during it")
+            ops.trySend(Op.Restart)
+        }
     }
 
     /**
@@ -801,7 +931,42 @@ class AirPlayService : Service(), RaopCallbackHandler {
     override fun onConnectionReset(reason: Int) {
         Log.w(TAG, "connection reset reason=$reason")
         connCount.set(0)
-        endSession(countSuccess = false)
+        endSession(countSuccess = false, EndReason.connReset(reason))
+    }
+
+    /** Writes the "last session" record at start and every [SESSION_RECORD_MS] while it runs. */
+    private fun startSessionRecorder() {
+        sessionStartWall = System.currentTimeMillis()
+        sessionRecorder?.cancel()
+        sessionRecorder = scope.launch {
+            while (isActive) {
+                writeLastSession(null)
+                delay(SESSION_RECORD_MS)
+            }
+        }
+    }
+
+    /** Closes the record with [reason]; a no-op when no session is being recorded (first reason wins). */
+    private fun finishSessionRecorder(reason: String) {
+        synchronized(recordLock) {
+            if (sessionStartWall == 0L) return
+            sessionRecorder?.cancel()
+            sessionRecorder = null
+            writeLastSession(reason)
+            Log.i(TAG, "session ended: $reason")
+            sessionStartWall = 0L
+        }
+    }
+
+    private fun writeLastSession(endReason: String?) {
+        synchronized(recordLock) {
+            val started = sessionStartWall.takeIf { it > 0L } ?: return
+            val rec = LastSession.from(VideoStatus.current(), started, System.currentTimeMillis(), endReason)
+            // Queued under recordLock, so records reach the disk in the order they were made (a late
+            // periodic tick can never overwrite the final one). The disk write itself runs on the
+            // store's own thread: endSession is called on the native connection thread.
+            lastSessionStore.writeAsync(rec)
+        }
     }
 
     override fun onVideoData(data: ByteArray, ntpTimeNs: Long, isH265: Boolean) {
@@ -866,20 +1031,26 @@ class AirPlayService : Service(), RaopCallbackHandler {
     // ---- music metadata -------------------------------------------------------------------
 
     override fun onAudioMetadata(title: String?, artist: String?, album: String?) {
-        trackGen.incrementAndGet()
+        val now = SystemClock.elapsedRealtime()
+        // A cover that came just before the title is this track's own: let its decoding finish.
+        if (!NowPlayingReducer.sameBurst(coverArrivedAtMs, now)) coverGen.incrementAndGet()
         synchronized(stateLock) {
-            _nowPlaying.value = NowPlayingReducer.withMetadata(_nowPlaying.value, title, artist, album)
+            _nowPlaying.value = NowPlayingReducer.withMetadata(_nowPlaying.value, title, artist, album, now)
         }
         refreshAll()
     }
 
     override fun onCoverArt(data: ByteArray) {
-        val gen = trackGen.get()
+        val gen = coverGen.incrementAndGet()
+        val key = data.contentHashCode()
+        if (NowPlayingReducer.isShown(_nowPlaying.value, key)) return
+        val arrivedAt = SystemClock.elapsedRealtime()
+        coverArrivedAtMs = arrivedAt
         scope.launch {
             val bmp = CoverArtDecoder.decode(data) ?: return@launch
             synchronized(stateLock) {
-                if (trackGen.get() != gen) return@launch // a newer track arrived while decoding
-                _nowPlaying.value = NowPlayingReducer.withCover(_nowPlaying.value, bmp)
+                if (coverGen.get() != gen) return@launch // a newer cover or track arrived while decoding
+                _nowPlaying.value = NowPlayingReducer.withCover(_nowPlaying.value, bmp, arrivedAt, key)
             }
             refreshAll()
         }
@@ -919,6 +1090,7 @@ class AirPlayService : Service(), RaopCallbackHandler {
         const val ACTION_STOP = "com.cressu.screendock.STOP"
         const val ACTION_RESTART = "com.cressu.screendock.RESTART"
         const val ACTION_LOWER_QUALITY = "com.cressu.screendock.LOWER_QUALITY"
+        const val ACTION_RETEST_QUALITY = "com.cressu.screendock.RETEST_QUALITY"
         const val ACTION_STOP_STREAMING = "com.cressu.screendock.STOP_STREAMING"
         /** User-initiated Start (re-enables the receiver after a Stop). */
         const val ACTION_USER_START = "com.cressu.screendock.USER_START"
@@ -927,7 +1099,7 @@ class AirPlayService : Service(), RaopCallbackHandler {
         const val EXTRA_FROM_BOOT = "from_boot"
 
         /** Free-tier mirroring/video minutes per usage window (Pro = unlimited). */
-        const val FREE_SESSION_MINUTES = 10L
+        const val FREE_SESSION_MINUTES = SessionLimiter.DEFAULT_BUDGET_MS / 60_000L
 
         private const val MIN_SUCCESS_SESSION_MS = 120_000L
         /** How long a summon may take to show the UI before the tap-to-open alert is posted. */
@@ -974,9 +1146,14 @@ class AirPlayService : Service(), RaopCallbackHandler {
 
         /** "Lower quality" from the no-picture hint. */
         fun lowerQuality(context: Context) = launch(context.applicationContext, ACTION_LOWER_QUALITY)
+        fun retestQuality(context: Context) = launch(context.applicationContext, ACTION_RETEST_QUALITY)
 
         const val QUALITY_NOTICE_LOWEST = "lowest"
+        const val QUALITY_NOTICE_AUTO = "auto"
+        private const val PROBE_AFTER_START_MS = 15_000L
+        private const val PROBE_AFTER_SESSION_MS = 5_000L
         private const val PICTURE_WATCH_MS = 1_000L
+        private const val SESSION_RECORD_MS = 5_000L
 
         private val _remoteControlsReady = MutableStateFlow(false)
         /** True when play/pause/next can be sent back to the sender (DACP endpoint resolved). */

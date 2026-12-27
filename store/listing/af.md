@@ -49,7 +49,7 @@ HOOGTEPUNTE
 - Oopbron, gebou op die UxPlay-kern
 
 GRATIS EN PRO
-Gratis: 10 minute weerspieëling of video, dan 'n blaaskans van 30 minute. Musiekstroming is altyd gratis. ScreenDock Pro is 'n enkele eenmalige aankoop sonder intekening en sonder advertensies.
+Gratis: 5 minute weerspieëling of video, dan 'n blaaskans van 30 minute. Musiekstroming is altyd gratis. ScreenDock Pro is 'n enkele eenmalige aankoop sonder intekening en sonder advertensies.
 
 VEREISTES
 - Sender en ontvanger op dieselfde Wi-Fi-netwerk (5 GHz aanbeveel vir die laagste vertraging)

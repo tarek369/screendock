@@ -30,7 +30,7 @@
   <text x="142" y="94" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="300"
         font-size="29" letter-spacing="-0.5" fill="#F2F5FA">ScreenDock</text>
   <text x="143" y="115" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="400"
-        font-size="13" letter-spacing="0.4" fill="#A7B0C0">AirPlay receiver</text>
+        font-size="13" letter-spacing="0.4" fill="#A7B0C0">Screen mirroring receiver</text>
 
   </g>
 </svg>

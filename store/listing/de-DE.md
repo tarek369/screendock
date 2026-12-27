@@ -49,7 +49,7 @@ HIGHLIGHTS
 - Open Source, basierend auf dem UxPlay-Kern
 
 KOSTENLOS UND PRO
-Kostenlos: 10 Minuten Spiegeln oder Video, danach 30 Minuten Pause. Musikstreaming ist immer kostenlos. ScreenDock Pro ist ein einmaliger Kauf ohne Abo und ohne Werbung.
+Kostenlos: 5 Minuten Spiegeln oder Video, danach 30 Minuten Pause. Musikstreaming ist immer kostenlos. ScreenDock Pro ist ein einmaliger Kauf ohne Abo und ohne Werbung.
 
 VORAUSSETZUNGEN
 - Sender und Empfänger im selben WLAN (5 GHz empfohlen für die geringste Latenz)

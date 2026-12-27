@@ -49,7 +49,7 @@ FITUR UTAMA
 - Open source, dibangun di atas inti UxPlay
 
 GRATIS DAN PRO
-Gratis: 10 menit mirroring atau video, lalu jeda 30 menit. Streaming musik selalu gratis. ScreenDock Pro adalah pembelian satu kali tanpa langganan dan tanpa iklan.
+Gratis: 5 menit mirroring atau video, lalu jeda 30 menit. Streaming musik selalu gratis. ScreenDock Pro adalah pembelian satu kali tanpa langganan dan tanpa iklan.
 
 PERSYARATAN
 - Pengirim dan penerima berada di jaringan Wi-Fi yang sama (disarankan 5 GHz untuk latensi terendah)

@@ -49,7 +49,7 @@ IN EVIDENZA
 - Open source, basato sul core di UxPlay
 
 GRATIS E PRO
-Gratis: 10 minuti di mirroring o video, poi una pausa di 30 minuti. Lo streaming musicale è sempre gratuito. ScreenDock Pro è un unico acquisto una tantum, senza abbonamento e senza pubblicità.
+Gratis: 5 minuti di mirroring o video, poi una pausa di 30 minuti. Lo streaming musicale è sempre gratuito. ScreenDock Pro è un unico acquisto una tantum, senza abbonamento e senza pubblicità.
 
 REQUISITI
 - Mittente e ricevitore sulla stessa rete Wi-Fi (consigliati i 5 GHz per la latenza più bassa)

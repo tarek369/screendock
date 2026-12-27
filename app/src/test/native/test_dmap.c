@@ -31,6 +31,12 @@ static void free3(char *a, char *b, char *c) { free(a); free(b); free(c); }
 
 int main(void) {
     unsigned char buf[512];
+
+    /* track position: recorded iPhone report, 2^32 wrap, and a "now" just before the track starts */
+    CHECK((int) android_track_position(3770087541u, 3771030106u) == 21);
+    CHECK((int) android_track_position(0xFFFFFF00u, 44100u - 0x100u) == 1);
+    CHECK(android_track_position(1000u, 1000u) == 0.0f);
+    CHECK(android_track_position(3772838709u, 3772750509u) == 0.0f);   /* 2 s early: was ~97000 s */
     int len = build(buf);
     char *t, *a, *al;
     CHECK(android_dmap_parse(buf, len, &t, &a, &al) == 0);

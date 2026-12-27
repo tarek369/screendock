@@ -49,7 +49,7 @@ PUNCTS FERMS
 - Open source, construì sin il nucleus UxPlay
 
 GRATUIT E PRO
-Gratuit: 10 minutas spievlar u video, lura ina pausa da 30 minutas. Transmetter musica è adina gratuit. ScreenDock Pro è ina cumpra unica, senza abunament e senza reclama.
+Gratuit: 5 minutas spievlar u video, lura ina pausa da 30 minutas. Transmetter musica è adina gratuit. ScreenDock Pro è ina cumpra unica, senza abunament e senza reclama.
 
 PRETENSIUNS
 - Emettur e retschavider en la medema rait Wi-Fi (5 GHz recumandà per la latenza la pli bassa)

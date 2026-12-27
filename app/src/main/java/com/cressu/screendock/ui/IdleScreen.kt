@@ -57,6 +57,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.cressu.screendock.R
 import com.cressu.screendock.service.AirPlayService
+import com.cressu.screendock.service.AutoQualityStatus
 import com.cressu.screendock.service.ReceiverState
 import com.cressu.screendock.settings.AirPlaySettings
 import com.cressu.screendock.ui.components.AuroraBackground
@@ -292,11 +293,7 @@ private fun IdleCards(
         else -> ConnectGuideCard(deviceName = displayName, onHowTo = actions.onOpenHowTo, modifier = cardModifier)
     }
     Spacer(Modifier.height(22.dp))
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        CapabilityChip(resolutionLabel(ui.settings.maxWidth, ui.settings.maxHeight))
-        CapabilityChip("${ui.settings.maxFps} fps")
-        if (ui.settings.h265Enabled) CapabilityChip("H.265")
-    }
+    QualityChips(ui.settings)
     Spacer(Modifier.height(8.dp))
     TextLink(stringResource(R.string.idle_tell_us), onClick = actions.onOpenHelp)
     Text(ui.version, style = MaterialTheme.typography.labelSmall, color = Palette.textTertiary)
@@ -314,6 +311,29 @@ private fun rememberNowMs(active: Boolean): Long {
         }
     }
     return if (active) now else System.currentTimeMillis()
+}
+
+/** What the receiver really advertises (after Auto / decoder limits); the settings until it has started. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun QualityChips(settings: AirPlaySettings) {
+    val q by AutoQualityStatus.state.collectAsState()
+    // Wraps instead of overflowing: up to four chips ("Automatisch", "3392×2400", "60 fps", "H.265").
+    androidx.compose.foundation.layout.FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        if (q.advertisedWidth > 0) {
+            if (settings.qualityAuto) CapabilityChip(stringResource(R.string.set_quality_auto))
+            CapabilityChip("${q.advertisedWidth}×${q.advertisedHeight}")
+            CapabilityChip("${q.advertisedFps} fps")
+            if (q.h265) CapabilityChip("H.265")
+        } else {
+            CapabilityChip(resolutionLabel(settings.maxWidth, settings.maxHeight))
+            CapabilityChip("${settings.maxFps} fps")
+            if (settings.h265Enabled) CapabilityChip("H.265")
+        }
+    }
 }
 
 private fun resolutionLabel(w: Int, h: Int): String = when {
@@ -394,6 +414,8 @@ private fun QualityNoticeCard(reason: String, onDismiss: () -> Unit, modifier: M
         "h265_off" -> R.string.quality_notice_h265
         "1080p" -> R.string.quality_notice_1080p
         "30fps" -> R.string.quality_notice_30fps
+        "720p" -> R.string.quality_notice_720p
+        "auto" -> R.string.quality_notice_auto
         else -> R.string.quality_notice_lowest
     }
     GlassCard(modifier = modifier) {

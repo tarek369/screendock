@@ -34,7 +34,7 @@ const val MAX_SDK_LEGACY_WIFI_RESPONDER = 25
 const val MIN_SDK_OVERSIZE_REPLY_BUG = 34
 
 /**
- * Whether to run our own Wi-Fi responder beside NsdManager. It yields while the system answers
+ * Whether to run our own Wi-Fi responder beside NsdManager (Android 7.x, 14+, Huawei/Honor, Amazon Fire). It yields while the system answers
  * for our names, so it only speaks when the system's answers are missing.
  * - Android 7.x: the legacy system mdnsd fails to serve our records on some devices (support
  *   case: an iPhone could not see ScreenDock on an Android 7.0 tablet).
@@ -43,8 +43,25 @@ const val MIN_SDK_OVERSIZE_REPLY_BUG = 34
  *   MdnsPacketWriter.checkRemaining), so a device that collected temporary IPv6 addresses goes
  *   invisible while NsdManager still reports "registered" (jqssun/android-airplay-server #101).
  */
-fun isLegacyWifiFallbackNeeded(sdkInt: Int) =
-    sdkInt <= MAX_SDK_LEGACY_WIFI_RESPONDER || sdkInt >= MIN_SDK_OVERSIZE_REPLY_BUG
+fun isLegacyWifiFallbackNeeded(sdkInt: Int, manufacturer: String? = null, brand: String? = null) =
+    sdkInt <= MAX_SDK_LEGACY_WIFI_RESPONDER || sdkInt >= MIN_SDK_OVERSIZE_REPLY_BUG ||
+        isHuaweiFamily(manufacturer) || isHuaweiFamily(brand) || isAmazonFire(manufacturer)
+
+/**
+ * Amazon Fire tablets and Fire TV (Fire OS 7/8 = API 28/30, outside the version ranges above):
+ * Amazon's review saw an iPhone never list ScreenDock on a Fire tablet on the same Wi-Fi, so
+ * discovery there must not rest on NsdManager alone.
+ */
+internal fun isAmazonFire(manufacturer: String?) = manufacturer?.trim()?.equals("Amazon", ignoreCase = true) == true
+
+/** Huawei / Honor (EMUI, Magic UI) brands that get the Wi-Fi fallback on every Android version. */
+private val HUAWEI_FAMILY = setOf("huawei", "honor")
+
+/**
+ * Huawei and Honor: NsdManager reports "registered" but iPhones never see the receiver (support
+ * case: HUAWEI HRY-LX1T, Android 10, zero sender connections), so they run the fallback too.
+ */
+internal fun isHuaweiFamily(name: String?) = name?.trim()?.lowercase() in HUAWEI_FAMILY
 
 /** CIDR prefix length -> IPv4 netmask as an int. */
 internal fun prefixToMask(prefix: Int) = if (prefix <= 0) 0 else -1 shl (32 - prefix.coerceAtMost(32))

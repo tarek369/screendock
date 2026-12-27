@@ -49,7 +49,7 @@ PUNTS DESTACATS
 - Codi obert, basat en el nucli d'UxPlay
 
 GRATUÏT I PRO
-Gratuït: 10 minuts de duplicació o vídeo i després una pausa de 30 minuts. La reproducció de música és sempre gratuïta. ScreenDock Pro és una única compra, sense subscripció i sense anuncis.
+Gratuït: 5 minuts de duplicació o vídeo i després una pausa de 30 minuts. La reproducció de música és sempre gratuïta. ScreenDock Pro és una única compra, sense subscripció i sense anuncis.
 
 REQUISITS
 - Emissor i receptor a la mateixa xarxa Wi-Fi (es recomana 5 GHz per a la latència més baixa)

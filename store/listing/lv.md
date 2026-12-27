@@ -49,7 +49,7 @@ GALVENĀS IESPĒJAS
 - Atvērtais pirmkods, veidots uz UxPlay kodola
 
 BEZMAKSAS UN PRO
-Bez maksas: 10 minūtes dublēšanas vai video, pēc tam 30 minūšu pārtraukums. Mūzikas straumēšana vienmēr ir bez maksas. ScreenDock Pro ir viens vienreizējs pirkums bez abonementa un bez reklāmām.
+Bez maksas: 5 minūtes dublēšanas vai video, pēc tam 30 minūšu pārtraukums. Mūzikas straumēšana vienmēr ir bez maksas. ScreenDock Pro ir viens vienreizējs pirkums bez abonementa un bez reklāmām.
 
 PRASĪBAS
 - Sūtītājs un uztvērējs vienā Wi-Fi tīklā (mazākajai aizturei ieteicams 5 GHz)

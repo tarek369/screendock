@@ -2,6 +2,7 @@ package com.cressu.screendock.ui
 
 import android.content.Context
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -60,7 +62,14 @@ object TouchGuidePrefs {
 @Composable
 fun TouchGuideDialog(onDismiss: () -> Unit) {
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        GlassCard(modifier = Modifier.padding(24.dp).widthIn(max = 760.dp)) {
+        // Solid backing: the glass alone is see-through, so whatever is behind the dialog
+        // (settings text, the mirrored screen) showed through the gestures.
+        GlassCard(
+            modifier = Modifier
+                .padding(24.dp)
+                .widthIn(max = 760.dp)
+                .background(Palette.bgRaised, RoundedCornerShape(24.dp)),
+        ) {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 Text(stringResource(R.string.gesture_title), style = MaterialTheme.typography.titleLarge, color = Palette.textPrimary)
                 Spacer(Modifier.height(4.dp))

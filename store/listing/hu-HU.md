@@ -49,7 +49,7 @@ KIEMELT FUNKCIÓK
 - Nyílt forráskódú, a UxPlay magra épül
 
 INGYENES ÉS PRO
-Ingyenes: 10 perc tükrözés vagy videó, utána 30 perc szünet. A zenestreamelés mindig ingyenes. A ScreenDock Pro egyszeri vásárlás, előfizetés és reklámok nélkül.
+Ingyenes: 5 perc tükrözés vagy videó, utána 30 perc szünet. A zenestreamelés mindig ingyenes. A ScreenDock Pro egyszeri vásárlás, előfizetés és reklámok nélkül.
 
 KÖVETELMÉNYEK
 - A küldő és a vevő ugyanazon a Wi-Fi-hálózaton legyen (a legkisebb késleltetéshez 5 GHz ajánlott)

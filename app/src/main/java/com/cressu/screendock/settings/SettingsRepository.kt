@@ -41,6 +41,10 @@ data class AirPlaySettings(
     val maxWidth: Int = 0,
     val maxHeight: Int = 0,
     val maxFps: Int = 60,
+    /** True once the user changed the frame rate themselves; see [FpsPolicy]. */
+    val fpsExplicit: Boolean = false,
+    /** "Auto" quality (default): the app picks what this device decodes smoothly; see [QualityMode]. */
+    val qualityAuto: Boolean = true,
     val h265Enabled: Boolean = true,
     /** ScreenDock Pro entitlement (cached; source of truth is Play Billing). */
     val proUnlocked: Boolean = false,
@@ -102,6 +106,8 @@ class SettingsRepository(private val context: Context) {
         val MAX_WIDTH    = intPreferencesKey("max_width")
         val MAX_HEIGHT   = intPreferencesKey("max_height")
         val MAX_FPS      = intPreferencesKey("max_fps")
+        val FPS_EXPLICIT = booleanPreferencesKey("fps_explicit")
+        val QUALITY_AUTO = booleanPreferencesKey("quality_auto")
         val H265_ENABLED = intPreferencesKey("h265_enabled") // legacy int-encoded boolean
         val PRO_UNLOCKED = intPreferencesKey("pro_unlocked")
 
@@ -142,6 +148,8 @@ class SettingsRepository(private val context: Context) {
             maxHeight   = p[Keys.MAX_HEIGHT]   ?: 0,
             // Apple senders cap mirroring at 60 fps; clamp legacy 120 selections.
             maxFps      = (p[Keys.MAX_FPS] ?: 60).coerceAtMost(60),
+            fpsExplicit = p[Keys.FPS_EXPLICIT] ?: false,
+            qualityAuto = QualityMode.isAuto(p[Keys.QUALITY_AUTO], p[Keys.MAX_WIDTH] ?: 0, p[Keys.FPS_EXPLICIT] ?: false, p[Keys.MAX_FPS]),
             h265Enabled = (p[Keys.H265_ENABLED] ?: 1) == 1,
             // Falls back to the pre-split key so upgrading Pro users stay Pro while offline.
             proUnlocked = ((local[Keys.PRO_UNLOCKED] ?: p[Keys.PRO_UNLOCKED]) ?: 0) == 1,
@@ -181,13 +189,22 @@ class SettingsRepository(private val context: Context) {
         }
     }
 
-    suspend fun updateFps(fps: Int) {
-        context.dataStore.edit { it[Keys.MAX_FPS] = fps }
+    /** [byUser] = false for changes the app makes itself (automatic quality fallback). */
+    suspend fun updateFps(fps: Int, byUser: Boolean = true) {
+        context.dataStore.edit {
+            val explicit = FpsPolicy.explicitAfterWrite(it[Keys.FPS_EXPLICIT] ?: false, it[Keys.MAX_FPS], fps, byUser)
+            it[Keys.MAX_FPS] = fps
+            if (explicit) it[Keys.FPS_EXPLICIT] = true
+        }
     }
 
     suspend fun updateProUnlocked(owned: Boolean) {
         context.localStore.edit { it[Keys.PRO_UNLOCKED] = if (owned) 1 else 0 }
         context.dataStore.edit { it.remove(Keys.PRO_UNLOCKED) } // drop the legacy (backed-up) copy
+    }
+
+    suspend fun updateQualityAuto(auto: Boolean) {
+        context.dataStore.edit { it[Keys.QUALITY_AUTO] = auto }
     }
 
     suspend fun updateH265(enabled: Boolean) {

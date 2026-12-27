@@ -16,6 +16,9 @@ object DecoderSizing {
     /** One decoder from MediaCodecList, reduced to what the fallback order needs. */
     data class Candidate(val name: String, val softwareOnly: Boolean)
 
+    /** What is advertised to the sender: a size and a frame rate that the decoder accepts together. */
+    data class Mode(val width: Int, val height: Int, val fps: Int)
+
     /** Used when a decoder's limits are unknown: 1080p is decodable on every device. */
     val SAFE_DEFAULT = Limits(1920, 1080)
 
@@ -23,6 +26,8 @@ object DecoderSizing {
     private const val SHRINK_DEN = 10
     private const val MAX_SHRINK_STEPS = 12
     private const val MIN_EDGE = 320
+    private const val SAFE_FPS = 30
+    private const val MIN_ALIGN = 16
 
     /**
      * Tightest limits across the decoders the sender may pick (H.264 always, H.265 when
@@ -55,6 +60,65 @@ object DecoderSizing {
         }
         return w to h
     }
+
+
+    /**
+     * Picks the size and frame rate to advertise, in this order:
+     *  1. the wanted size (fitted to [limits]) at the wanted [fps];
+     *  2. the same size at 30 fps, when the rate is not the user's choice ([fpsExplicit] false);
+     *  3. smaller sizes (9/10 steps, rounded down to the decoder's alignment, at least 16) at
+     *     the rate from step 2 (30 fps unless the user chose a higher one) until [supports] accepts.
+     *
+     * Step 2 comes first because a tablet or phone panel is what the user expects to see in full:
+     * a Helio P35 decodes 1600x720 at 30 fps, and shrinking to 1048x468 at 60 fps (the old
+     * behaviour) produced a non-aligned size the hardware HEVC decoder could not keep up with.
+     * A size the decoder accepts as-is is never shrunk or re-aligned, so working devices do not change.
+     * [supports] is (width, height, fps) -> accepted; [alignW]/[alignH] are the decoder's
+     * width/height alignments (16 is always used at minimum when shrinking).
+     */
+    fun chooseMode(
+        width: Int,
+        height: Int,
+        fps: Int,
+        fpsExplicit: Boolean,
+        limits: Limits,
+        alignW: Int = 1,
+        alignH: Int = 1,
+        supports: (Int, Int, Int) -> Boolean,
+    ): Mode {
+        if (width <= 0 || height <= 0) return Mode(width, height, fps)
+        val (bw, bh) = fit(width, height, limits.maxWidth, limits.maxHeight)
+        if (supports(bw, bh, fps)) return Mode(bw, bh, fps)
+        val canLower = !fpsExplicit && fps > SAFE_FPS
+        if (canLower && supports(bw, bh, SAFE_FPS)) return Mode(bw, bh, SAFE_FPS)
+        val shrinkFps = if (canLower) SAFE_FPS else fps
+        val stepW = lcm(MIN_ALIGN, alignW.coerceAtLeast(1))
+        val stepH = lcm(MIN_ALIGN, alignH.coerceAtLeast(1))
+        var w = bw
+        var h = bh
+        var steps = 0
+        while (steps < MAX_SHRINK_STEPS && minOf(w, h) > MIN_EDGE) {
+            w = alignDown(w.toLong() * SHRINK_NUM / SHRINK_DEN, stepW)
+            h = alignDown(h.toLong() * SHRINK_NUM / SHRINK_DEN, stepH)
+            steps++
+            if (supports(w, h, shrinkFps)) break
+        }
+        return Mode(w, h, shrinkFps)
+    }
+
+    /**
+     * Whether to advertise H.265: the user wants it, the default HEVC decoder is hardware (a
+     * software HEVC decoder cannot keep up with a phone screen, and the sender then streams HEVC
+     * it cannot show), and it accepts the final size and rate.
+     */
+    fun advertiseH265(userWants: Boolean, hevcHardware: Boolean, hevcSupportsMode: Boolean): Boolean =
+        userWants && hevcHardware && hevcSupportsMode
+
+    private fun alignDown(v: Long, step: Int): Int = ((v / step) * step).toInt().coerceAtLeast(step)
+
+    private fun lcm(a: Int, b: Int): Int = a / gcd(a, b) * b
+
+    private fun gcd(a: Int, b: Int): Int = if (b == 0) a else gcd(b, a % b)
 
     /** Largest even size with the same aspect that fits in maxW x maxH (no upscaling). */
     fun fit(width: Int, height: Int, maxW: Int, maxH: Int): Pair<Int, Int> {

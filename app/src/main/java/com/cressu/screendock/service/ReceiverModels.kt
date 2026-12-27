@@ -23,6 +23,11 @@ data class NowPlaying(
     val durationSec: Float = 0f,
     val playing: Boolean = true,
     val progressAtMs: Long = 0L,
+    /** When [cover] arrived and when the sender last reported progress (elapsedRealtime, 0 = never). */
+    val coverAtMs: Long = 0L,
+    val reportAtMs: Long = 0L,
+    /** Hash of the bytes [cover] was decoded from: recognises a cover the sender sends again. */
+    val coverKey: Int = 0,
 ) {
     /** Position at [nowMs], clamped to the duration. */
     fun positionAt(nowMs: Long): Float {
@@ -34,18 +39,36 @@ data class NowPlaying(
 
 /** Pure reducers for [NowPlaying] (unit-tested). */
 object NowPlayingReducer {
-    /** New metadata. The old cover is kept only when the album is unchanged; progress resets on a new track. */
-    fun withMetadata(old: NowPlaying?, title: String?, artist: String?, album: String?): NowPlaying {
-        if (old != null && old.title == title && old.artist == artist && old.album == album) return old
-        val keepCover = old != null && album != null && old.album == album
-        return NowPlaying(title, artist, album, if (keepCover) old?.cover else null, 0f, 0f)
+    /**
+     * iPhones announce a track as cover, progress, title within ~20 ms (recorded, AirPlay/1015.8.1).
+     * So a cover or progress report this fresh when the title arrives belongs to the NEW track.
+     */
+    const val BURST_MS = 1_000L
+
+    fun sameBurst(itemAtMs: Long, nowMs: Long): Boolean = itemAtMs > 0L && nowMs - itemAtMs <= BURST_MS
+
+    /** New metadata. The cover stays when the album is unchanged; otherwise only what [sameBurst] brought is kept. */
+    fun withMetadata(old: NowPlaying?, title: String?, artist: String?, album: String?, nowMs: Long): NowPlaying {
+        if (old == null) return NowPlaying(title, artist, album)
+        if (old.title == title && old.artist == artist && old.album == album) return old
+        val keepCover = (album != null && old.album == album) || sameBurst(old.coverAtMs, nowMs)
+        val base = if (sameBurst(old.reportAtMs, nowMs)) old else NowPlaying()
+        return base.copy(
+            title = title, artist = artist, album = album,
+            cover = if (keepCover) old.cover else null,
+            coverAtMs = if (keepCover) old.coverAtMs else 0L,
+            coverKey = if (keepCover) old.coverKey else 0,
+        )
     }
 
     /** Degenerate progress (duration <= 0, sent on pause) is ignored. A report means playing. */
     fun withProgress(old: NowPlaying?, positionSec: Float, durationSec: Float, nowMs: Long): NowPlaying {
         val base = old ?: NowPlaying()
         if (durationSec <= 0f || positionSec < 0f) return base
-        return base.copy(positionSec = positionSec, durationSec = durationSec, playing = true, progressAtMs = nowMs)
+        return base.copy(
+            positionSec = positionSec, durationSec = durationSec, playing = true,
+            progressAtMs = nowMs, reportAtMs = nowMs,
+        )
     }
 
     /** Sender FLUSH (pause / seek / skip): freeze the position where it is. */
@@ -60,7 +83,15 @@ object NowPlayingReducer {
         return old.copy(playing = true, progressAtMs = nowMs)
     }
 
-    fun withCover(old: NowPlaying?, cover: Bitmap?): NowPlaying = (old ?: NowPlaying()).copy(cover = cover)
+    /** [arrivedAtMs] is when the bytes came in, not when decoding finished. */
+    fun withCover(old: NowPlaying?, cover: Bitmap?, arrivedAtMs: Long, key: Int): NowPlaying =
+        (old ?: NowPlaying()).copy(cover = cover, coverAtMs = arrivedAtMs, coverKey = key)
+
+    /**
+     * The picture on screen is already this one. On a skip an iPhone may send the OLD cover again right
+     * before the new title: counting that as fresh would leave it on a next track without artwork.
+     */
+    fun isShown(now: NowPlaying?, key: Int): Boolean = now?.cover != null && now.coverKey == key
 }
 
 /** What kind of device a sender is, from its AirPlay model string (unit-tested). */

@@ -39,6 +39,10 @@ object LogCapture {
     fun statusLine(): String? =
         LogcatPolicy.statusLine(failedRuns.get(), gaveUp, lastError, appLines.get())
 
+    /** Report-header line when repetitive system lines were hidden; null otherwise. */
+    fun noiseLine(): String? =
+        buffer.noiseDropped().takeIf { it > 0 }?.let { "Log filter: $it repetitive IMGMapper HDR-metadata lines hidden" }
+
     /** Runs logcat; after a run that died at once, retries right away with the fallback command. */
     private fun readLoop() {
         while (true) {

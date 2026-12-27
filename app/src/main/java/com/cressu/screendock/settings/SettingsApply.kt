@@ -8,6 +8,7 @@ package com.cressu.screendock.settings
 object SettingsApply {
     fun needsRestart(running: AirPlaySettings, edited: AirPlaySettings): Boolean =
         running.displayName.trim() != edited.displayName.trim() ||
+            running.qualityAuto != edited.qualityAuto ||
             running.maxWidth != edited.maxWidth ||
             running.maxHeight != edited.maxHeight ||
             running.maxFps != edited.maxFps ||

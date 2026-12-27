@@ -49,7 +49,7 @@ MGA TAMPOK
 - Open source, nakabatay sa UxPlay core
 
 LIBRE AT PRO
-Libre: 10 minuto ng mirroring o video, pagkatapos ay 30 minutong pahinga. Laging libre ang music streaming. Ang ScreenDock Pro ay isang beses na pagbili lang, walang subscription at walang ads.
+Libre: 5 minuto ng mirroring o video, pagkatapos ay 30 minutong pahinga. Laging libre ang music streaming. Ang ScreenDock Pro ay isang beses na pagbili lang, walang subscription at walang ads.
 
 MGA KINAKAILANGAN
 - Nasa parehong Wi-Fi network ang sender at receiver (inirerekomenda ang 5 GHz para sa pinakamababang latency)

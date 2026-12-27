@@ -49,7 +49,7 @@ HÖJDPUNKTER
 - Öppen källkod, byggd på UxPlay-kärnan
 
 GRATIS OCH PRO
-Gratis: 10 minuters skärmspegling eller video, därefter 30 minuters paus. Musikströmning är alltid gratis. ScreenDock Pro är ett engångsköp utan prenumeration och utan annonser.
+Gratis: 5 minuters skärmspegling eller video, därefter 30 minuters paus. Musikströmning är alltid gratis. ScreenDock Pro är ett engångsköp utan prenumeration och utan annonser.
 
 KRAV
 - Avsändare och mottagare i samma wifi-nätverk (5 GHz rekommenderas för lägsta fördröjning)

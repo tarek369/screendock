@@ -67,6 +67,7 @@ struct airplay_video_s {
     int refresh_index;
     time_t refresh_started;
     time_t last_refresh;
+    bool fetching;
 };
 
 //  initialize airplay_video service.
@@ -114,6 +115,17 @@ airplay_video_t *airplay_video_init(raop_t *raop, unsigned short http_port, cons
     airplay_video->refresh_started = 0;
     airplay_video->last_refresh = 0;
     return airplay_video;
+}
+
+void airplay_video_set_fetching(airplay_video_t *airplay_video, bool fetching) {
+    airplay_video->fetching = fetching;
+}
+
+playback_info_state_t playback_info_state(const airplay_video_t *current, double duration, double position) {
+    if (duration == -1.0) {
+        return current && current->fetching ? PLAYBACK_INFO_NOT_YET : PLAYBACK_INFO_FINISHED;
+    }
+    return position == -1.0 ? PLAYBACK_INFO_NOT_YET : PLAYBACK_INFO_AVAILABLE;
 }
 
 // destroy the airplay_video service

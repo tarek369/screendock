@@ -29,6 +29,10 @@ import kotlin.random.Random
  * If another responder claims our names on the link we yield.
  * All socket work happens on one daemon thread; [stop] signals it, and it closes the socket.
  *
+ * The same responder doubles as the legacy Wi-Fi fallback ([forLegacyWifi], Android 7.x, 14+ and Huawei/Honor):
+ * there it runs beside NsdManager on wlan*, stays quiet while the system mdnsd answers for our
+ * names, and only takes over when nothing else does.
+ *
  * On Android 16+, the tethering service identifies the hotspot interface. Its name can also
  * match the Wi-Fi station fallback, so the receiver assigns it only to the hotspot responder.
  */
@@ -382,7 +386,7 @@ class UsbMdnsAdvertiser(
         fun isNeeded(sdkInt: Int = android.os.Build.VERSION.SDK_INT) = sdkInt <= MAX_SDK_NEEDING_RESPONDER
 
         /**
-         * Wi-Fi fallback responder for Android 7.x and 14+ (see [isLegacyWifiFallbackNeeded]). It yields
+         * Wi-Fi fallback responder for Android 7.x, 14+, Huawei/Honor and Amazon Fire (see [isLegacyWifiFallbackNeeded]). It yields
          * whenever the system mdnsd answers for our names, so it only speaks when that failed.
          */
         fun forLegacyWifi(

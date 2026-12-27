@@ -83,4 +83,18 @@ class SessionLimiterTest {
         assertEquals(b, lim.merge(a, b))
         assertEquals(b, lim.merge(b, a))
     }
+
+    // --- the shipped defaults -------------------------------------------------------------
+
+    @Test fun `default free session is 5 minutes with a 30 minute break`() {
+        val shipped = SessionLimiter()
+        assertEquals(5 * min, shipped.budgetMs)
+        assertEquals(30 * min, shipped.cooldownMs)
+        assertEquals(30 * min, shipped.idleResetMs)
+    }
+
+    @Test fun `minutes shown in the app are the minutes enforced`() {
+        assertEquals(SessionLimiter.DEFAULT_BUDGET_MS, AirPlayService.FREE_SESSION_MINUTES * min)
+        assertEquals(0L, SessionLimiter.DEFAULT_BUDGET_MS % min)
+    }
 }

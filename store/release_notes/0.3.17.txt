@@ -1,0 +1,1 @@
+Fixes iPhone dropping on some low-end Samsung phones; better connection diagnostics

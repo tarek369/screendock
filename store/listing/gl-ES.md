@@ -49,7 +49,7 @@ PUNTOS FORTES
 - Código aberto, baseado no núcleo UxPlay
 
 GRATIS E PRO
-Gratis: 10 minutos de duplicación ou vídeo e despois un descanso de 30 minutos. A transmisión de música é sempre gratuíta. ScreenDock Pro é unha única compra, sen subscrición e sen anuncios.
+Gratis: 5 minutos de duplicación ou vídeo e despois un descanso de 30 minutos. A transmisión de música é sempre gratuíta. ScreenDock Pro é unha única compra, sen subscrición e sen anuncios.
 
 REQUISITOS
 - Emisor e receptor na mesma rede Wi-Fi (recoméndase 5 GHz para a menor latencia)

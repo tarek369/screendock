@@ -47,6 +47,9 @@ class BillingManager(
     companion object {
         const val TAG = "ScreenDockBilling"
         const val PRODUCT_ID = "unlock_pro"
+
+        /** How long Amazon may take to open its purchase window before we say it did not. */
+        private const val WINDOW_TIMEOUT_MS = 10_000L
     }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -59,6 +62,12 @@ class BillingManager(
     private var afterSync: ((Boolean?) -> Unit)? = null
     private var fulfilledIds: Set<String> = emptySet()
 
+    /** Last Amazon user id from getUserData; a change means another account (full resync). */
+    private var userId: String? = null
+
+    /** Whether getProductData validated the SKU (null = not answered yet). */
+    private var productAvailable: Boolean? = null
+
     /** Consumed exactly once per purchase attempt, so the callback never fires twice. */
     private val purchaseCallback = AtomicReference<((Boolean) -> Unit)?>(null)
 
@@ -68,19 +77,25 @@ class BillingManager(
     private val _purchaseState = MutableStateFlow<PurchaseUiState>(PurchaseUiState.Idle)
     override val purchaseState: StateFlow<PurchaseUiState> = _purchaseState.asStateFlow()
 
+    override fun onActivityCreate() {
+        register()
+    }
+
     override fun start() {
-        if (!registered) {
-            try {
-                PurchasingService.registerListener(context, this)
-                PurchasingService.enablePendingPurchases()
-                registered = true
-                Log.i(TAG, "Appstore IAP registered (SDK ${PurchasingService.SDK_VERSION})")
-            } catch (e: RuntimeException) {
-                Log.w(TAG, "Appstore IAP unavailable: ${e.message}")
-                return
-            }
+        if (register()) refresh()
+    }
+
+    private fun register(): Boolean {
+        if (registered) return true
+        try {
+            PurchasingService.registerListener(context, this)
+            PurchasingService.enablePendingPurchases()
+            registered = true
+            Log.i(TAG, "Appstore IAP registered (SDK ${PurchasingService.SDK_VERSION})")
+        } catch (e: RuntimeException) {
+            Log.w(TAG, "Appstore IAP unavailable: ${e.message}")
         }
-        refresh()
+        return registered
     }
 
     override fun refresh() {
@@ -88,8 +103,10 @@ class BillingManager(
             start()
             return
         }
+        // Amazon's guide: getUserData, getPurchaseUpdates and getProductData in onResume.
+        PurchasingService.getUserData()
         syncEntitlement(null)
-        if (_formattedPrice.value == null) PurchasingService.getProductData(setOf(PRODUCT_ID))
+        PurchasingService.getProductData(setOf(PRODUCT_ID))
     }
 
     /** The Appstore SDK keeps no connection and its listener is process-wide: nothing to release. */
@@ -105,8 +122,23 @@ class BillingManager(
             finishPurchase(false, PurchaseUiState.Error(AmazonBillingPolicy.userMessage(AmazonPurchaseStatus.NOT_SUPPORTED)))
             return
         }
+        if (productAvailable != true) {
+            // Sell only what getProductData validated; ask again so a later tap can work.
+            Log.w(TAG, "purchase blocked: product data says $PRODUCT_ID is not available ($productAvailable)")
+            PurchasingService.getProductData(setOf(PRODUCT_ID))
+            finishPurchase(false, PurchaseUiState.Error(AmazonBillingPolicy.UNAVAILABLE_MESSAGE))
+            return
+        }
         _purchaseState.value = PurchaseUiState.Idle
         Log.i(TAG, "purchase requested: ${PurchasingService.purchase(PRODUCT_ID)}")
+        // The SDK only logs when it cannot open the purchase window; never leave a tap unanswered.
+        activity.window.decorView.postDelayed({
+            val unanswered = purchaseCallback.get() != null && _purchaseState.value is PurchaseUiState.Idle
+            if (unanswered && activity.hasWindowFocus()) {
+                Log.w(TAG, "no purchase window and no answer after $WINDOW_TIMEOUT_MS ms")
+                finishPurchase(false, PurchaseUiState.Error(AmazonBillingPolicy.userMessage(AmazonPurchaseStatus.FAILED)))
+            }
+        }, WINDOW_TIMEOUT_MS)
     }
 
     // --- Entitlement sync: full history, every page, before deciding ---
@@ -180,8 +212,9 @@ class BillingManager(
                 _purchaseState.value = PurchaseUiState.Pending
             }
             PurchaseAction.CANCELED -> {
-                Log.i(TAG, "purchase not completed (FAILED = customer left the purchase screen)")
-                finishPurchase(false, PurchaseUiState.Idle)
+                // FAILED = customer left the purchase screen, or Amazon could not open it: always say so.
+                Log.i(TAG, "purchase not completed")
+                finishPurchase(false, PurchaseUiState.Error(AmazonBillingPolicy.userMessage(status)))
             }
             PurchaseAction.REFRESH_OWNED -> syncEntitlement { owned ->
                 if (owned == true) {
@@ -192,17 +225,20 @@ class BillingManager(
             }
             PurchaseAction.FAILED -> {
                 Log.w(TAG, "purchase failed: $status")
+                if (status == AmazonPurchaseStatus.INVALID_SKU) productAvailable = false
                 finishPurchase(false, PurchaseUiState.Error(AmazonBillingPolicy.userMessage(status)))
             }
         }
     }
 
     override fun onProductDataResponse(response: ProductDataResponse) {
-        if (response.requestStatus != ProductDataResponse.RequestStatus.SUCCESSFUL) {
+        val succeeded = response.requestStatus == ProductDataResponse.RequestStatus.SUCCESSFUL
+        val price = if (succeeded) response.productData?.get(PRODUCT_ID)?.price else null
+        productAvailable = AmazonBillingPolicy.productAvailable(succeeded, price != null)
+        if (!succeeded) {
             Log.w(TAG, "product query: ${response.requestStatus}")
             return
         }
-        val price = response.productData?.get(PRODUCT_ID)?.price
         if (price != null) {
             _formattedPrice.value = price
             Log.i(TAG, "product $PRODUCT_ID available")
@@ -211,7 +247,20 @@ class BillingManager(
         }
     }
 
-    override fun onUserDataResponse(response: UserDataResponse) = Unit
+    override fun onUserDataResponse(response: UserDataResponse) {
+        if (response.requestStatus != UserDataResponse.RequestStatus.SUCCESSFUL) {
+            Log.w(TAG, "user data: ${response.requestStatus}")
+            return
+        }
+        val current = response.userData?.userId
+        Log.i(TAG, "Appstore user data: marketplace=${response.userData?.marketplace}")
+        if (AmazonBillingPolicy.userChanged(userId, current)) {
+            Log.i(TAG, "Amazon account changed: full purchase-history resync")
+            fulfilledIds = emptySet()
+            syncEntitlement(null)
+        }
+        if (current != null) userId = current
+    }
 
     // --- Helpers ---
 
