@@ -24,8 +24,8 @@ import com.cressu.screendock.ui.components.GradientButton
 import com.cressu.screendock.ui.theme.Palette
 
 /**
- * Everything the UI needs to render Pro entitlement + purchase feedback. [formattedPrice] is only
- * ever what the store returned; without it the button shows no price but stays usable.
+ * Everything the UI needs to render Pro entitlement + purchase feedback. [formattedPrice] is the
+ * store's price or the flavor's fallback; when null the button shows no price but stays usable.
  */
 data class ProUiState(
     val unlocked: Boolean,

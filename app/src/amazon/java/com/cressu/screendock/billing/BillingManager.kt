@@ -102,6 +102,8 @@ class BillingManager(
 
     private val _formattedPrice = MutableStateFlow<String?>(null)
     override val formattedPrice: StateFlow<String?> = _formattedPrice.asStateFlow()
+    /** Never a price Amazon did not send: in review it hid that product data was missing. */
+    override val fallbackPrice: String? = null
 
     private val _purchaseState = MutableStateFlow<PurchaseUiState>(PurchaseUiState.Idle)
     override val purchaseState: StateFlow<PurchaseUiState> = _purchaseState.asStateFlow()
