@@ -23,17 +23,15 @@ import com.cressu.screendock.settings.SettingsRepository
 import com.cressu.screendock.ui.components.GradientButton
 import com.cressu.screendock.ui.theme.Palette
 
-/** Only used if the store has not (yet) returned localized product details. */
-private const val FALLBACK_PRICE = "$9.99"
-
-/** Everything the UI needs to render Pro entitlement + purchase feedback. */
+/**
+ * Everything the UI needs to render Pro entitlement + purchase feedback. [formattedPrice] is only
+ * ever what the store returned; without it the button shows no price but stays usable.
+ */
 data class ProUiState(
     val unlocked: Boolean,
     val formattedPrice: String?,
     val purchase: PurchaseUiState,
-) {
-    val priceLabel: String get() = formattedPrice ?: FALLBACK_PRICE
-}
+)
 
 /**
  * Process-wide store billing (the flavor's [BillingManager]). Lives outside composition so
@@ -73,9 +71,17 @@ fun ProPurchaseButton(
                     color = Palette.textSecondary,
                 )
             }
+            is PurchaseUiState.Connecting -> GradientButton(
+                text = stringResource(R.string.pro_connecting),
+                icon = Icons.Rounded.Schedule,
+                muted = true,
+                onClick = {},
+                focusRequester = focusRequester,
+            )
             else -> {
                 GradientButton(
-                    text = stringResource(R.string.pro_unlock_price, pro.priceLabel),
+                    text = pro.formattedPrice?.let { stringResource(R.string.pro_unlock_price, it) }
+                        ?: stringResource(R.string.pro_unlock_plain),
                     icon = Icons.Rounded.Star,
                     onClick = onBuy,
                     focusRequester = focusRequester,

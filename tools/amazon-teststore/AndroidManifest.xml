@@ -1,0 +1,9 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.amazon.venezia">
+<uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34"/>
+<permission android:name="com.amazon.inapp.purchasing.Permission.NOTIFY"/>
+<uses-permission android:name="com.amazon.inapp.purchasing.Permission.NOTIFY"/>
+<queries><package android:name="com.cressu.screendock"/></queries>
+<application android:label="TEST store">
+<service android:name="com.amazon.venezia.service.command.CommandServiceImpl" android:exported="true"><intent-filter><action android:name="com.amazon.venezia.CommandService"/></intent-filter></service>
+<activity android:name="com.amazon.venezia.Buy" android:exported="true"/>
+</application></manifest>
