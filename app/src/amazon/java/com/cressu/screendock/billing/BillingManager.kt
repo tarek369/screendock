@@ -2,6 +2,9 @@ package com.cressu.screendock.billing
 
 import android.app.Activity
 import android.content.Context
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
 import android.util.Log
 import com.amazon.device.iap.PurchasingListener
 import com.amazon.device.iap.PurchasingService
@@ -10,6 +13,7 @@ import com.amazon.device.iap.model.ProductDataResponse
 import com.amazon.device.iap.model.PurchaseResponse
 import com.amazon.device.iap.model.PurchaseUpdatesResponse
 import com.amazon.device.iap.model.Receipt
+import com.amazon.device.iap.model.RequestId
 import com.amazon.device.iap.model.UserDataResponse
 import com.cressu.screendock.service.AirPlayService
 import com.cressu.screendock.service.FreeLimitTest
@@ -48,8 +52,18 @@ class BillingManager(
         const val TAG = "ScreenDockBilling"
         const val PRODUCT_ID = "unlock_pro"
 
-        /** How long Amazon may take to open its purchase window before we say it did not. */
-        private const val WINDOW_TIMEOUT_MS = 10_000L
+        /**
+         * How long Amazon may take to open its purchase window before we say it did not. Generous,
+         * because the SDK runs its requests one after another: a purchase waits for earlier ones.
+         */
+        private const val WINDOW_TIMEOUT_MS = 30_000L
+        private const val WINDOW_RECHECK_MS = 5_000L
+
+        /** How long a tap waits for product data before it tries the purchase anyway. */
+        private const val LOOKUP_TIMEOUT_MS = 15_000L
+
+        /** After this long an unanswered request no longer stops us from asking again. */
+        private const val REQUEST_EXPIRY_MS = 60_000L
     }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -65,8 +79,23 @@ class BillingManager(
     /** Last Amazon user id from getUserData; a change means another account (full resync). */
     private var userId: String? = null
 
-    /** Whether getProductData validated the SKU (null = not answered yet). */
-    private var productAvailable: Boolean? = null
+    private val mainHandler = Handler(Looper.getMainLooper())
+
+    private var productLookup = ProductLookup.UNKNOWN
+
+    /** The unanswered getProductData request, so taps and resumes never queue a second one. */
+    private var productRequest: SentRequest? = null
+    private var userDataRequest: SentRequest? = null
+
+    /** A tap waiting for product data; null when none waits. */
+    private var waitingTap: WaitingTap? = null
+
+    private class SentRequest(val id: RequestId) {
+        private val sentAt = SystemClock.elapsedRealtime()
+        val pending: Boolean get() = SystemClock.elapsedRealtime() - sentAt < REQUEST_EXPIRY_MS
+    }
+
+    private class WaitingTap(val activity: Activity, val askedAgain: Boolean)
 
     /** Consumed exactly once per purchase attempt, so the callback never fires twice. */
     private val purchaseCallback = AtomicReference<((Boolean) -> Unit)?>(null)
@@ -103,10 +132,18 @@ class BillingManager(
             start()
             return
         }
-        // Amazon's guide: getUserData, getPurchaseUpdates and getProductData in onResume.
-        PurchasingService.getUserData()
-        syncEntitlement(null)
-        PurchasingService.getProductData(setOf(PRODUCT_ID))
+        // Amazon's guide asks for all three on resume. The SDK runs them strictly one after
+        // another, so product data goes first (a tap on Unlock waits for it) and nothing is
+        // queued twice: start() and ON_RESUME both land here on a fresh start.
+        requestProductData()
+        if (userDataRequest?.pending != true) userDataRequest = SentRequest(PurchasingService.getUserData())
+        if (syncReceipts == null) syncEntitlement(null)
+    }
+
+    private fun requestProductData() {
+        if (productRequest?.pending != true) {
+            productRequest = SentRequest(PurchasingService.getProductData(setOf(PRODUCT_ID)))
+        }
     }
 
     /** The Appstore SDK keeps no connection and its listener is process-wide: nothing to release. */
@@ -119,26 +156,63 @@ class BillingManager(
             return
         }
         if (!registered) {
-            finishPurchase(false, PurchaseUiState.Error(AmazonBillingPolicy.userMessage(AmazonPurchaseStatus.NOT_SUPPORTED)))
+            finishPurchase(false, purchaseError(AmazonPurchaseStatus.NOT_SUPPORTED))
             return
         }
-        if (productAvailable != true) {
-            // Sell only what getProductData validated; ask again so a later tap can work.
-            Log.w(TAG, "purchase blocked: product data says $PRODUCT_ID is not available ($productAvailable)")
-            PurchasingService.getProductData(setOf(PRODUCT_ID))
-            finishPurchase(false, PurchaseUiState.Error(AmazonBillingPolicy.UNAVAILABLE_MESSAGE))
+        if (productLookup == ProductLookup.AVAILABLE) {
+            purchase(activity)
             return
         }
-        _purchaseState.value = PurchaseUiState.Idle
-        Log.i(TAG, "purchase requested: ${PurchasingService.purchase(PRODUCT_ID)}")
-        // The SDK only logs when it cannot open the purchase window; never leave a tap unanswered.
-        activity.window.decorView.postDelayed({
-            val unanswered = purchaseCallback.get() != null && _purchaseState.value is PurchaseUiState.Idle
-            if (unanswered && activity.hasWindowFocus()) {
-                Log.w(TAG, "no purchase window and no answer after $WINDOW_TIMEOUT_MS ms")
-                finishPurchase(false, PurchaseUiState.Error(AmazonBillingPolicy.userMessage(AmazonPurchaseStatus.FAILED)))
+        // Not validated yet: this same tap continues once the answer is there.
+        Log.i(TAG, "purchase waits for product data ($productLookup)")
+        _purchaseState.value = PurchaseUiState.Connecting
+        waitForProduct(WaitingTap(activity, askedAgain = false))
+    }
+
+    private fun waitForProduct(tap: WaitingTap) {
+        waitingTap = tap
+        requestProductData()
+        mainHandler.postDelayed({
+            if (waitingTap === tap) {
+                Log.w(TAG, "no product data after $LOOKUP_TIMEOUT_MS ms")
+                continueTap(tap)
             }
-        }, WINDOW_TIMEOUT_MS)
+        }, LOOKUP_TIMEOUT_MS)
+    }
+
+    private fun continueTap(tap: WaitingTap) {
+        waitingTap = null
+        when (AmazonBillingPolicy.afterLookup(productLookup)) {
+            TapAction.PURCHASE -> purchase(tap.activity)
+            TapAction.SHOW_UNAVAILABLE -> finishPurchase(
+                false,
+                errorWithCode(AmazonBillingPolicy.UNAVAILABLE_MESSAGE, "NOT_RETURNED"),
+            )
+        }
+    }
+
+    private fun purchase(activity: Activity) {
+        _purchaseState.value = PurchaseUiState.Connecting
+        Log.i(TAG, "purchase requested: ${PurchasingService.purchase(PRODUCT_ID)}")
+        val callback = purchaseCallback.get()
+        mainHandler.postDelayed({ checkWindow(activity, callback) }, WINDOW_TIMEOUT_MS)
+    }
+
+    /** The SDK only logs when it cannot open the purchase window; never leave a tap unanswered. */
+    private fun checkWindow(activity: Activity, callback: ((Boolean) -> Unit)?) {
+        val unanswered = callback != null && purchaseCallback.get() === callback &&
+            _purchaseState.value is PurchaseUiState.Connecting
+        if (!unanswered) return
+        if (!activity.isDestroyed && !activity.hasWindowFocus()) {
+            // Amazon's window (or another app) is in front: look again once the customer is back.
+            mainHandler.postDelayed({ checkWindow(activity, callback) }, WINDOW_RECHECK_MS)
+            return
+        }
+        Log.w(TAG, "no purchase window and no answer after $WINDOW_TIMEOUT_MS ms")
+        finishPurchase(
+            false,
+            errorWithCode(AmazonBillingPolicy.userMessage(AmazonPurchaseStatus.FAILED), "NO_WINDOW"),
+        )
     }
 
     // --- Entitlement sync: full history, every page, before deciding ---
@@ -214,7 +288,7 @@ class BillingManager(
             PurchaseAction.CANCELED -> {
                 // FAILED = customer left the purchase screen, or Amazon could not open it: always say so.
                 Log.i(TAG, "purchase not completed")
-                finishPurchase(false, PurchaseUiState.Error(AmazonBillingPolicy.userMessage(status)))
+                finishPurchase(false, purchaseError(status))
             }
             PurchaseAction.REFRESH_OWNED -> syncEntitlement { owned ->
                 if (owned == true) {
@@ -225,29 +299,35 @@ class BillingManager(
             }
             PurchaseAction.FAILED -> {
                 Log.w(TAG, "purchase failed: $status")
-                if (status == AmazonPurchaseStatus.INVALID_SKU) productAvailable = false
-                finishPurchase(false, PurchaseUiState.Error(AmazonBillingPolicy.userMessage(status)))
+                val error = purchaseError(status)
+                if (status == AmazonPurchaseStatus.INVALID_SKU) productLookup = ProductLookup.UNKNOWN
+                finishPurchase(false, error)
             }
         }
     }
 
     override fun onProductDataResponse(response: ProductDataResponse) {
         val succeeded = response.requestStatus == ProductDataResponse.RequestStatus.SUCCESSFUL
-        val price = if (succeeded) response.productData?.get(PRODUCT_ID)?.price else null
-        productAvailable = AmazonBillingPolicy.productAvailable(succeeded, price != null)
-        if (!succeeded) {
-            Log.w(TAG, "product query: ${response.requestStatus}")
-            return
-        }
-        if (price != null) {
-            _formattedPrice.value = price
-            Log.i(TAG, "product $PRODUCT_ID available")
+        val product = if (succeeded) response.productData?.get(PRODUCT_ID) else null
+        productLookup = AmazonBillingPolicy.lookup(productLookup, succeeded, product != null)
+        product?.price?.takeIf { it.isNotBlank() }?.let { _formattedPrice.value = it }
+        Log.i(
+            TAG,
+            "product query: ${response.requestStatus}, lookup=$productLookup, price=${product?.price}, " +
+                "unavailable=${response.unavailableSkus}",
+        )
+        if (productRequest?.id == response.requestId) productRequest = null
+        val tap = waitingTap ?: return
+        if (productLookup == ProductLookup.UNAVAILABLE && !tap.askedAgain) {
+            // Possibly an answer from before the tap: ask once more before telling the customer.
+            waitForProduct(WaitingTap(tap.activity, askedAgain = true))
         } else {
-            Log.w(TAG, "product $PRODUCT_ID unavailable: ${response.unavailableSkus}")
+            continueTap(tap)
         }
     }
 
     override fun onUserDataResponse(response: UserDataResponse) {
+        userDataRequest = null
         if (response.requestStatus != UserDataResponse.RequestStatus.SUCCESSFUL) {
             Log.w(TAG, "user data: ${response.requestStatus}")
             return
@@ -263,6 +343,12 @@ class BillingManager(
     }
 
     // --- Helpers ---
+
+    private fun purchaseError(status: AmazonPurchaseStatus) =
+        errorWithCode(AmazonBillingPolicy.userMessage(status), status.name)
+
+    private fun errorWithCode(message: String, reason: String) =
+        PurchaseUiState.Error(AmazonBillingPolicy.withCode(message, reason, productLookup))
 
     private fun finishPurchase(granted: Boolean, state: PurchaseUiState) {
         _purchaseState.value = state

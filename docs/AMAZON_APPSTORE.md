@@ -80,6 +80,33 @@ build: force-stop, start, Settings → Unlock Pro must open the window on the fi
    revokes Pro; "Purchase response = FAILED" leaves the button idle without an error.
 4. `adb shell setprop debug.amazon.sandboxmode none` when done.
 
+### Test without a Fire device (stand-in store)
+
+`tools/amazon-teststore/build.sh` builds a fake Appstore for an emulator, with slow answers or a
+missing product on request. It tests our code, not Amazon's servers. Run it before every submission.
+
+## Rejection history: read before changing the purchase code
+
+| Submitted | Build | Amazon said | Cause | Fix |
+|---|---|---|---|---|
+| Dec 8 | vc22 | IAP displays error | `unlock_pro` was not live | item submitted; purchase blocked until validated |
+| Dec 11 | vc23 | "AirPlay" in the title | Apple trademark | renamed to "Screen Mirroring Receiver" |
+| Dec 16 | vc23 | TV not shown to the phone | discovery on Fire OS | fallback mDNS responder on Amazon devices |
+| Dec 21 | vc28 | Unlock Pro not responding | SDK registered after the activity resumed | register in `onCreate` |
+| Dec 24 | vc31 | IAP displays error | our own block: product data not there yet (likely, see below) | vc32 |
+
+vc31: the SDK runs all requests one after another. We queued account and history first, twice, and
+product data last, and refused a tap until it arrived. The stand-in store with slow answers gives the
+reviewer's exact screen on vc31. What the reviewer's device really got from Amazon is not known.
+
+Rules:
+- Register in `onCreate`, never later.
+- Ask for product data first on resume, and never queue a request that is still unanswered.
+- Never refuse a tap because an answer is late. Wait visibly, then try the purchase. Only a clear
+  "unavailable" from Amazon blocks it.
+- Never leave a tap without an answer, and never show a price Amazon did not send.
+- Keep the code in the error text (`Code: ..., product ...`): it makes the next review video readable.
+
 ## Submit (Amazon Developer Console)
 
 Owner steps — there is no Amazon developer account yet:

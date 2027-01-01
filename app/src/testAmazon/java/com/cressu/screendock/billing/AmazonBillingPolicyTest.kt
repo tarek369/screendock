@@ -63,12 +63,26 @@ class AmazonBillingPolicyTest {
         assertTrue(AmazonBillingPolicy.userMessage(AmazonPurchaseStatus.FAILED).contains("didn't complete"))
     }
 
-    @Test fun productIsBuyableOnlyWhenTheAppstoreReturnedItsPrice() {
-        assertTrue(AmazonBillingPolicy.productAvailable(requestSucceeded = true, hasPrice = true))
-        // SKU listed in unavailableSkus: disable purchase for it.
-        assertFalse(AmazonBillingPolicy.productAvailable(requestSucceeded = true, hasPrice = false))
-        // FAILED: disable purchases until product data loads.
-        assertFalse(AmazonBillingPolicy.productAvailable(requestSucceeded = false, hasPrice = false))
+    @Test fun lookupFollowsWhetherAmazonReturnedTheProduct() {
+        ProductLookup.entries.forEach { before ->
+            assertEquals(ProductLookup.AVAILABLE, AmazonBillingPolicy.lookup(before, requestSucceeded = true, returned = true))
+            assertEquals(ProductLookup.UNAVAILABLE, AmazonBillingPolicy.lookup(before, requestSucceeded = true, returned = false))
+            // A failed request says nothing about the SKU.
+            assertEquals(before, AmazonBillingPolicy.lookup(before, requestSucceeded = false, returned = false))
+        }
+    }
+
+    @Test fun onlyAClearUnavailableBlocksThePurchase() {
+        assertEquals(TapAction.PURCHASE, AmazonBillingPolicy.afterLookup(ProductLookup.AVAILABLE))
+        assertEquals(TapAction.PURCHASE, AmazonBillingPolicy.afterLookup(ProductLookup.UNKNOWN))
+        assertEquals(TapAction.SHOW_UNAVAILABLE, AmazonBillingPolicy.afterLookup(ProductLookup.UNAVAILABLE))
+    }
+
+    @Test fun errorsCarryWhatAmazonAnswered() {
+        assertEquals(
+            "Sorry. (Code: FAILED, product UNKNOWN)",
+            AmazonBillingPolicy.withCode("Sorry.", "FAILED", ProductLookup.UNKNOWN),
+        )
     }
 
     @Test fun accountSwitchTriggersAFullResync() {

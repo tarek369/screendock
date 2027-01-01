@@ -6,6 +6,8 @@ import kotlinx.coroutines.flow.StateFlow
 /** UI-facing state of the Pro purchase flow. */
 sealed class PurchaseUiState {
     data object Idle : PurchaseUiState()
+    /** A tap is being handled: waiting for the store's product data or its purchase window. */
+    data object Connecting : PurchaseUiState()
     data object Pending : PurchaseUiState()
     data object Purchased : PurchaseUiState()
     data class Error(val message: String) : PurchaseUiState()
