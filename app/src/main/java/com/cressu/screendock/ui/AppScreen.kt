@@ -86,7 +86,7 @@ fun AppScreen(version: String, context: Context) {
     val billing = remember(context) { BillingHolder.get(context, repo) }
     val formattedPrice by billing.formattedPrice.collectAsState()
     val purchaseState by billing.purchaseState.collectAsState()
-    val pro = ProUiState(proUnlocked, formattedPrice, purchaseState)
+    val pro = ProUiState(proUnlocked, formattedPrice ?: billing.fallbackPrice, purchaseState)
 
     LaunchedEffect(Unit) {
         selfTestOk = if (NativeBridge.isLoaded()) NativeBridge.selfTest() else false

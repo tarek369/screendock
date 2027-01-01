@@ -147,6 +147,7 @@ class BillingManager(
     private val _formattedPrice = MutableStateFlow<String?>(null)
     /** Localized price from Play (e.g. "$9.99"), null until product details load. */
     override val formattedPrice: StateFlow<String?> = _formattedPrice.asStateFlow()
+    override val fallbackPrice: String = "$9.99"
 
     private val _purchaseState = MutableStateFlow<PurchaseUiState>(PurchaseUiState.Idle)
     override val purchaseState: StateFlow<PurchaseUiState> = _purchaseState.asStateFlow()

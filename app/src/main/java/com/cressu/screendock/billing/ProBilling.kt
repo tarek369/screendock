@@ -26,6 +26,8 @@ sealed class PurchaseUiState {
 interface ProBilling {
     /** Localized store price (e.g. "$9.99"), null until the store answers. */
     val formattedPrice: StateFlow<String?>
+    /** Shown until [formattedPrice] is there; null = the button shows no price until then. */
+    val fallbackPrice: String?
     val purchaseState: StateFlow<PurchaseUiState>
 
     /**
